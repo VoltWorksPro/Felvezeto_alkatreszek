@@ -1,0 +1,264 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fotodióda oszcilloszkóppal</title>
+<meta name="claude:search" content="Oktatási segédanyag a BPW34 PIN fotodióda működésének oszcilloszkópos bemutatásához: kapcsolási rajz LED-es adóval és 3 V-os vevővel, szimulált kétcsatornás szkópkép állítható terhelő ellenállással, előfeszítéssel és frekvenciával. Magyarázat arról, miért kell a fotodiódát záróirányban előfeszíteni, U–I jelleggörbe, mérési feladatok, számítási táblázat és adatlapi értékek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laborjegyzet, pontos, nyugodt
+   IDEA: mérőasztal – adó, vevő, és a szkóp képernyője
+   PICTURE: élő szkópkép (CH1 LED-jel, CH2 fotodióda-válasz)
+   COLOUR+TYPE: fehér lap, mély éjkék fejléc, borostyán = fény, szkóp sárga/ciánkék; Barlow
+   LAYOUT: fejléc, rajz + szkóp, miért záróirány, feladatok, adatlap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d141b);--panel:light-dark(#f3f4f1,#16212b);--ink:light-dark(#141c24,#e6edf2);--mut:light-dark(#4f5b66,#9daebb);--line:light-dark(#cdd3d6,#2c3b47);--deep:#16263a;--amb:#e39a1c;--c1:#f2d43a;--c2:#3fd0e6;--acc:light-dark(#b5501f,#f08a5a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}h2{font-size:28px;margin-bottom:14px;text-wrap:balance}h3{font-size:19px;margin:20px 0 6px}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}p{max-width:72ch}
+.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:340px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}th{font-weight:600}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{background:var(--deep);color:#eef3f7}
+.head h1{font-size:clamp(30px,4.6vw,50px);text-wrap:balance}
+.head p{color:#c3d0db;margin:12px 0 0}
+.nav{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:18px}.nav a{color:#ffd27a;text-decoration:none;font-weight:500;border-bottom:1px solid #ffd27a55;padding:6px 0}
+</style>
+<header class="band head"><div class="wrap">
+<h1>Fotodióda vizsgálata oszcilloszkóppal</h1>
+<p>BPW34 szilícium PIN fotodióda, LED-es fényforrás négyszögjellel. A CH1 a LED vezérlőjelét, a CH2 a fotodióda válaszát mutatja a terhelő ellenálláson.</p>
+<nav class="nav scroll"><a href="#rajz">Kapcsolás</a><a href="#szkop">Szkópkép</a><a href="#zaroirany">Miért záróirány?</a><a href="#feladatok">Mérési feladatok</a><a href="#adatlap">Adatlap</a></nav>
+</div></header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:900px){.top{grid-template-columns:minmax(0,1fr)}}
+.sch{background:var(--panel);border-radius:14px;padding:10px}.sch svg{display:block;width:100%;height:auto}
+.st{fill:var(--mut);font:500 13px Barlow,sans-serif}.sb{fill:var(--ink);font:600 14px Barlow,sans-serif}.w{fill:none;stroke:var(--ink);stroke-width:1.6}
+.parts{margin:14px 0 0;padding-left:20px}.parts li{margin-bottom:4px}
+.scope{background:#0c1712;border-radius:14px;padding:12px;border:6px solid light-dark(#2b3138,#2b3138)}
+.scope .fig{min-height:300px}
+.ro{display:flex;flex-wrap:wrap;gap:6px 18px;color:#cfe3d8;font:500 14px "Barlow Semi Condensed",sans-serif;margin-top:8px}.ro b{font-weight:600}.ro .y{color:var(--c1)}.ro .c{color:var(--c2)}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:16px}
+@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.ctl label{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button{min-height:44px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+input[type=range]{width:100%;height:32px;accent-color:var(--amb)}input[type=number]{width:100%;min-height:44px;font:16px Barlow,sans-serif;padding:6px 10px;border:1.5px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+.warn{margin-top:12px;padding:10px 14px;border-radius:10px;border:1.5px solid var(--acc);color:var(--ink);font-size:15px;display:none}
+</style>
+<section class="band"><div class="wrap top">
+<div id="rajz">
+<h2>A mérési elrendezés</h2>
+<div class="sch">
+<svg viewBox="0 0 680 400" role="img" aria-label="Kapcsolási rajz: generátorról hajtott LED, a vevőoldalon 3 V-os telep, S1 kapcsoló, BPW34 fotodióda, R_L terhelő ellenállás, CH1 és CH2 mérőpont">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#e39a1c" stroke-width="1.6"/></marker></defs>
+<rect x="16" y="14" width="304" height="372" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/>
+<rect x="336" y="14" width="328" height="372" rx="10" fill="none" stroke="var(--line)" stroke-dasharray="5 4"/>
+<text class="sb" x="32" y="40">Adó (fényforrás)</text><text class="sb" x="352" y="40">Vevő (fotodióda)</text>
+<path class="w" d="M80 172V90H130M190 90H240V166M240 194V310H80V228"/>
+<circle cx="80" cy="200" r="28" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<path d="M64 208V192H74V208H86V192H96" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="st" x="80" y="254" text-anchor="middle">generátor</text><text class="st" x="80" y="270" text-anchor="middle">0/5 V négyszög</text>
+<rect x="130" y="80" width="60" height="20" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="st" x="160" y="70" text-anchor="middle">R_V 150 Ω</text>
+<circle cx="105" cy="90" r="4" fill="#c9a800"/><text class="sb" x="105" y="122" text-anchor="middle">CH1</text>
+<polygon points="224,166 256,166 240,194" fill="none" stroke="#d85a30" stroke-width="1.8"/><line x1="224" y1="194" x2="256" y2="194" stroke="#d85a30" stroke-width="1.8"/>
+<text class="st" x="214" y="184" text-anchor="end">LED</text>
+<line x1="262" y1="172" x2="376" y2="172" stroke="#e39a1c" stroke-width="1.8" marker-end="url(#ar)"/>
+<line x1="262" y1="190" x2="376" y2="190" stroke="#e39a1c" stroke-width="1.8" marker-end="url(#ar)"/>
+<text class="st" x="320" y="212" text-anchor="middle">fény</text>
+<path class="w" d="M160 310V322M148 322H172M152 327H168M156 332H164"/>
+<path class="w" d="M400 164V90H470M536 80H600V172M600 216V330H400V300M400 196V250M530 120V330"/>
+<polygon points="384,196 416,196 400,164" fill="none" stroke="#d85a30" stroke-width="1.8"/><line x1="384" y1="164" x2="416" y2="164" stroke="#d85a30" stroke-width="1.8"/>
+<text class="sb" x="418" y="150">BPW34</text><text class="st" x="418" y="186">katód a +3 V felé</text>
+<circle cx="470" cy="90" r="3" fill="var(--ink)"/><line x1="470" y1="90" x2="530" y2="80" stroke="var(--ink)" stroke-width="1.6"/>
+<circle cx="533" cy="80" r="3" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="530" cy="117" r="3" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="sb" x="488" y="66" text-anchor="middle">S1</text><text class="st" x="546" y="70">+3 V</text><text class="st" x="540" y="140">0 V</text>
+<line x1="582" y1="172" x2="618" y2="172" stroke="var(--ink)" stroke-width="2"/><line x1="590" y1="182" x2="610" y2="182" stroke="var(--ink)" stroke-width="3.5"/>
+<path class="w" d="M600 182V206"/><line x1="582" y1="206" x2="618" y2="206" stroke="var(--ink)" stroke-width="2"/><line x1="590" y1="216" x2="610" y2="216" stroke="var(--ink)" stroke-width="3.5"/>
+<text class="st" x="600" y="240" text-anchor="middle">2 × AA</text><text class="st" x="600" y="256" text-anchor="middle">3 V</text>
+<rect x="390" y="250" width="20" height="50" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/>
+<text class="sb" x="418" y="272">R_L</text><text class="st" x="418" y="290">1 kΩ / 260 kΩ</text>
+<circle cx="400" cy="228" r="3" fill="var(--ink)"/><line x1="400" y1="228" x2="476" y2="228" stroke="#2aa9c0" stroke-width="1.6"/>
+<circle cx="480" cy="228" r="4" fill="#2aa9c0"/><text class="sb" x="490" y="233">CH2</text>
+<path class="w" d="M500 330V342M488 342H512M492 347H508M496 352H504"/>
+<text class="st" x="500" y="372" text-anchor="middle">közös föld (generátor, szkóp)</text>
+</svg>
+</div>
+<ul class="parts">
+<li><b>Adó:</b> függvénygenerátor 0/5 V négyszögjel, R_V = 150 Ω, piros vagy infravörös LED (I_F ≈ 20 mA – a LED adatlapján ellenőrizendő).</li>
+<li><b>Vevő:</b> BPW34 záróirányban (katód a + felé), 2 db AA elem (3 V), S1 előfeszítés-kapcsoló (+3 V / 0 V), R_L = 1 kΩ vagy 260 kΩ.</li>
+<li><b>Szkóp:</b> DC csatolás, indítás CH1 felfutó élre, CH2-n 10×-es szonda (260 kΩ-nál kötelező).</li>
+</ul>
+</div>
+
+<div id="szkop">
+<h2>Szimulált szkópkép</h2>
+<div class="scope"><div class="fig" id="scr"><svg aria-label="Szimulált oszcilloszkóp képernyő"></svg></div>
+<div class="ro" id="ro"></div></div>
+<div class="ctl">
+<div><label>Terhelő ellenállás R_L</label><div class="seg" id="sR"><button data-v="1000">1 kΩ</button><button data-v="10000">10 kΩ</button><button data-v="100000">100 kΩ</button><button data-v="260000" aria-pressed="true">260 kΩ</button></div></div>
+<div><label>S1 előfeszítés</label><div class="seg" id="sB"><button data-v="3" aria-pressed="true">+3 V (záróirány)</button><button data-v="0">0 V</button></div></div>
+<div><label>Frekvencia</label><div class="seg" id="sF"><button data-v="1000" aria-pressed="true">1 kHz</button><button data-v="2000">2 kHz</button><button data-v="10000">10 kHz</button><button data-v="20000">20 kHz</button></div></div>
+<div><label for="iF">Fotoáram, ha a LED világít: <span class="num" id="vI"></span></label><input id="iF" type="range" min="-1" max="3" step="0.01" value="0.48"></div>
+<div><label for="cp">Szonda + szkópbemenet kapacitása (pF)</label><input id="cp" type="number" min="0" max="200" step="1" value="10"></div>
+</div>
+<p class="note">A szonda kapacitása feltételezett kiinduló érték – írja be a saját szondája adatlapi értékét. A görbét egy adatlapi pontokra illesztett diódamodell számolja (lásd az oldal alján); a valódi jel alakja a LED-től és a szórt fénytől is függ.</p>
+<div class="warn" id="warn"></div>
+</div>
+</div></section>
+
+<style>
+.why{display:grid;grid-template-columns:minmax(0,1.05fr) minmax(0,1fr);gap:36px;align-items:start}
+@media(max-width:900px){.why{grid-template-columns:minmax(0,1fr)}}
+.reason{border-top:1px solid var(--line);padding:12px 0}
+.reason h3{margin:0 0 4px}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mut);margin-top:6px}.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+.ax{stroke:var(--mut);stroke-width:1}.gr{stroke:var(--line);stroke-width:1}.tk{fill:var(--mut);font:13px Barlow,sans-serif}
+</style>
+<section class="band" id="zaroirany" style="background:var(--panel)"><div class="wrap why">
+<div>
+<h2>Miért kell a fotodiódát záróirányban előfeszíteni?</h2>
+<p>A fotodióda egy PN (a BPW34 esetén PIN) átmenet. A kiürített rétegben elnyelt foton elektron–lyuk párt kelt; a réteg belső villamos tere a két töltéshordozót szétválasztja, így keletkezik a fotoáram. Ez a dióda <b>záróirányában</b> folyik (belül a katódtól az anód felé), és arányos a beeső fényteljesítménnyel. A záróirányú előfeszítés ezt a természetes működést erősíti meg:</p>
+<div class="reason"><h3>1. Csak a fotoáram marad – lineáris kimenet</h3><p>Záróirányban sötétben csak a sötétáram folyik (BPW34: tipikusan 2 nA 10 V-on), így I ≈ I<sub>fény</sub>. Az áram a fénnyel arányos, és nem függ a dióda feszültségétől: a dióda <b>áramgenerátorként</b> viselkedik, a kimenet U<sub>ki</sub> = I<sub>fény</sub> · R<sub>L</sub> – egészen a telítésig.</p></div>
+<div class="reason"><h3>2. Nyitóirányban nem használható</h3><p>Nyitóirányban a dióda saját nyitóárama (mA nagyságrend, exponenciálisan nő a feszültséggel) nagyságrendekkel nagyobb, mint a µA-es fotoáram – a fény hatása eltűnik benne.</p></div>
+<div class="reason"><h3>3. Előfeszítés nélkül a kimenet összenyomódik</h3><p>0 V előfeszítésnél a fotoáram az R<sub>L</sub>-en feszültséget hoz létre, amely a diódát <b>nyitóirányba</b> tolja. A fotoáram egy része így a diódán belül „visszafolyik”, a kimenet logaritmikusan összenyomódik, és az üresjárási feszültség (BPW34: ≈ 350 mV, 1 mW/cm²) közelében megáll. Nagy R<sub>L</sub>-nél (260 kΩ) ez a szkópon jól látszik.</p></div>
+<div class="reason"><h3>4. Szélesebb kiürített réteg – kisebb kapacitás, gyorsabb válasz</h3><p>A záróirányú feszültség kiszélesíti a kiürített réteget, ezért csökken az átmenet kapacitása: BPW34-nél 0 V-on 70 pF, 3 V-on tipikusan 25 pF. A válasz időállandója τ = R<sub>L</sub> · C, tehát a dióda gyorsabb lesz. Az erősebb tér a töltéshordozókat is gyorsabban sodorja ki, így kevesebb a lassú, diffúziós összetevő.</p></div>
+<div class="reason"><h3>Az ár: sötétáram</h3><p>Záróirányban sötétáram folyik, amely a hőmérséklettel nő, és zajt ad. Ezért a nagyon kis fényszintű, precíziós méréseknél gyakran előfeszítés nélkül (fotovoltaikus üzemben, transzimpedancia-erősítővel) dolgoznak – a gyors és lineáris kapcsolásoknál viszont a záróirányú előfeszítés a szokásos.</p></div>
+</div>
+<div>
+<h3 style="margin-top:0">A fotodióda U–I jelleggörbéje</h3>
+<div class="fig" id="ui" style="min-height:380px"><svg aria-label="Fotodióda U–I jelleggörbe különböző megvilágításoknál"></svg></div>
+<div class="key"><span><i style="background:var(--mut)"></i>sötét</span><span><i style="background:#e39a1c"></i>25 µA fotoáram</span><span><i style="background:var(--acc)"></i>50 µA fotoáram</span></div>
+<p class="note">Anódáram az anód–katód feszültség függvényében (modell). Bal oldal: záróirány, fotovezetéses üzem – a görbék vízszintesek, az áram csak a fénytől függ. Jobb oldal, negatív áram: fotovoltaikus üzem (a dióda energiát ad le). Jobbra fent: nyitóirány.</p>
+</div>
+</div></section>
+
+<style>
+.tasks{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media(max-width:900px){.tasks{grid-template-columns:minmax(0,1fr)}}
+ol li{margin-bottom:10px}
+</style>
+<section class="band" id="feladatok"><div class="wrap tasks">
+<div>
+<h2>Mérési feladatok</h2>
+<ol>
+<li><b>Alapjel, R<sub>L</sub> = 1 kΩ.</b> S1 a +3 V-on, LED 1–3 cm-re. CH2-n a CH1-gyel együtt mozgó négyszögjel, néhány tíz mV amplitúdóval (CH2: 10–50 mV/div). Távolítsa, fordítsa el a LED-et: az amplitúdó a megvilágítással arányosan változik.</li>
+<li><b>Érzékenység és sebesség, R<sub>L</sub> = 260 kΩ.</b> Ugyanaz a fény 260-szor nagyobb jelet ad, de az élek lekerekednek (τ = R<sub>L</sub> · C). A diódát árnyékolni kell, mert a szobai fény is telíti a kimenetet. Mérje a 10–90 %-os felfutási időt.</li>
+<li><b>Az előfeszítés hatása.</b> R<sub>L</sub> = 260 kΩ, váltsa S1-et +3 V ↔ 0 V között. 0 V-on a felfutás lassabb (nagyobb kapacitás), és a jel amplitúdója is korlátozott (nyitóirányba tolódó dióda).</li>
+<li><b>Frekvencia.</b> Emelje a frekvenciát 10–20 kHz-re: 260 kΩ-nál, 0 V előfeszítéssel a jel már nem áll be, háromszögszerűvé válik.</li>
+<li><b>Hálózati fényforrás.</b> Generátor ki, diódát fénycső vagy hálózati LED-lámpa felé: 100 Hz-es fényingadozás. Napfényben egyenszint.</li>
+</ol>
+</div>
+<div>
+<h2>Számított időállandók</h2>
+<div class="scroll"><table>
+<thead><tr><th>R<sub>L</sub></th><th>S1</th><th class="r">C<sub>D</sub></th><th class="r">τ = R<sub>L</sub>·C<sub>D</sub></th><th class="r">t<sub>r</sub> ≈ 2,2 τ</th></tr></thead>
+<tbody>
+<tr><td>1 kΩ</td><td>+3 V</td><td class="r num">25 pF</td><td class="r num">25 ns</td><td class="r num">55 ns</td></tr>
+<tr><td>1 kΩ</td><td>0 V</td><td class="r num">70 pF</td><td class="r num">70 ns</td><td class="r num">154 ns</td></tr>
+<tr><td>260 kΩ</td><td>+3 V</td><td class="r num">25 (≤ 40) pF</td><td class="r num">6,5 (≤ 10,4) µs</td><td class="r num">14 (≤ 23) µs</td></tr>
+<tr><td>260 kΩ</td><td>0 V</td><td class="r num">70 pF</td><td class="r num">18,2 µs</td><td class="r num">40 µs</td></tr>
+</tbody></table></div>
+<p class="note">Csak a dióda kapacitásával számolva; a szonda és a szkópbemenet kapacitása hozzáadódik (260 kΩ-nál 10 pF → +2,6 µs τ). 1 kΩ-nál a felfutást a LED, a generátor és a szonda korlátozza, nem a fotodióda.</p>
+<h3>Telítés 3 V-os tápnál</h3>
+<p>A diódán U<sub>R</sub> = 3 V − U<sub>ki</sub> marad. Hogy legalább ≈ 2 V előfeszítés megmaradjon, U<sub>ki</sub> ≲ 1 V legyen: 260 kΩ-nál ez ≈ 3,8 µA, 1 kΩ-nál ≈ 1 mA fotoáram.</p>
+<h3>Szonda terhelése</h3>
+<p>1×-es szonda (1 MΩ) párhuzamosan a 260 kΩ-mal ≈ 206 kΩ; 10×-es szonda (10 MΩ) mellett ≈ 253 kΩ – ezért 10×-es szonda kell.</p>
+</div>
+</div></section>
+
+<section class="band" id="adatlap" style="background:var(--panel)"><div class="wrap">
+<h2>BPW34 – adatlapi értékek (Vishay)</h2>
+<div class="scroll"><table>
+<thead><tr><th>Jellemző</th><th>Feltétel</th><th class="r">Érték</th></tr></thead>
+<tbody>
+<tr><td>Záróirányú feszültség (max.)</td><td></td><td class="r num">60 V</td></tr>
+<tr><td>Teljesítmény (max.)</td><td>T<sub>amb</sub> ≤ 25 °C</td><td class="r num">215 mW</td></tr>
+<tr><td>Sötétáram</td><td>U<sub>R</sub> = 10 V, E = 0</td><td class="r num">2 nA tip. / 30 nA max.</td></tr>
+<tr><td>Kapacitás</td><td>U<sub>R</sub> = 0 V, 1 MHz</td><td class="r num">70 pF</td></tr>
+<tr><td>Kapacitás</td><td>U<sub>R</sub> = 3 V, 1 MHz</td><td class="r num">25 pF tip. / 40 pF max.</td></tr>
+<tr><td>Üresjárási feszültség</td><td>E<sub>e</sub> = 1 mW/cm², 950 nm</td><td class="r num">350 mV</td></tr>
+<tr><td>Rövidzárási áram</td><td>E<sub>A</sub> = 1 klx</td><td class="r num">70 µA</td></tr>
+<tr><td>Rövidzárási áram</td><td>E<sub>e</sub> = 1 mW/cm², 950 nm</td><td class="r num">47 µA</td></tr>
+<tr><td>Záróirányú fényáram</td><td>E<sub>A</sub> = 1 klx, U<sub>R</sub> = 5 V</td><td class="r num">75 µA</td></tr>
+<tr><td>Záróirányú fényáram</td><td>E<sub>e</sub> = 1 mW/cm², 950 nm, U<sub>R</sub> = 5 V</td><td class="r num">40 min. / 50 tip. µA</td></tr>
+<tr><td>Spektrális tartomány (λ<sub>0,1</sub>)</td><td></td><td class="r num">430 … 1100 nm</td></tr>
+<tr><td>Fel- és lefutási idő</td><td>U<sub>R</sub> = 10 V, R<sub>L</sub> = 1 kΩ, 820 nm</td><td class="r num">100 ns</td></tr>
+</tbody></table></div>
+<p class="note">Szimulációs modell (nem adatlapi görbe): nyitóirányú áram I<sub>S</sub>·(e<sup>U/U<sub>T</sub></sup> − 1), I<sub>S</sub> = 62 pA úgy választva, hogy 47 µA fotoáramnál az üresjárási feszültség 350 mV legyen (n = 1); kapacitás C = 70 pF / √(1 + U<sub>R</sub>/0,44 V), így 0 V-on 70 pF, 3 V-on 25 pF; sötétáram 2 nA. Hőmérsékletfüggés nincs modellezve.</p>
+<p class="note">Források: <a href="https://www.mouser.com/datasheet/2/427/VISH_S_A0012000348_1-2572013.pdf">Vishay BPW34 adatlap (Mouser)</a> · <a href="https://www.farnell.com/datasheets/463636.pdf">Vishay BPW34 adatlap (Farnell)</a></p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={RL:260000,Ub:3,f:1000,If:3e-6,Cp:10e-12};
+const VT=0.02585,IS=62e-12,ID=2e-9;
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+function fU(v){const a=Math.abs(v);return a>=1?fmt(v,2)+' V':a>=1e-3?fmt(v*1e3,a>=0.1?0:1)+' mV':fmt(v*1e6,0)+' µV'}
+function fT(t){return t>=1e-3?fmt(t*1e3,2)+' ms':t>=1e-6?fmt(t*1e6,t>=1e-5?1:2)+' µs':fmt(t*1e9,0)+' ns'}
+function fA(i){return i>=1e-3?fmt(i*1e3,2)+' mA':fmt(i*1e6,i>=1e-5?1:2)+' µA'}
+function CD(ur){ur=Math.max(ur,-0.3);return 70e-12/Math.sqrt(1+ur/0.44)}
+function sim(){
+const T=1/S.f,N=4000,dt=T/N,per=4,out=[];let U=0;
+for(let k=0;k<per*N;k++){const t=k*dt,ph=(t%T)/T,on=ph<0.5,ip=(on?S.If:0)+ID;
+const C=CD(S.Ub-U)+S.Cp,Un=U;let x=U;
+for(let it=0;it<10;it++){const a=Math.min((x-S.Ub)/VT,40),e=Math.exp(a);const g=C*(x-Un)/dt-ip+IS*(e-1)+x/S.RL;const gp=C/dt+IS*e/VT+1/S.RL;const nx=x-g/gp;if(Math.abs(nx-x)<1e-9){x=nx;break}x=nx}
+U=x;if(k>=(per-2)*N)out.push([t-(per-2)*T,on,U])}
+return out}
+function step125(x){const p=Math.pow(10,Math.floor(Math.log10(x)));for(const m of [1,2,5,10])if(m*p>=x)return m*p}
+let data=[];
+function stats(){const T=1/S.f,last=data.slice(data.length/2);let mx=-1e9,mn=1e9;for(const d of last){mx=Math.max(mx,d[2]);mn=Math.min(mn,d[2])}
+const lo=mn+0.1*(mx-mn),hi=mn+0.9*(mx-mn);let t1=null,t2=null;for(const d of last){if(t1===null&&d[2]>=lo)t1=d[0];if(t2===null&&d[2]>=hi){t2=d[0];break}}
+return{mx,mn,tr:(t1!==null&&t2!==null&&mx-mn>1e-6)?t2-t1:null,settled:last[Math.floor(last.length/2)-1][2]>=mn+0.98*(mx-mn)}}
+function drawScope(){const s=$('scr').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;
+const dx=W/10,dy=H/8;let o='';
+for(let i=0;i<=10;i++)o+=`<line x1="${i*dx}" x2="${i*dx}" y1="0" y2="${H}" stroke="#2e4a3b" stroke-width="${i==5?1.2:0.7}"/>`;
+for(let j=0;j<=8;j++)o+=`<line x1="0" x2="${W}" y1="${j*dy}" y2="${j*dy}" stroke="#2e4a3b" stroke-width="${j==4?1.2:0.7}"/>`;
+const st=stats();const vd=step125(Math.max(st.mx,1e-4)/4.2);
+const tdiv=2/S.f/10,X=t=>t/(2/S.f)*W;
+const y1=v=>dy*2.6-v/5*dy*1.4,y2=v=>dy*7.4-v/vd*dy;
+let p1='',p2='';const n=data.length,stp=Math.max(1,Math.floor(n/Math.max(400,W*1.5)));
+for(let i=0;i<n;i+=stp){const d=data[i];p1+=(p1?'L':'M')+X(d[0]).toFixed(1)+' '+y1(d[1]?5:0).toFixed(1);p2+=(p2?'L':'M')+X(d[0]).toFixed(1)+' '+Math.max(-4,y2(d[2])).toFixed(1)}
+o+=`<path d="${p1}" fill="none" stroke="#f2d43a" stroke-width="1.8"/><path d="${p2}" fill="none" stroke="#3fd0e6" stroke-width="2"/>`;
+o+=`<text x="6" y="${y1(0)-6}" fill="#f2d43a" font-size="13" font-family="Barlow">1</text><text x="6" y="${y2(0)-6}" fill="#3fd0e6" font-size="13" font-family="Barlow">2</text>`;
+s.innerHTML=o;
+$('ro').innerHTML=`<span class="y"><b>CH1</b> 5 V/div (rajzolva)</span><span class="c"><b>CH2</b> ${fU(vd)}/div</span><span>${fT(tdiv)}/div</span><span class="c">U<sub>ki,max</sub> = ${fU(st.mx)}</span><span class="c">t<sub>r</sub> (10–90 %) = ${st.tr?fT(st.tr):'–'}</span>`;
+const w=$('warn');let msg='';
+if(S.Ub===3&&st.mx>1.0)msg='U<sub>ki</sub> > 1 V: a diódán kevesebb mint 2 V előfeszítés marad, a kimenet a telítés felé közelít. Csökkentse a fényt (árnyékolás, távolabbi LED) vagy az R<sub>L</sub>-t.';
+else if(S.Ub===0&&S.If*S.RL>0.2)msg='0 V előfeszítésnél az ideális I·R<sub>L</sub> = '+fU(S.If*S.RL)+' lenne, de a kimenet nyitóirányba tolja a diódát, ezért csak '+fU(st.mx)+' alakul ki – ez a logaritmikus összenyomódás.';
+if(!st.settled)msg+=(msg?' ':'')+'A jel egy félperiódus alatt nem áll be (τ túl nagy ehhez a frekvenciához).';
+w.innerHTML=msg;w.style.display=msg?'block':'none'}
+function drawUI(){const s=$('ui').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;
+const m={l:50,r:14,t:16,b:40},x0=-3.5,x1=0.6,y0=-70,y1=40;const X=u=>m.l+(u-x0)/(x1-x0)*(W-m.l-m.r),Y=i=>m.t+(y1-i)/(y1-y0)*(H-m.t-m.b);
+let o='';for(let u=-3;u<=0.5;u+=W<520?1:0.5)o+=`<line class="gr" x1="${X(u)}" x2="${X(u)}" y1="${m.t}" y2="${H-m.b}"/><text class="tk" x="${X(u)}" y="${H-m.b+17}" text-anchor="middle">${fmt(u,1)}</text>`;
+for(let i=-60;i<=40;i+=20)o+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${Y(i)}" y2="${Y(i)}"/><text class="tk" x="${m.l-6}" y="${Y(i)+4}" text-anchor="end">${i}</text>`;
+o+=`<line class="ax" x1="${X(0)}" x2="${X(0)}" y1="${m.t}" y2="${H-m.b}" stroke-width="1.5"/><line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${Y(0)}" y2="${Y(0)}" stroke-width="1.5"/>`;
+o+=`<text class="tk" x="${W-m.r}" y="${H-4}" text-anchor="end">U (V)</text><text class="tk" x="${m.l+4}" y="${m.t+12}">I (µA)</text>`;
+[[0,'var(--mut)'],[25,'#e39a1c'],[50,'var(--acc)']].forEach(([ip,c])=>{let p='';for(let u=x0;u<=x1;u+=0.005){const i=(IS*(Math.exp(u/VT)-1)-ID)*1e6-ip;if(i>y1){p+='L'+X(u).toFixed(1)+' '+Y(y1).toFixed(1);break}p+=(p?'L':'M')+X(u).toFixed(1)+' '+Y(i).toFixed(1)}o+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2.4"/>`});
+o+=`<text class="tk" x="${X(-1.75)}" y="${Y(-66)}" text-anchor="middle" style="fill:var(--ink)">záróirány – fotovezetéses üzem</text>`;
+s.innerHTML=o}
+function run(){data=sim();drawScope()}
+function seg(id,key,conv){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;S[key]=conv(b.dataset.v);for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);run()}}
+seg('sR','RL',Number);seg('sB','Ub',Number);seg('sF','f',Number);
+function setI(){S.If=Math.pow(10,+$('iF').value)*1e-6;$('vI').textContent=fA(S.If)}
+$('iF').oninput=()=>{setI();run()};$('cp').oninput=()=>{const v=parseFloat($('cp').value);S.Cp=(isFinite(v)&&v>=0?Math.min(v,200):0)*1e-12;run()};
+const ro1=new ResizeObserver(drawScope);ro1.observe($('scr'));const ro2=new ResizeObserver(drawUI);ro2.observe($('ui'));
+setI();run();drawUI();
+}
+</script>
+</body>
+</html>

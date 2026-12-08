@@ -1,0 +1,310 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Alkonykapcsoló</title>
+<meta name="claude:search" content="Interaktív oktatási oldal az alkonykapcsoló működéséről GL5528 fotoellenállással és LM393 komparátorral: élő kapcsolási rajz, utcai jelenet, amelyben az ég fényereje a megvilágítással változik és a lámpa a beállított küszöbnél felgyullad. Megvilágítás-csúszka, napnyugta-lejátszás, fényszóró-zavar, hiszterézis és késleltetés; grafikonok: R(E) log-log jelleggörbe, U(E) hiszterézis-hurok, idődiagram. Méretezés, mérési feladatok, adatlap.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laborjegyzet, pontos, nyugodt
+   IDEA: alkonyati utca – az égbolt a megvilágítást, a lámpa a kapcsoló állapotát mutatja
+   PICTURE: utcai jelenet élő égbolttal és lámpával; mellette élő kapcsolási rajz
+   COLOUR+TYPE: alkonyati éjkék, naplemente-narancs, lámpasárga; Barlow
+   LAYOUT: fejléc jelenettel, kapcsolás + vezérlők, három grafikon, működés + méretezés, feladatok + adatlap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0d1220);--panel:light-dark(#f3f4f7,#161d2e);--ink:light-dark(#151a26,#e7ebf3);--mut:light-dark(#525a6b,#a2abbf);--line:light-dark(#d2d6de,#2c3550);--deep:#1b2340;--sun:#f08a24;--lamp:#ffc83d;--acc:light-dark(#2a5bb8,#8fb4ff)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}h2{font-size:28px;margin-bottom:14px;text-wrap:balance}h3{font-size:19px;margin:18px 0 6px}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}p{max-width:72ch}
+.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}th{font-weight:600}.scroll td.num{white-space:normal}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{background:var(--deep);color:#eef1f8}
+.hgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:32px;align-items:center}
+@media(max-width:860px){.hgrid{grid-template-columns:minmax(0,1fr)}}
+.head h1{font-size:clamp(32px,4.8vw,52px);text-wrap:balance}
+.head p{color:#c8cfe2;margin:12px 0 0}
+.nav{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:18px}.nav a{color:#ffc27a;text-decoration:none;font-weight:500;border-bottom:1px solid #ffc27a55;padding:6px 0}
+.scene{border-radius:14px;overflow:hidden;background:#0b1024}.scene svg{display:block;width:100%;height:auto}
+.badge{display:inline-flex;gap:8px;align-items:center;margin-top:14px;padding:6px 12px;border-radius:999px;background:#ffffff14;color:#fff;font-weight:500}
+.badge i{width:12px;height:12px;border-radius:50%;background:#555}
+</style>
+<header class="band head"><div class="wrap hgrid">
+<div>
+<h1>Alkonykapcsoló fotoellenállással</h1>
+<p>Ha a megvilágítás a beállított szint alá csökken, a GL5528 fotoellenállás ellenállása megnő, a komparátor átbillen, és a relé bekapcsolja a lámpát. Hajnalban – kicsit nagyobb fényerőnél – kikapcsol.</p>
+<div class="badge"><i id="bdot"></i><span id="btxt"></span></div>
+<nav class="nav scroll"><a href="#kapcsolas">Kapcsolás</a><a href="#grafikonok">Grafikonok</a><a href="#mukodes">Működés, méretezés</a><a href="#feladatok">Mérési feladatok</a><a href="#adatlap">Adatlap</a></nav>
+</div>
+<div class="scene">
+<svg viewBox="0 0 600 300" role="img" aria-label="Utcai jelenet: az ég fényereje a megvilágítást, a lámpa a kapcsoló állapotát mutatja">
+<rect id="sky" width="600" height="300" fill="#7fb6e8"/>
+<circle id="sunC" cx="470" cy="80" r="30" fill="#ffd27a"/>
+<g id="stars" opacity="0" fill="#fff"><circle cx="60" cy="40" r="1.6"/><circle cx="140" cy="70" r="1.2"/><circle cx="230" cy="30" r="1.4"/><circle cx="330" cy="60" r="1.1"/><circle cx="520" cy="35" r="1.5"/><circle cx="410" cy="22" r="1.2"/><circle cx="90" cy="110" r="1"/></g>
+<path d="M0 200 Q80 170 160 190 T320 185 T480 180 T600 190 V300 H0Z" id="hill" fill="#2f5d3a"/>
+<rect y="235" width="600" height="65" id="road" fill="#3c4048"/>
+<path d="M0 266H600" stroke="#d9d4c4" stroke-width="3" stroke-dasharray="26 22" opacity=".7"/>
+<g id="house"><rect x="70" y="160" width="110" height="80" fill="#c9b79a"/><path d="M60 162L125 118L190 162Z" fill="#8a4b3a"/><rect id="win1" x="88" y="180" width="26" height="24" fill="#3a4152"/><rect id="win2" x="136" y="180" width="26" height="24" fill="#3a4152"/></g>
+<path id="cone" d="M392 92L330 236H470Z" fill="#ffc83d" opacity="0"/>
+<rect x="386" y="92" width="10" height="146" fill="#2b2f38"/><path d="M391 92Q391 70 412 70H420" fill="none" stroke="#2b2f38" stroke-width="6"/>
+<rect x="404" y="68" width="30" height="10" rx="3" fill="#2b2f38"/>
+<ellipse id="bulb" cx="419" cy="82" rx="10" ry="5" fill="#5a5f6b"/>
+<rect x="378" y="150" width="26" height="16" rx="3" fill="#1d2129"/><circle cx="391" cy="158" r="4.5" fill="#cfc3a2"/>
+<text x="410" y="164" fill="#e6e8ee" font-size="12" font-family="Barlow">LDR</text>
+<text id="luxT" x="18" y="288" fill="#fff" font-size="15" font-family="Barlow Semi Condensed" font-weight="600"></text>
+</svg>
+</div>
+</div></header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:30px;align-items:start}
+@media(max-width:960px){.lab{grid-template-columns:minmax(0,1fr)}}
+.sch{background:var(--panel);border-radius:14px;padding:10px}.sch svg{display:block;width:100%;height:auto}
+.st{fill:var(--mut);font:500 13px Barlow,sans-serif}.sb{fill:var(--ink);font:600 14px Barlow,sans-serif}.sv{font:600 14px "Barlow Semi Condensed",sans-serif;fill:var(--acc)}.w{fill:none;stroke:var(--ink);stroke-width:1.6}
+.ctl{display:grid;gap:16px}
+.ctl label,.lb{display:block;font-weight:500;font-size:15px;margin-bottom:4px}.ctl label .num{float:right;margin-left:10px}
+input[type=range]{width:100%;height:32px;accent-color:var(--sun)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.btn{min-height:44px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true],.btn[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--sun);outline-offset:2px}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:12px}
+.m{background:var(--panel);border-radius:10px;padding:10px 12px}.m span{display:block;font-size:13px;color:var(--mut)}.m b{font:600 clamp(19px,2.3vw,24px) "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band"><div class="wrap lab" id="kapcsolas">
+<div>
+<h2>A kapcsolás</h2>
+<div class="sch">
+<svg viewBox="0 0 760 420" role="img" aria-label="Alkonykapcsoló kapcsolási rajza élő értékekkel">
+<defs><marker id="ar" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M2 1L8 5L2 9" fill="none" stroke="#f08a24" stroke-width="1.6"/></marker></defs>
+<path class="w" d="M60 50H720M60 380H720M120 50V73M120 157V215M120 245V265M120 325V380M120 190H262M278 190H300V230H330M190 190V300M190 310V380M270 50V70M270 120V230M270 280V380M270 150H310V170H330M300 230V345H330M400 345H450V200M410 200H500M450 50V80M450 130V200M550 200H582M610 176V50M610 224V260M610 310V380M610 250H660V276M660 300V330H610"/>
+<path class="w" d="M262 190A8 8 0 0 1 278 190"/>
+<circle cx="56" cy="50" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="56" cy="380" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="sb" x="44" y="55" text-anchor="end">+5 V</text><text class="sb" x="44" y="385" text-anchor="end">0 V</text>
+<circle cx="120" cy="115" r="42" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<rect id="ldrR" x="110" y="85" width="20" height="60" rx="2" fill="none" stroke="#c0571a" stroke-width="1.8"/>
+<line x1="58" y1="72" x2="94" y2="96" stroke="#f08a24" stroke-width="1.8" marker-end="url(#ar)"/><line x1="58" y1="92" x2="94" y2="116" stroke="#f08a24" stroke-width="1.8" marker-end="url(#ar)"/>
+<text class="sb" x="168" y="100">LDR GL5528</text><text class="sv" id="sR" x="168" y="120"></text><text class="sv" id="sE" x="168" y="140"></text>
+<circle cx="120" cy="190" r="3.5" fill="var(--ink)"/><text class="sv" id="sUA" x="130" y="182"></text>
+<rect x="110" y="215" width="20" height="30" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/><text class="st" x="74" y="235" text-anchor="end">1 kΩ</text>
+<rect x="110" y="265" width="20" height="60" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/>
+<path d="M92 320L146 270M146 270l-8 1M146 270l-2 8" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<text class="st" x="86" y="292" text-anchor="end">P1</text><text class="st" x="86" y="308" text-anchor="end">50 kΩ</text>
+<text class="sv" id="sRB" x="104" y="356" text-anchor="end"></text>
+<g id="ctg"><line x1="176" y1="300" x2="204" y2="300" stroke="var(--ink)" stroke-width="2.2"/><line x1="176" y1="310" x2="204" y2="310" stroke="var(--ink)" stroke-width="2.2"/></g>
+<text class="st" x="186" y="282" text-anchor="end">C_T</text>
+<circle cx="190" cy="190" r="3.5" fill="var(--ink)"/>
+<rect x="260" y="70" width="20" height="50" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/><text class="st" x="288" y="100">R2 10 kΩ</text>
+<rect x="260" y="230" width="20" height="50" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/><text class="st" x="256" y="250" text-anchor="end">R3</text><text class="st" x="256" y="266" text-anchor="end">10 kΩ</text>
+<circle cx="270" cy="150" r="3.5" fill="var(--ink)"/><text class="sv" x="282" y="142">U_ref 2,50 V</text>
+<polygon points="330,150 330,250 410,200" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="sb" x="340" y="171" dominant-baseline="central">−</text><text class="sb" x="340" y="230" dominant-baseline="central">+</text>
+<text class="sb" x="372" y="276" text-anchor="middle">LM393 (½)</text>
+<rect x="330" y="337" width="70" height="16" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/><text class="sv" id="sRH" x="365" y="330" text-anchor="middle"></text>
+<rect x="440" y="80" width="20" height="50" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/><text class="st" x="468" y="110">R_PU 10 kΩ</text>
+<circle cx="450" cy="200" r="3.5" fill="var(--ink)"/><text class="sv" id="sO" x="458" y="230"></text>
+<rect x="500" y="192" width="50" height="16" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/><text class="st" x="525" y="184" text-anchor="middle">4,7 kΩ</text>
+<circle cx="600" cy="200" r="26" fill="none" stroke="var(--ink)" stroke-width="1.4"/>
+<line x1="582" y1="184" x2="582" y2="216" stroke="var(--ink)" stroke-width="2.4"/>
+<path class="w" d="M582 192L610 176M582 208L610 224"/><path d="M588 189L596 184L594 192Z" fill="var(--ink)"/>
+<text class="st" x="634" y="196">BC557</text><text class="st" x="634" y="212">PNP</text>
+<rect id="coil" x="598" y="260" width="24" height="50" rx="2" fill="none" stroke="#c0571a" stroke-width="1.8"/>
+<text class="st" x="590" y="290" text-anchor="end">K1</text>
+<polygon points="648,300 672,300 660,276" fill="none" stroke="var(--ink)" stroke-width="1.6"/><line x1="648" y1="276" x2="672" y2="276" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="st" x="680" y="296">1N4148</text>
+<line x1="622" y1="350" x2="690" y2="350" stroke="var(--mut)" stroke-dasharray="4 4"/>
+<text class="st" x="700" y="345" text-anchor="middle">K1 → lámpa</text><text class="st" x="700" y="362" text-anchor="middle">230 V</text>
+<circle cx="120" cy="50" r="3" fill="var(--ink)"/><circle cx="270" cy="50" r="3" fill="var(--ink)"/><circle cx="450" cy="50" r="3" fill="var(--ink)"/><circle cx="610" cy="50" r="3" fill="var(--ink)"/>
+<circle cx="120" cy="380" r="3" fill="var(--ink)"/><circle cx="190" cy="380" r="3" fill="var(--ink)"/><circle cx="270" cy="380" r="3" fill="var(--ink)"/><circle cx="610" cy="380" r="3" fill="var(--ink)"/><circle cx="300" cy="230" r="3" fill="var(--ink)"/><circle cx="610" cy="250" r="3" fill="var(--ink)"/><circle cx="610" cy="330" r="3" fill="var(--ink)"/>
+<text class="st" x="380" y="408" text-anchor="middle">LM393: 8. láb VCC (+5 V), 4. láb GND · C_T opcionális (késleltetés)</text>
+</svg>
+</div>
+<div class="meters">
+<div class="m"><span>Megvilágítás E</span><b id="mE"></b></div>
+<div class="m"><span>R<sub>LDR</sub></span><b id="mR"></b></div>
+<div class="m"><span>U<sub>A</sub> (IN+)</span><b id="mU"></b></div>
+<div class="m"><span>Bekapcsol, ha E &lt;</span><b id="mOn"></b></div>
+<div class="m"><span>Kikapcsol, ha E &gt;</span><b id="mOff"></b></div>
+<div class="m"><span>Lámpa (K1)</span><b id="mL"></b></div>
+</div>
+</div>
+
+<div class="ctl">
+<h2 style="margin-bottom:0">Kísérlet</h2>
+<div><label for="lux">Megvilágítás (logaritmikus) <span class="num" id="vE"></span></label><input id="lux" type="range" min="-1" max="4" step="0.01" value="2"></div>
+<div><span class="lb">Gyors beállítás</span><div class="seg" id="pre"><button data-v="10000">Napfény 10 klx</button><button data-v="300">Borult 300 lx</button><button data-v="10">Alkony 10 lx</button><button data-v="0.3">Éjjel 0,3 lx</button></div></div>
+<div class="seg"><button class="btn" id="play">Napnyugta–napkelte lejátszása</button><button class="btn" id="car">Autó fényszórója (2 s)</button></div>
+<div><label for="p1">Érzékenység: R<sub>B</sub> = 1 kΩ + P1 <span class="num" id="vP"></span></label><input id="p1" type="range" min="0" max="50" step="0.5" value="14"></div>
+<div><span class="lb">Hiszterézis-ellenállás R<sub>H</sub></span><div class="seg" id="sH"><button data-v="0">nincs</button><button data-v="1000000">1 MΩ</button><button data-v="220000" aria-pressed="true">220 kΩ</button><button data-v="100000">100 kΩ</button></div></div>
+<div><span class="lb">Késleltetés C<sub>T</sub></span><div class="seg" id="sC"><button data-v="0">nincs</button><button data-v="220" aria-pressed="true">220 µF</button><button data-v="1000">1000 µF</button></div></div>
+<div><span class="lb">Fotoellenállás példány (R<sub>10</sub>, γ)</span><div class="seg" id="sL"><button data-v="10000">10 kΩ</button><button data-v="15000" aria-pressed="true">15 kΩ</button><button data-v="20000">20 kΩ</button></div>
+<div class="seg" id="sG" style="margin-top:6px"><button data-v="0.6">γ = 0,6</button><button data-v="0.7" aria-pressed="true">γ = 0,7</button></div></div>
+<p class="note">Az adatlap R<sub>10</sub>-re 10–20 kΩ-ot ad, a γ-ra a gyártói táblázat 0,6-ot, más adatlap 0,7-et – a csúszkával és gombokkal látható, mennyire szór a kapcsolási pont példányonként.</p>
+</div>
+</div></section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+.charts p{color:var(--mut);margin:4px 0 10px}
+.wide{grid-column:1/-1}
+.ax{stroke:var(--mut);stroke-width:1}.gr{stroke:var(--line);stroke-width:1}.tk{fill:var(--mut);font:13px Barlow,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mut);margin-top:8px}.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+<section class="band" id="grafikonok" style="background:var(--panel)"><div class="wrap charts">
+<div><h2>A fotoellenállás jelleggörbéje</h2><p>Log-log léptékben közel egyenes: R = R<sub>10</sub> · (E / 10 lx)<sup>−γ</sup>. Sötétben a sötétellenállás (≥ 1 MΩ) korlátoz.</p>
+<div class="fig" id="f1"><svg aria-label="R(E) jelleggörbe"></svg></div>
+<div class="key"><span><i style="background:var(--sun)"></i>R<sub>LDR</sub>(E)</span><span><i style="background:var(--line);height:10px"></i>R<sub>10</sub> = 10…20 kΩ</span><span><i style="background:#139c8c"></i>R<sub>B</sub></span><span><i style="background:var(--acc)"></i>munkapont</span></div></div>
+<div><h2>Kapcsolási hurok – hiszterézis</h2><p>U<sub>A</sub> a megvilágítás függvényében a két kimeneti állapotban. Ahol a görbe metszi az U<sub>ref</sub> szintet, ott billen a komparátor.</p>
+<div class="fig" id="f2"><svg aria-label="U_A(E) hiszterézis"></svg></div>
+<div class="key"><span><i style="background:var(--acc)"></i>lámpa ki (kimenet H)</span><span><i style="background:var(--sun)"></i>lámpa be (kimenet L)</span><span><i style="background:var(--mut)"></i>U<sub>ref</sub> = 2,5 V</span></div></div>
+<div class="wide"><h2>Idődiagram – az utolsó 90 s</h2><p>Felül a megvilágítás (log), alul U<sub>A</sub> az U<sub>ref</sub>-fel; a sárga sáv jelzi, mikor ég a lámpa. A fényszóró-gombbal látszik a késleltetés szerepe.</p>
+<div class="fig" id="f3" style="min-height:340px"><svg aria-label="Idődiagram"></svg></div></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.f{font-family:"Barlow Semi Condensed",sans-serif;font-size:17px;background:var(--panel);padding:10px 14px;border-radius:8px;margin:8px 0}
+ol li{margin-bottom:10px}
+</style>
+<section class="band" id="mukodes"><div class="wrap two">
+<div>
+<h2>Működés</h2>
+<p><b>Fotoellenállás.</b> A GL5528 kadmium-szulfid (CdS) fotovezető cella: a beeső fény töltéshordozókat kelt, ezért világosban kicsi, sötétben nagy az ellenállása (10 lx-nál 10–20 kΩ, sötétben ≥ 1 MΩ). Spektrális érzékenysége 540 nm körül a legnagyobb – közel az emberi szeméhez.</p>
+<p><b>Fényérzékelő osztó.</b> Az LDR a +5 V felől, R<sub>B</sub> (1 kΩ + P1) a föld felé: U<sub>A</sub> = 5 V · R<sub>B</sub> / (R<sub>LDR</sub> + R<sub>B</sub>). Sötétedéskor R<sub>LDR</sub> nő, U<sub>A</sub> csökken.</p>
+<p><b>Komparátor.</b> Az LM393 IN+ bemenetén U<sub>A</sub>, IN− bemenetén a 2,5 V-os referencia (R2–R3). Amíg U<sub>A</sub> &gt; 2,5 V (világos), a nyitott kollektoros kimenet szabad, R<sub>PU</sub> felhúzza – a BC557 zárva. Ha U<sub>A</sub> &lt; 2,5 V (sötét), a kimenet lehúz, a PNP tranzisztor kinyit, a K1 relé meghúz és bekapcsolja a lámpát. Az 1N4148 a tekercs kikapcsolási feszültségcsúcsát vezeti el.</p>
+<p><b>Hiszterézis (R<sub>H</sub>).</b> Bekapcsolt állapotban a lehúzott kimenet R<sub>H</sub>-n át U<sub>A</sub>-t lejjebb húzza: a lámpa csak nagyobb fényerőnél kapcsol ki, mint amennyinél bekapcsolt. Így alkonyatkor nem „villog”.</p>
+<p><b>Késleltetés (C<sub>T</sub>).</b> A kondenzátor U<sub>A</sub>-t aluláteresztő szűrővel simítja (τ = R<sub>th</sub> · C<sub>T</sub>, R<sub>th</sub> = R<sub>LDR</sub> ∥ R<sub>B</sub> ∥ R<sub>H</sub>): egy elhaladó autó fényszórója nem kapcsolja le a lámpát. A valódi alkonykapcsolók ennél jóval hosszabb (tíz másodperces – perces) késleltetést használnak.</p>
+</div>
+<div>
+<h2>Méretezés</h2>
+<div class="f">Kapcsolási pont (R<sub>H</sub> nélkül): U<sub>A</sub> = U<sub>ref</sub> = 2,5 V → R<sub>LDR</sub> = R<sub>B</sub></div>
+<div class="f">E<sub>kapcs</sub> = 10 lx · (R<sub>10</sub> / R<sub>B</sub>)<sup>1/γ</sup></div>
+<div class="scroll"><table>
+<thead><tr><th>R<sub>B</sub></th><th class="r">E<sub>kapcs</sub> (R<sub>10</sub> = 15 kΩ, γ = 0,7)</th></tr></thead>
+<tbody id="tbB"></tbody></table></div>
+<p class="note">A P1-gyel így kb. 3 és több száz lux között állítható a kapcsolási pont; az utcai világítás jellemzően 10 lx körüli alkonyati szinten kapcsol.</p>
+<div class="f">LDR teljesítménye: legfeljebb (5 V)² / (4 · R<sub>B</sub>) ha R<sub>LDR</sub> = R<sub>B</sub> → 1 kΩ-nál 6,25 mW &lt; 100 mW</div>
+<p class="note">A BC557 bázisárama ≈ (5 V − 0,7 V − 0,25 V) / 4,7 kΩ ≈ 0,86 mA. A relé tekercsárama legyen kisebb a tranzisztor adatlap szerinti megengedett kollektoráramánál; a lámpa 230 V-os oldala a relé érintkezőjén át, szabványos érintésvédelemmel kapcsolódik.</p>
+</div>
+</div></section>
+
+<section class="band" id="feladatok" style="background:var(--panel)"><div class="wrap two">
+<div>
+<h2>Mérési feladatok</h2>
+<ol>
+<li><b>Jelleggörbe.</b> Luxmérő (vagy telefonos fénymérő) mellett mérje az LDR ellenállását 4–5 megvilágításnál (sötét, szobai, ablak). Ábrázolja log-log léptékben, és határozza meg γ-t: γ = lg(R<sub>10</sub>/R<sub>100</sub>).</li>
+<li><b>Osztófeszültség.</b> Mérje U<sub>A</sub>-t ugyanezeken a fényszinteken; vesse össze a számítottal.</li>
+<li><b>Kapcsolási pont.</b> Kézzel árnyékolva lassan sötétítse az LDR-t, jegyezze fel a bekapcsolás, majd a kikapcsolás U<sub>A</sub>-értékét. A különbség a hiszterézis; ismételje R<sub>H</sub> nélkül.</li>
+<li><b>Érzékenység.</b> Állítsa P1-et két szélső helyzetbe: hogyan változik a kapcsolási fényszint?</li>
+<li><b>Zavarfény.</b> Bekapcsolt lámpánál villantson zseblámpával az LDR-re C<sub>T</sub>-vel és nélküle.</li>
+</ol>
+</div>
+<div id="adatlap">
+<h2>GL5528 – adatlap</h2>
+<div class="scroll"><table>
+<tr><td>Világos ellenállás (10 lx, A fényforrás)</td><td class="r num">10 … 20 kΩ</td></tr>
+<tr><td>Sötétellenállás</td><td class="r num">≥ 1 MΩ</td></tr>
+<tr><td>γ (10 … 100 lx)</td><td class="r num">0,6 (Senba) / 0,7 (Seeed)</td></tr>
+<tr><td>Válaszidő (növekvő / csökkenő)</td><td class="r num">20 ms / 30 ms</td></tr>
+<tr><td>Max. feszültség (sötétben, folyamatos)</td><td class="r num">150 V DC</td></tr>
+<tr><td>Max. teljesítmény (25 °C)</td><td class="r num">100 mW</td></tr>
+<tr><td>Spektrális csúcs</td><td class="r num">540 nm</td></tr>
+<tr><td>Környezeti hőmérséklet</td><td class="r num">−30 … +70 °C</td></tr>
+</table></div>
+<p class="note">Szimulációs modell: R<sub>LDR</sub> = R<sub>10</sub>·(E/10 lx)<sup>−γ</sup>, párhuzamosan 1 MΩ sötétellenállással; az LDR 20–30 ms-os válaszideje elhanyagolva. LM393 kimenet: lehúzva 0,25 V, szabadon R<sub>PU</sub>-n át felhúzva. U<sub>A</sub> a C<sub>T</sub>-vel elsőrendű taggal követi a nyugalmi értéket.</p>
+<p class="note">Források: <a href="https://static.rapidonline.com/pdf/58-0134_v1.pdf">GL5528 adatlap (Senba, Rapid)</a> · <a href="https://www.digikey.sg/htmldatasheets/production/2014143/0/0/1/gl5528.html">GL5528 adatlap (Seeed, DigiKey)</a> · <a href="https://www.ti.com/lit/gpn/LM393">TI LM393 adatlap</a></p>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+const fR=r=>r>=1e6?fmt(r/1e6,2)+' MΩ':r>=1e3?fmt(r/1e3,r<1e4?2:1)+' kΩ':Math.round(r)+' Ω';
+const fE=e=>e>=1000?fmt(e/1000,e<1e4?2:1)+' klx':e>=10?fmt(e,0)+' lx':e>=1?fmt(e,1)+' lx':fmt(e,2)+' lx';
+const VCC=5,UREF=2.5,RPU=10000,VOL=0.25,RD=1e6;
+const S={E:100,R10:15000,g:0.7,RB:15000,RH:220000,CT:220e-6,U:null,on:false,t:0,hist:[],play:null,car:0};
+const Rldr=E=>{const r=S.R10*Math.pow(Math.max(E,1e-4)/10,-S.g);return r*RD/(r+RD)};
+function ueq(E,on){const rl=Rldr(E);if(!S.RH)return{u:VCC*S.RB/(rl+S.RB),rth:rl*S.RB/(rl+S.RB)};
+let uo=on?VOL:VCC,u=0;for(let k=0;k<6;k++){u=(VCC/rl+uo/S.RH)/(1/rl+1/S.RB+1/S.RH);if(!on)uo=(VCC/RPU+u/S.RH)/(1/RPU+1/S.RH)}
+return{u,rth:1/(1/rl+1/S.RB+1/S.RH)}}
+function thr(on){let lo=-2,hi=5;for(let i=0;i<50;i++){const m=(lo+hi)/2,u=ueq(Math.pow(10,m),on).u;if(u<UREF)lo=m;else hi=m}return Math.pow(10,(lo+hi)/2)}
+function envE(){let e=S.E;if(S.car>0)e=Math.max(e,80);return e}
+function step(dt){const E=envE(),q=ueq(E,S.on);if(S.U===null)S.U=q.u;const tau=q.rth*S.CT;S.U=tau>0?S.U+(q.u-S.U)*(1-Math.exp(-dt/tau)):q.u;
+if(S.on&&S.U>UREF)S.on=false;else if(!S.on&&S.U<UREF)S.on=true}
+function scene(E){const k=Math.max(0,Math.min(1,(Math.log10(E)+1)/4));if(k<=0.45){const t=k/0.45;$('sky').setAttribute('fill',`rgb(${Math.round(8+(214-8)*t*t)},${Math.round(10+(110-10)*t*t)},${Math.round(28+(80-28)*t)})`)}
+else{const t=(k-0.45)/0.55;$('sky').setAttribute('fill',`rgb(${Math.round(214+(127-214)*t)},${Math.round(110+(182-110)*t)},${Math.round(80+(232-80)*t)})`)}
+$('sunC').setAttribute('cy',260-k*190);$('sunC').setAttribute('opacity',k>0.3?1:0);$('stars').setAttribute('opacity',Math.max(0,1-k*3).toFixed(2));
+const dim=0.35+0.65*k;$('hill').setAttribute('opacity',dim);$('road').setAttribute('opacity',0.6+0.4*k);$('house').setAttribute('opacity',0.5+0.5*k);
+const wl=k<0.35?'#ffd27a':'#3a4152';$('win1').setAttribute('fill',wl);$('win2').setAttribute('fill',k<0.25?'#ffd27a':'#3a4152');
+$('cone').setAttribute('opacity',S.on?0.32:0);$('bulb').setAttribute('fill',S.on?'#ffe9a3':'#5a5f6b');$('luxT').textContent='E = '+fE(E)}
+function ui(){const E=envE(),rl=Rldr(E),eOn=thr(false),eOff=thr(true);
+$('vE').textContent=fE(S.E);$('vP').textContent=fR(S.RB);
+$('mE').textContent=fE(E);$('mR').textContent=fR(rl);$('mU').textContent=fmt(S.U,3)+' V';$('mOn').textContent=fE(eOn);$('mOff').textContent=fE(eOff);$('mL').textContent=S.on?'BE':'KI';
+$('sR').textContent='R = '+fR(rl);$('sE').textContent='E = '+fE(E);$('sUA').textContent='U_A = '+fmt(S.U,2)+' V';$('sRB').textContent='R_B = '+fR(S.RB);
+$('sRH').textContent=S.RH?'R_H '+fR(S.RH):'R_H nincs';$('sO').textContent=S.on?'L (0,25 V)':'H';$('coil').setAttribute('fill',S.on?'#f08a2455':'none');
+$('ctg').setAttribute('opacity',S.CT?1:0.25);
+$('bdot').style.background=S.on?'#ffc83d':'#555';$('btxt').textContent=S.on?'Lámpa: BE':'Lámpa: KI';scene(E)}
+function axes(W,H,m,X,Y,xt,yt,xf,yf,xl,yl){let o='';for(const v of xt)o+=`<line class="gr" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}"/><text class="tk" x="${X(v)}" y="${H-m.b+17}" text-anchor="middle">${xf(v)}</text>`;
+for(const v of yt)o+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${yf(v)}</text>`;
+return o+`<line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}"/><line class="ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}"/><text class="tk" x="${W-m.r}" y="${H-4}" text-anchor="end">${xl}</text><text class="tk" x="${m.l+4}" y="${m.t-6}">${yl}</text>`}
+const LX=[-1,0,1,2,3,4],lf=v=>['0,1','1','10','100','1k','10k'][v+1];
+function draw1(){const s=$('f1').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:56,r:14,t:22,b:36};
+const X=v=>m.l+(v+1)/5*(W-m.l-m.r),Y=v=>H-m.b-(v-2)/5*(H-m.t-m.b);
+let o=axes(W,H,m,X,Y,LX,[2,3,4,5,6,7],lf,v=>['100 Ω','1 kΩ','10 kΩ','100 kΩ','1 MΩ','10 MΩ'][v-2],'E (lx)','R');
+const curve=r10=>{let p='';for(let l=-1;l<=4.001;l+=0.05){const r=r10*Math.pow(Math.pow(10,l)/10,-S.g),rr=r*RD/(r+RD);p+=(p?'L':'M')+X(l).toFixed(1)+' '+Y(Math.log10(rr)).toFixed(1)}return p};
+const a=curve(20000),b=curve(10000).replace(/M/,'L').split('L').filter(Boolean).reverse().map(x=>'L'+x).join('');
+o+=`<path d="${a}${b}Z" fill="var(--line)" opacity=".7"/><path d="${curve(S.R10)}" fill="none" stroke="#f08a24" stroke-width="2.4"/>`;
+o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(Math.log10(S.RB))}" y2="${Y(Math.log10(S.RB))}" stroke="#139c8c" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+const E=envE();o+=`<circle cx="${X(Math.log10(E))}" cy="${Y(Math.log10(Rldr(E)))}" r="7" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/>`;s.innerHTML=o}
+function draw2(){const s=$('f2').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:46,r:14,t:22,b:36};
+const X=v=>m.l+(v+1)/5*(W-m.l-m.r),Y=v=>H-m.b-v/5*(H-m.t-m.b);let o=axes(W,H,m,X,Y,LX,[0,1,2,3,4,5],lf,v=>v,'E (lx)','U_A (V)');
+o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(UREF)}" y2="${Y(UREF)}" stroke="var(--mut)" stroke-width="1.4" stroke-dasharray="6 4"/>`;
+for(const [on,c] of [[false,'var(--acc)'],[true,'#f08a24']]){let p='';for(let l=-1;l<=4.001;l+=0.02)p+=(p?'L':'M')+X(l).toFixed(1)+' '+Y(ueq(Math.pow(10,l),on).u).toFixed(1);o+=`<path d="${p}" fill="none" stroke="${c}" stroke-width="2.2"/>`}
+const eOn=Math.log10(thr(false)),eOff=Math.log10(thr(true));
+o+=`<line x1="${X(eOn)}" x2="${X(eOn)}" y1="${Y(UREF)}" y2="${Y(ueq(Math.pow(10,eOn),true).u)}" stroke="#f08a24" stroke-width="1.4"/><line x1="${X(eOff)}" x2="${X(eOff)}" y1="${Y(UREF)}" y2="${Y(ueq(Math.pow(10,eOff),false).u)}" stroke="var(--acc)" stroke-width="1.4"/>`;
+const E=envE();o+=`<circle cx="${X(Math.log10(E))}" cy="${Y(S.U)}" r="7" fill="var(--bg)" stroke="${S.on?'#f08a24':'var(--acc)'}" stroke-width="3"/>`;s.innerHTML=o}
+function draw3(){const s=$('f3').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W||!S.hist.length)return;const m={l:56,r:14,t:20,b:34},gap=26,h1=(H-m.t-m.b-gap)*0.45,h2=(H-m.t-m.b-gap)-h1;
+const X=t=>m.l+(t-(S.t-90))/90*(W-m.l-m.r),Y1=l=>m.t+h1-(l+1)/5*h1,Y2=u=>m.t+h1+gap+h2-u/5*h2;let o='';
+let seg=null;for(const p of S.hist){if(p[3]&&seg===null)seg=X(p[0]);if(!p[3]&&seg!==null){o+=`<rect x="${seg}" y="${m.t}" width="${X(p[0])-seg}" height="${H-m.t-m.b}" fill="#ffc83d" opacity=".22"/>`;seg=null}}
+if(seg!==null)o+=`<rect x="${seg}" y="${m.t}" width="${W-m.r-seg}" height="${H-m.t-m.b}" fill="#ffc83d" opacity=".22"/>`;
+for(const l of LX)o+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${Y1(l)}" y2="${Y1(l)}"/><text class="tk" x="${m.l-6}" y="${Y1(l)+4}" text-anchor="end">${lf(l)}</text>`;
+for(const u of [0,1,2,3,4,5])o+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${Y2(u)}" y2="${Y2(u)}"/><text class="tk" x="${m.l-6}" y="${Y2(u)+4}" text-anchor="end">${u}</text>`;
+for(let t=0;t<=90;t+=W<520?30:15){const x=X(S.t-90+t);o+=`<text class="tk" x="${x}" y="${H-m.b+17}" text-anchor="middle">${t-90} s</text>`}
+o+=`<text class="tk" x="${m.l+4}" y="${m.t-6}">E (lx)</text><text class="tk" x="${m.l+4}" y="${m.t+h1+gap-6}">U_A (V)</text>`;
+o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y2(UREF)}" y2="${Y2(UREF)}" stroke="var(--mut)" stroke-dasharray="6 4"/>`;
+let p1='',p2='';for(const p of S.hist){const x=X(p[0]).toFixed(1);p1+=(p1?'L':'M')+x+' '+Y1(Math.max(-1,Math.min(4,Math.log10(p[1])))).toFixed(1);p2+=(p2?'L':'M')+x+' '+Y2(p[2]).toFixed(1)}
+o+=`<path d="${p1}" fill="none" stroke="#f08a24" stroke-width="2.2"/><path d="${p2}" fill="none" stroke="var(--acc)" stroke-width="2.2"/>`;s.innerHTML=o}
+function table(){const rows=[1000,5000,15000,30000,51000].map(rb=>`<tr><td class="num">${fR(rb)}</td><td class="r num">${fE(10*Math.pow(15000/rb,1/0.7))}</td></tr>`).join('');$('tbB').innerHTML=rows}
+let last=0,acc=0;
+function tick(ts){const dt=Math.min(0.1,(ts-last)/1000||0);last=ts;S.t+=dt;
+if(S.play){S.play.t+=dt;const T=40,ph=S.play.t;let l;if(ph<T)l=4-5*ph/T;else if(ph<T+6)l=-1;else if(ph<2*T+6)l=-1+5*(ph-T-6)/T;else{l=4;S.play=null;$('play').setAttribute('aria-pressed','false')}S.E=Math.pow(10,l);$('lux').value=l}
+if(S.car>0)S.car-=dt;
+const n=4;for(let i=0;i<n;i++)step(dt/n);
+acc+=dt;if(acc>0.1){acc=0;S.hist.push([S.t,envE(),S.U,S.on]);while(S.hist.length&&S.hist[0][0]<S.t-90)S.hist.shift();ui();draw1();draw2();draw3()}
+requestAnimationFrame(tick)}
+$('lux').oninput=e=>{S.E=Math.pow(10,+e.target.value);S.play=null;$('play').setAttribute('aria-pressed','false')};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.E=+b.dataset.v;$('lux').value=Math.log10(S.E);S.play=null;$('play').setAttribute('aria-pressed','false')};
+$('play').onclick=()=>{S.play={t:0};$('play').setAttribute('aria-pressed','true')};
+$('car').onclick=()=>{S.car=2};
+$('p1').oninput=e=>{S.RB=1000+(+e.target.value)*1000};
+function seg(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(+b.dataset.v);for(const x of $(id).children)x.setAttribute('aria-pressed',x===b)}}
+seg('sH',v=>S.RH=v);seg('sC',v=>S.CT=v*1e-6);seg('sL',v=>S.R10=v);seg('sG',v=>S.g=v);
+const ro=new ResizeObserver(()=>{draw1();draw2();draw3()});ro.observe($('f1'));ro.observe($('f2'));ro.observe($('f3'));
+table();S.U=ueq(S.E,false).u;S.hist.push([0,S.E,S.U,false]);ui();draw1();draw2();draw3();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

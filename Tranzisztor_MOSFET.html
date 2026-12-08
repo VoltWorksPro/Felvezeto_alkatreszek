@@ -1,0 +1,435 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Bipoláris tranzisztor és MOSFET</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: magyarázó és számoló műszaki tananyag, adatlap-hű
+   IDEA: a félvezető belsejébe nézünk, miközben a kimeneti jelleggörbén a munkapont mozog
+   PICTURE: animált keresztmetszet (NPN / n-csatornás MOSFET) + élő kimeneti jelleggörbe munkaegyenessel
+   COLOUR/TYPE: mélyzöld alap, lime-fehér, kék elektronok, korall lyukak/áram, sárga vezérlés; Inter Tight / Inter
+   LAYOUT: animáció, összehasonlítás, tranzisztoros kapcsoló, CE erősítő, MOSFET kapcsoló, katalógus, kérdések */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#07130f);--ink:light-dark(#10201b,#e6efe9);--mut:light-dark(#4d615a,#9fb3ab);--line:light-dark(#d5e0db,#23392f);--card:light-dark(#f3f8f5,#0d1f19);--g:#00463c;--lime:#e6f5c8;--cor:#ff6f59;--yel:#ffd166;--blu:#6cc4ff;--ok:light-dark(#0a7a4a,#5fd39a);--bad:light-dark(#c2381f,#ff8a77);--warn:light-dark(#8a5a00,#ffc857);--acc:light-dark(#00463c,#bfe88a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;padding-left:env(safe-area-inset-left,0);padding-right:env(safe-area-inset-right,0)}
+h1,h2,h3{font-family:"Inter Tight",Inter,sans-serif;line-height:1.08;text-wrap:balance;margin:0 0 .5em}h2{font-size:clamp(24px,3.4vw,34px)}h3{font-size:19px}
+.band{padding:clamp(28px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}.scroll{overflow-x:auto}
+table{border-collapse:collapse;width:100%;font-size:14px}th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}th{font-weight:600;background:var(--card)}td.n{text-align:right;white-space:nowrap}
+.src{font-size:13px;color:var(--mut)}.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}.wr{color:var(--warn);font-weight:600}
+select,input,button{font:inherit;font-size:16px;min-height:44px;border-radius:8px;border:1px solid var(--line);background:var(--bg);color:var(--ink);padding:6px 10px}button{cursor:pointer}
+input[type=range]{min-height:auto;padding:0;accent-color:var(--cor)}
+:focus-visible{outline:3px solid var(--cor);outline-offset:2px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px}
+.calc{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:10px 14px;margin:12px 0}.calc label{display:grid;gap:4px;font-size:14px;color:var(--mut)}
+.res{font-size:15px}.res div{padding:3px 0}
+pre.f{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:12px;white-space:pre-wrap;font:14px/1.6 ui-monospace,Menlo,Consolas,monospace;overflow-x:auto}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut)}.stack td:empty{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+
+<style>
+.hero{background:var(--g);color:#fff}.hero h1{font-size:clamp(30px,4.4vw,48px);color:#fff}.hero p{color:var(--lime);max-width:80ch}
+.hg{display:grid;grid-template-columns:minmax(0,6fr) minmax(0,5fr);gap:16px;margin-top:14px}@media(max-width:900px){.hg{grid-template-columns:minmax(0,1fr)}}
+.pn{background:#032a24;border-radius:14px;padding:10px}
+.cv{position:relative;width:100%;aspect-ratio:600/360}.cv canvas,.cv svg{position:absolute;inset:0;width:100%;height:100%}
+.ch{position:relative;width:100%;aspect-ratio:500/360}.ch svg{position:absolute;inset:0;width:100%;height:100%}
+.ctl{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:center;margin-top:10px;color:var(--lime);font-size:14px}
+.ctl select,.ctl button{background:#0b3d34;color:#fff;border-color:#2b5c51}.ctl input[type=range]{width:min(320px,70vw)}
+.rd{display:flex;flex-wrap:wrap;gap:6px 18px;margin-top:8px;font-size:14.5px;color:#fff}.rd b{color:var(--yel)}
+.reg{display:inline-block;padding:2px 10px;border-radius:12px;font-weight:700;color:#1d2a26}
+</style>
+<section class="band hero">
+ <div class="wrap">
+  <h1>Bipoláris tranzisztor és MOSFET: működés, alapkapcsolások, méretezés</h1>
+  <p>A bipoláris tranzisztort a bázisáram vezérli: I<sub>C</sub> ≈ B · I<sub>B</sub>, amíg a terhelés engedi. A MOSFET-et a gate–source feszültség vezérli: a küszöbfeszültség fölött a gate alatt vezető csatorna alakul ki. Az animáció egy 12 V-os körben mutatja mindkettőt. A BC547B egy Finder 40.52 relé 220 Ω-os tekercsét kapcsolja, az IRLZ44N egy 60 W-os, 12 V-os LED-szalagot. A csúszkával a vezérlést állítod; közben látod az elektronok mozgását és a munkapontot a kimeneti jelleggörbén.</p>
+  <div class="hg">
+   <div class="pn"><div class="cv"><canvas id="xs" aria-label="Animált félvezető-keresztmetszet"></canvas></div></div>
+   <div class="pn"><div class="ch"><svg id="oc" role="img" aria-label="Kimeneti jelleggörbe munkaegyenessel"></svg></div></div>
+  </div>
+  <div class="ctl">
+   <select id="dev" aria-label="Eszköz"><option value="bjt">NPN tranzisztor – BC547B, relétekercs 220 Ω</option><option value="mos">n-csatornás MOSFET – IRLZ44N, LED-szalag 2,4 Ω</option></select>
+   <label><span id="sl">Bázisáram I<sub>B</sub></span> <input id="ctl" type="range" min="0" max="300" step="1" value="0"> <b id="cv" style="color:var(--yel)"></b></label>
+  </div>
+  <div class="rd" id="rd"></div>
+  <p style="font-size:13.5px;margin-top:8px">A jelleggörbék és az animáció egyszerűsített modellből számolódnak, nem mérésből. Tranzisztor: B = 290 (a BC547B adatlapi tipikus értéke 2 mA-en), V<sub>BE</sub> ≈ 0,66 V. MOSFET: U<sub>th</sub> = 1,5 V (az adatlap szerint 1,0–2,0 V), a meredekséget úgy választottam, hogy 5 V-on R<sub>DS(on)</sub> ≈ 25 mΩ legyen, ami az adatlapi maximum. Ezért a MOSFET görbéi már 2–2,6 V-on elérik a terhelőáramot; 5 V-on a munkapont mélyen a lineáris (ohmos) tartományban van.</p>
+ </div>
+</section>
+
+<section class="band" id="osszehasonlitas">
+ <div class="wrap">
+  <h2>Tranzisztor és MOSFET egymás mellett</h2>
+  <table class="stack"><thead><tr><th>Jellemző</th><th>NPN bipoláris tranzisztor</th><th>n-csatornás MOSFET (növekményes)</th></tr></thead><tbody>
+   <tr><td>Kivezetések</td><td>bázis (B), kollektor (C), emitter (E)</td><td>gate (G), drain (D), source (S)</td></tr>
+   <tr><td>Vezérlés</td><td>árammal: I<sub>C</sub> ≈ B · I<sub>B</sub></td><td>feszültséggel: U<sub>GS</sub> &gt; U<sub>th</sub> felett csatorna alakul ki; álló állapotban a gate nem vesz fel áramot</td></tr>
+   <tr><td>Működési tartományok</td><td>lezárás (I<sub>B</sub> = 0) · aktív (erősítő) · telítés (kapcsoló, U<sub>CE(sat)</sub>)</td><td>lezárás (U<sub>GS</sub> &lt; U<sub>th</sub>) · elzáródásos (erősítő) · lineáris / ohmos (kapcsoló, R<sub>DS(on)</sub>)</td></tr>
+   <tr><td>Bekapcsolt állapot vesztesége</td><td>P ≈ U<sub>CE(sat)</sub> · I<sub>C</sub></td><td>P = I<sub>D</sub>² · R<sub>DS(on)</sub></td></tr>
+   <tr><td>Tipikus alkalmazás</td><td>kis áramú kapcsoló (relé, LED), erősítő</td><td>nagy áramú kapcsoló (LED-szalag, motor, PWM), tápegységek</td></tr>
+  </tbody></table>
+ </div>
+</section>
+
+<section class="band" style="background:var(--card)" id="bjt-kapcsolo">
+ <div class="wrap two">
+  <div>
+   <h2>1. alapkapcsolás: tranzisztoros kapcsoló reléhez</h2>
+   <svg viewBox="0 0 440 320" width="100%" role="img" aria-label="NPN tranzisztoros relémeghajtó kapcsolás szabadonfutó diódával">
+ <g fill="none" stroke="currentColor" stroke-width="1.8">
+  <path d="M262 22V62 M262 122V160"/>
+  <rect x="242" y="62" width="40" height="60" fill="none"/>
+  <path d="M262 46H340V72 M340 112V138H262"/>
+  <path d="M326 74H354" stroke-width="2.2"/><polygon points="340,74 328,98 352,98" fill="none"/><path d="M340 98V112"/>
+  <path d="M60 200H112 M162 200H240"/><rect x="112" y="192" width="50" height="16"/>
+  <path d="M262 240V282 M60 282H262"/>
+ </g>
+ <g fill="currentColor"><circle cx="262" cy="46" r="3.2"/><circle cx="262" cy="138" r="3.2"/></g>
+ <g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="60" cy="200" r="4"/><circle cx="60" cy="282" r="4"/><circle cx="262" cy="22" r="4"/></g>
+ <circle cx="250" cy="200" r="27" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M240 184V216 M240 192L262 176V160 M240 208L262 224V240" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="262,224 251.3,221.8 256.6,214.5" fill="currentColor" stroke="none"/><text x="282" y="196" font-size="13" fill="currentColor">T1 BC547B</text>
+ <g font-size="13" fill="currentColor">
+  <text x="270" y="18">+12 V</text>
+  <text x="170" y="88">K1 relé</text><text x="170" y="104">220 Ω</text>
+  <text x="362" y="84">D1</text><text x="362" y="100">szabadon-</text><text x="362" y="116">futó dióda</text>
+  <text x="118" y="184">R<tspan font-size="9" dy="3">B</tspan></text>
+  <text x="14" y="184">U<tspan font-size="9" dy="3">vez</tspan></text>
+  <text x="14" y="302">0 V</text>
+  <text x="300" y="168" font-size="11" opacity=".8">C</text><text x="214" y="196" font-size="11" opacity=".8">B</text><text x="272" y="236" font-size="11" opacity=".8">E</text>
+ </g>
+</svg>
+   <p>A K1 relé tekercse a T1 tranzisztor kollektorkörében van. A tekerccsel párhuzamosan, záróirányban (katódjával a +12 V felé) kötött D1 szabadonfutó dióda kikapcsoláskor átveszi a tekercs áramát, és megakadályozza, hogy az indukált feszültség átüsse a tranzisztort (V<sub>CEO</sub> = 45 V).</p>
+  </div>
+  <div>
+   <h3>Méretezési példa</h3>
+   <pre class="f" id="bjtf"></pre>
+   <div class="calc">
+    <label>Vezérlőfeszültség U<sub>vez</sub> [V] <select id="bu"><option>3.3</option><option selected>5</option><option>12</option><option>24</option></select></label>
+    <label>Tápfeszültség [V] <input id="bvcc" type="number" value="12" step="1" min="1"></label>
+    <label>Tekercsellenállás [Ω] <input id="brl" type="number" value="220" step="1" min="1"></label>
+    <label>Túlvezérlés I<sub>C</sub>/I<sub>B</sub> <select id="bk"><option value="20" selected>20 (adatlapi telítési feltétel)</option><option value="10">10</option></select></label>
+   </div>
+   <div class="res" id="bjtr"></div>
+  </div>
+ </div>
+</section>
+
+<style>.amp{position:relative;width:100%;aspect-ratio:600/260}.amp canvas{position:absolute;inset:0;width:100%;height:100%}</style>
+<section class="band" id="erosito">
+ <div class="wrap">
+  <h2>2. alapkapcsolás: közös emitteres erősítő munkapont-beállítással</h2>
+  <div class="two">
+   <div>
+    <svg viewBox="0 0 460 330" width="100%" role="img" aria-label="Közös emitteres erősítő bázisosztóval">
+ <g fill="none" stroke="currentColor" stroke-width="1.8">
+  <path d="M40 22H420"/>
+  <path d="M150 22V44 M150 104V188"/><rect x="140" y="44" width="20" height="60"/>
+  <path d="M150 188V214 M150 274V302"/><rect x="140" y="214" width="20" height="60"/>
+  <path d="M302 22V44 M302 104V148"/><rect x="292" y="44" width="20" height="60"/>
+  <path d="M302 228V250 M302 300V302"/><rect x="292" y="250" width="20" height="50"/>
+  <path d="M150 188H280"/>
+  <path d="M302 120H372"/>
+  <path d="M50 188H96 M104 174V202 M112 174V202 M112 188H150"/>
+  <path d="M40 302H420"/>
+ </g>
+ <g fill="currentColor"><circle cx="150" cy="188" r="3.2"/><circle cx="302" cy="120" r="3.2"/></g>
+ <g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="50" cy="188" r="4"/><circle cx="376" cy="120" r="4"/></g>
+ <circle cx="290" cy="188" r="27" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M280 172V204 M280 180L302 164V148 M280 196L302 212V228" fill="none" stroke="currentColor" stroke-width="2"/><polygon points="302,212 291.3,209.8 296.6,202.5" fill="currentColor" stroke="none"/><text x="322" y="184" font-size="13" fill="currentColor">T1 BC547B</text>
+ <g font-size="13" fill="currentColor">
+  <text x="424" y="26">+U<tspan font-size="9" dy="3">t</tspan></text>
+  <text x="112" y="78">R1</text><text x="112" y="248">R2</text><text x="320" y="78">R<tspan font-size="9" dy="3">C</tspan></text><text x="320" y="280">R<tspan font-size="9" dy="3">E</tspan></text>
+  <text x="386" y="124">u<tspan font-size="9" dy="3">ki</tspan></text><text x="18" y="176">u<tspan font-size="9" dy="3">be</tspan></text><text x="96" y="166">C</text><text x="220" y="322">0 V</text>
+ </g>
+</svg>
+    <p>Az R1–R2 osztó adja a bázis egyenfeszültségét, az R<sub>E</sub> emitterellenállás stabilizálja a munkapontot, ezért I<sub>C</sub> alig függ a tranzisztor B értékétől. A bemeneti jel a csatolókondenzátoron át jut a bázisra, a kimenet a kollektorról vehető le, fázisfordítva. Áthidaló kondenzátor nélkül a feszültségerősítés közelítőleg A<sub>u</sub> ≈ −R<sub>C</sub>/R<sub>E</sub>.</p>
+    <pre class="f" id="ampf"></pre>
+   </div>
+   <div>
+    <div class="calc">
+     <label>R1 [kΩ] <select id="r1"></select></label><label>R2 [kΩ] <select id="r2"></select></label>
+     <label>R<sub>C</sub> [kΩ] <select id="rc"></select></label><label>R<sub>E</sub> [kΩ] <select id="re"></select></label>
+     <label>B (BC547B) <select id="bb"><option value="200">200 (adatlapi min.)</option><option value="290" selected>290 (tipikus)</option><option value="450">450 (adatlapi max.)</option></select></label>
+     <label>Bemeneti jel csúcsértéke [mV] <input id="ua" type="range" min="0" max="1500" step="10" value="300"></label>
+    </div>
+    <div class="box" style="background:#032a24;border-color:#2b5c51"><div class="amp"><canvas id="ac" aria-label="Bemeneti és kimeneti jelalak"></canvas></div></div>
+    <div class="res" id="ampr" style="margin-top:8px"></div>
+   </div>
+  </div>
+  <p class="src">A munkapontot és a jelalakot nagyjelű modell számolja (V<sub>BE</sub> = 0,66 V, U<sub>CE(sat)</sub> = 0,2 V); a tervezési arányok (U<sub>E</sub> ≈ 0,1 · U<sub>t</sub>, osztóáram ≈ 10 · I<sub>B</sub>, U<sub>CE</sub> ≈ U<sub>t</sub>/2) tervezési választások, nem adatlapi előírások.</p>
+ </div>
+</section>
+
+<section class="band" style="background:var(--card)" id="mosfet-kapcsolo">
+ <div class="wrap two">
+  <div>
+   <h2>3. alapkapcsolás: MOSFET alacsony oldali kapcsoló</h2>
+   <svg viewBox="0 0 440 320" width="100%" role="img" aria-label="Alacsony oldali MOSFET kapcsoló LED-szalaghoz">
+ <g fill="none" stroke="currentColor" stroke-width="1.8">
+  <path d="M272 22V56 M272 116V176"/><rect x="252" y="56" width="40" height="60"/>
+  <path d="M60 222H100 M150 222H236"/><rect x="100" y="214" width="50" height="16"/>
+  <path d="M190 222V240 M190 280V286"/><rect x="182" y="240" width="16" height="40"/>
+  <path d="M272 238V286 M60 286H272"/>
+ </g>
+ <g fill="none" stroke="currentColor" stroke-width="2.2">
+  <path d="M236 188V222"/>
+  <path d="M246 182V196 M246 201V215 M246 220V234"/>
+  <path d="M246 189H272V176 M246 227H272V238 M272 208V227"/>
+  <path d="M272 208H250"/>
+ </g>
+ <polygon points="247,208 257,203 257,213" fill="currentColor"/>
+ <g fill="currentColor"><circle cx="190" cy="222" r="3.2"/><circle cx="272" cy="227" r="3.2"/></g>
+ <g fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="60" cy="222" r="4"/><circle cx="60" cy="286" r="4"/><circle cx="272" cy="22" r="4"/></g>
+ <g font-size="13" fill="currentColor">
+  <text x="280" y="18">+12 V</text><text x="300" y="82">LED-szalag</text><text x="300" y="98">60 W</text>
+  <text x="292" y="200">T1 IRLZ44N</text>
+  <text x="96" y="206">R<tspan font-size="9" dy="3">G</tspan> 100 Ω</text><text x="204" y="266">10 kΩ</text>
+  <text x="14" y="206">U<tspan font-size="9" dy="3">vez</tspan></text><text x="14" y="306">0 V</text>
+  <text x="222" y="184" font-size="11" opacity=".8">G</text><text x="278" y="172" font-size="11" opacity=".8">D</text><text x="278" y="252" font-size="11" opacity=".8">S</text>
+ </g>
+</svg>
+   <p>Az n-csatornás MOSFET a terhelés és a 0 V közé kerül, így a gate-et a 0 V-hoz képest kell vezérelni. Az R<sub>G</sub> = 100 Ω korlátozza a gate átkapcsolási áramcsúcsát, a 10 kΩ-os lehúzó ellenállás lezárva tartja a MOSFET-et, ha a vezérlőkimenet nem hajt (például indításkor). Mindkét érték tervezési választás.</p>
+  </div>
+  <div>
+   <h3>Méretezési példa</h3>
+   <pre class="f" id="mosf"></pre>
+   <div class="calc">
+    <label>Gate-feszültség [V] <select id="mu"><option>3.3</option><option selected>5</option><option>10</option></select></label>
+    <label>Terhelőáram [A] <input id="mi" type="number" value="5" step="0.5" min="0"></label>
+    <label>Környezeti hőmérséklet [°C] <input id="mt" type="number" value="40" step="1"></label>
+   </div>
+   <div class="res" id="mosr"></div>
+  </div>
+ </div>
+</section>
+
+<section class="band" id="katalogus">
+ <div class="wrap">
+  <h2>Katalógusadatok</h2>
+  <div class="scroll"><table class="stack"><thead><tr><th>Típus</th><th>Fő határadatok</th><th>Vezérlés</th><th>Bekapcsolt állapot</th><th>Hő</th></tr></thead><tbody>
+   <tr><td><a href="https://www.onsemi.com/pdf/datasheet/bc546-d.pdf">BC547B</a> (NPN tranzisztor)</td><td>V<sub>CEO</sub> 45 V, I<sub>C</sub> 100 mA, P<sub>D</sub> 625 mW (25 °C)</td><td>h<sub>FE</sub> 200–450 (2 mA, 5 V), tip. 290; V<sub>BE(on)</sub> 0,55–0,70 V (2 mA)</td><td>V<sub>CE(sat)</sub> ≤ 0,25 V (10 mA / 0,5 mA), ≤ 0,6 V (100 mA / 5 mA); V<sub>BE(sat)</sub> tip. 0,7 V / 0,9 V</td><td>T<sub>j</sub> ≤ 150 °C</td></tr>
+   <tr><td><a href="https://www.infineon.com/dgdl/irfz44npbf.pdf?fileId=5546d462533600a40153563b3a9f220d">IRFZ44N</a> (n-MOSFET)</td><td>V<sub>DSS</sub> 55 V, I<sub>D</sub> 49 A (T<sub>C</sub> = 25 °C), V<sub>GS</sub> ±20 V</td><td>V<sub>GS(th)</sub> 2,0–4,0 V; Q<sub>g</sub> ≤ 63 nC</td><td>R<sub>DS(on)</sub> ≤ 17,5 mΩ csak V<sub>GS</sub> = 10 V-ra megadva</td><td>R<sub>θJA</sub> 62 °C/W, R<sub>θJC</sub> 1,5 °C/W, T<sub>j</sub> ≤ 175 °C</td></tr>
+   <tr><td><a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf">IRLZ44N</a> (logikai szintű n-MOSFET)</td><td>V<sub>DSS</sub> 55 V, I<sub>D</sub> 47 A</td><td>V<sub>GS(th)</sub> 1,0–2,0 V</td><td>R<sub>DS(on)</sub> ≤ 22 mΩ (10 V), ≤ 25 mΩ (5 V), ≤ 35 mΩ (4 V)</td><td>R<sub>θJA</sub> 62 °C/W</td></tr>
+   <tr><td><a href="https://www.buerklin.com/en/p/finder/industrial-relays/40-52-9-012-0000/29G9596/">Finder 40.52.9.012.0000</a> (relé)</td><td>12 V DC tekercs, 220 Ω, 650 mW</td><td>meghúzás ≥ 8,8 V</td><td>tekercsáram ≈ 55 mA</td><td>–</td></tr>
+  </tbody></table></div>
+ </div>
+</section>
+
+<style>.q{border:1px solid var(--line);border-radius:12px;padding:14px 16px;margin-bottom:12px}.q p{margin:.2em 0 .6em}.opts{display:flex;flex-wrap:wrap;gap:8px}.opts button{background:var(--card)}.opts button.r{background:var(--ok);color:#fff;border-color:transparent}.opts button.w{background:var(--bad);color:#fff;border-color:transparent}.ex{font-size:14px;margin-top:8px}</style>
+<section class="band" style="background:var(--card)" id="kerdesek">
+ <div class="wrap"><h2>Ellenőrző kérdések</h2><div id="qz"></div><p id="qs" style="font-weight:600"></p></div>
+</section>
+
+<section class="band" id="forrasok">
+ <div class="wrap">
+  <h2>Források</h2>
+  <ul>
+   <li><a href="https://www.onsemi.com/pdf/datasheet/bc546-d.pdf">onsemi BC546/BC547/BC548 adatlap</a> és <a href="https://www.komponenten.es.aau.dk/fileadmin/komponenten/Data_Sheet/Transistor/BC547.pdf">Philips/NXP BC547 adatlap</a> (h<sub>FE</sub> tipikus értékek)</li>
+   <li><a href="https://www.infineon.com/dgdl/irfz44npbf.pdf?fileId=5546d462533600a40153563b3a9f220d">Infineon IRFZ44NPbF adatlap</a></li>
+   <li><a href="https://www.infineon.com/assets/row/public/documents/24/49/infineon-irlz44npbf-datasheet-en.pdf">Infineon IRLZ44NPbF adatlap</a></li>
+   <li><a href="https://www.buerklin.com/en/p/finder/industrial-relays/40-52-9-012-0000/29G9596/">Finder 40.52.9.012.0000 (Bürklin)</a> és <a href="https://uk.rs-online.com/web/p/non-latching-relays/1829776">RS</a>: tekercsadatok</li>
+  </ul>
+ </div>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+for(const l of document.querySelectorAll('.calc label')){const ctl=l.querySelector('select,input');const sp=document.createElement('span');while(l.firstChild&&l.firstChild!==ctl)sp.appendChild(l.firstChild);l.insertBefore(sp,ctl)}
+const fmt=(x,d=2)=>Number(x).toLocaleString('hu-HU',{maximumFractionDigits:d});
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+/* ===== modellek ===== */
+const BJT={VCC:12,RC:220,B:290};
+function bjtOP(IB){ // IB [A] → {IC,VCE}
+ if(IB<=0)return{IC:0,VCE:BJT.VCC};
+ let lo=0,hi=BJT.VCC;for(let k=0;k<60;k++){const v=(lo+hi)/2,ic=BJT.B*IB*(1-Math.exp(-v/0.05)),vce=BJT.VCC-ic*BJT.RC;if(vce>v)lo=v;else hi=v}
+ const v=(lo+hi)/2;return{IC:(BJT.VCC-v)/BJT.RC,VCE:v};
+}
+const bjtCurve=(IB,v)=>BJT.B*IB*(1-Math.exp(-v/0.05));
+const MOS={VCC:12,RL:2.4,Vth:1.5,K:1/(0.025*3.5)};
+function mosId(vgs,vds){const ov=vgs-MOS.Vth;if(ov<=0)return 0;return vds<ov?MOS.K*(ov*vds-vds*vds/2):MOS.K*ov*ov/2}
+function mosOP(vgs){let lo=0,hi=MOS.VCC;for(let k=0;k<60;k++){const v=(lo+hi)/2,id=mosId(vgs,v),vds=MOS.VCC-id*MOS.RL;if(vds>v)lo=v;else hi=v}const v=(lo+hi)/2;return{ID:(MOS.VCC-v)/MOS.RL,VDS:v}}
+
+/* ===== állapot ===== */
+const S={dev:'bjt',x:0,parts:[],t:0};
+function ctlVal(){const x=+$('ctl').value;return S.dev==='bjt'?x*0.01e-3:x/30;} // IB 0..3 mA ; VGS 0..10 V
+function op(){if(S.dev==='bjt'){const IB=ctlVal(),o=bjtOP(IB);const reg=IB<=0?'lezárás':o.VCE<0.3?'telítés':'aktív';return{a:IB,I:o.IC,V:o.VCE,P:o.VCE*o.IC+(IB>0?0.7*IB:0),reg}}
+ const v=ctlVal(),o=mosOP(v);const reg=v<=MOS.Vth?'lezárás':o.VDS<(v-MOS.Vth)?'lineáris (ohmos)':'elzáródásos';return{a:v,I:o.ID,V:o.VDS,P:o.ID*o.VDS,reg}}
+
+/* ===== kimeneti jelleggörbe ===== */
+const oc=$('oc');
+function drawOC(){
+ const W=500,H=360,L=56,R=16,T=34,Bm=44,X=v=>L+v/14*(W-L-R);
+ const isB=S.dev==='bjt',Imax=isB?0.08:7,Y=i=>H-Bm-i/Imax*(H-T-Bm),o=op();
+ let s=`<rect x="0" y="0" width="${W}" height="${H}" fill="none"/>`;
+ for(let v=0;v<=14;v+=2)s+=`<line x1="${X(v)}" y1="${T}" x2="${X(v)}" y2="${H-Bm}" stroke="#1e4a40"/><text x="${X(v)}" y="${H-Bm+16}" fill="#9fb3ab" font-size="11" text-anchor="middle">${v}</text>`;
+ const step=isB?0.01:1;for(let i=0;i<=Imax+1e-9;i+=step)s+=`<line x1="${L}" y1="${Y(i)}" x2="${W-R}" y2="${Y(i)}" stroke="#1e4a40"/><text x="${L-6}" y="${Y(i)+4}" fill="#9fb3ab" font-size="11" text-anchor="end">${isB?fmt(i*1000,0):fmt(i,0)}</text>`;
+ const fam=isB?[0.04,0.08,0.12,0.16,0.2,0.24].map(x=>x*1e-3):[1.8,2,2.2,2.4,2.6];
+ fam.forEach(p=>{let d='';for(let v=0;v<=14;v+=0.1){const i=isB?bjtCurve(p,v):mosId(p,v);if(i>Imax*1.02)continue;d+=(d?'L':'M')+X(v).toFixed(1)+' '+Y(i).toFixed(1)}
+  const ie=isB?bjtCurve(p,14):mosId(p,14);const lab=isB?`${fmt(p*1e3,2)} mA`:`${fmt(p,1)} V`;
+  s+=`<path d="${d}" fill="none" stroke="#9fc7bb" stroke-width="1.5"/>`;if(ie<=Imax)s+=`<text x="${X(14)-2}" y="${Y(ie)-4}" fill="#9fc7bb" font-size="10.5" text-anchor="end">${lab}</text>`});
+ const Is=isB?BJT.VCC/BJT.RC:MOS.VCC/MOS.RL;s+=`<line x1="${X(0)}" y1="${Y(Is)}" x2="${X(12)}" y2="${Y(0)}" stroke="#ffd166" stroke-width="2" stroke-dasharray="6 4"/><text x="${X(7.6)}" y="${Y(Is*(1-7.6/12))-10}" fill="#ffd166" font-size="11.5">munkaegyenes (12 V, ${isB?'220 Ω':'2,4 Ω'})</text>`;
+ s+=`<circle cx="${X(o.V)}" cy="${Y(o.I)}" r="7" fill="#ff6f59" stroke="#fff" stroke-width="2"/>`;
+ s+=`<text x="${(L+W-R)/2}" y="${H-8}" fill="#e6f5c8" font-size="12.5" text-anchor="middle">${isB?'U<tspan font-size="9" dy="3">CE</tspan><tspan dy="-3"> [V]</tspan>':'U<tspan font-size="9" dy="3">DS</tspan><tspan dy="-3"> [V]</tspan>'}</text><text x="12" y="14" fill="#e6f5c8" font-size="12.5">${isB?'I<tspan font-size="9" dy="3">C</tspan><tspan dy="-3"> [mA]</tspan>':'I<tspan font-size="9" dy="3">D</tspan><tspan dy="-3"> [A]</tspan>'}</text>`;
+ s+=`<text x="${W-R}" y="14" fill="#9fb3ab" font-size="11" text-anchor="end">paraméter: ${isB?'I<tspan font-size="8" dy="3">B</tspan>':'U<tspan font-size="8" dy="3">GS</tspan>'}</text>`;
+ oc.setAttribute('viewBox',`0 0 ${W} ${H}`);oc.innerHTML=s;
+}
+
+/* ===== keresztmetszet animáció ===== */
+const xs=$('xs');let xc;
+function fitc(){const r=xs.getBoundingClientRect(),d=devicePixelRatio||1;xs.width=r.width*d;xs.height=r.height*d;xc=xs.getContext('2d')}
+function rnd(a,b){return a+Math.random()*(b-a)}
+function lab(c,m,sb,val,x,y){c.save();c.textAlign='left';c.font='13px Inter,sans-serif';const w1=c.measureText(m).width;c.font='10px Inter,sans-serif';const w2=c.measureText(sb).width;c.font='13px Inter,sans-serif';const w3=c.measureText(' = '+val).width;let x0=x-(w1+w2+w3)/2;c.fillText(m,x0,y);c.font='10px Inter,sans-serif';c.fillText(sb,x0+w1,y+4);c.font='13px Inter,sans-serif';c.fillText(' = '+val,x0+w1+w2,y);c.restore()}
+function drawXS(dt){
+ if(!xc)return;const r=xs.getBoundingClientRect(),d=devicePixelRatio||1,k=r.width/600;xc.setTransform(k*d,0,0,k*d,0,0);const c=xc;c.clearRect(0,0,600,360);
+ const o=op();c.font='13px Inter,sans-serif';c.textAlign='center';
+ if(S.dev==='bjt'){
+  // rétegek: E n+ | B p | C n
+  const L=[[60,200,'#1f5f8a','Emitter (n+)'],[200,290,'#7a3b34','Bázis (p)'],[290,540,'#1f4f6e','Kollektor (n)']];
+  L.forEach(([a,b,col,t])=>{c.fillStyle=col;c.fillRect(a,110,b-a,150);c.fillStyle='#e6f5c8';c.fillText(t,(a+b)/2,286)});
+  c.strokeStyle='#e6f5c8';c.lineWidth=2;c.strokeRect(60,110,480,150);
+  // kivezetések
+  c.fillStyle='#e6f5c8';c.fillText('E',40,190);c.fillText('C',560,190);c.fillText('B',245,70);
+  c.strokeStyle='#e6f5c8';c.beginPath();c.moveTo(60,185);c.lineTo(48,185);c.moveTo(540,185);c.lineTo(552,185);c.moveTo(245,110);c.lineTo(245,80);c.stroke();
+  // részecskék: elektronok E→C (∝ IC), lyukak B-be (∝ IB)
+  const rateE=o.I/0.055*40, rateH=o.a/0.003*25;
+  S.acc=(S.acc||0)+rateE*dt;S.acc2=(S.acc2||0)+rateH*dt;
+  while(S.acc>=1){S.acc--;S.parts.push({k:'e',x:rnd(64,190),y:rnd(118,252),vx:rnd(120,170),dead:false,rec:Math.random()<1/BJT.B*8})}
+  while(S.acc2>=1){S.acc2--;S.parts.push({k:'h',x:rnd(220,270),y:112,vy:rnd(60,90)})}
+  for(const p of S.parts){if(p.k==='e'){p.x+=p.vx*dt;if(p.rec&&p.x>235&&!p.done){p.done=true;p.flash=0.3;p.vx=0}if(p.flash!=null){p.flash-=dt;if(p.flash<0)p.dead=true}if(p.x>536)p.dead=true}else{p.y+=p.vy*dt;if(p.y>255)p.dead=true}}
+  S.parts=S.parts.filter(p=>!p.dead).slice(-500);
+  for(const p of S.parts){if(p.k==='e'){c.fillStyle=p.flash!=null?'#ffd166':'#6cc4ff';c.beginPath();c.arc(p.x,p.y,p.flash!=null?4.5:3,0,7);c.fill()}else{c.strokeStyle='#ff6f59';c.lineWidth=1.6;c.beginPath();c.arc(p.x,p.y,3.2,0,7);c.stroke()}}
+  c.fillStyle='#9fb3ab';c.font='12px Inter,sans-serif';c.textAlign='left';
+  c.fillText('● elektron (emitterből a kollektorba)   ○ lyuk (bázisáram)   sárga: rekombináció a bázisban',60,326);
+  c.fillStyle='#ffd166';c.textAlign='center';c.font='13px Inter,sans-serif';lab(c,'I','B',fmt(o.a*1e3,2)+' mA',245,58);lab(c,'I','C',fmt(o.I*1e3,1)+' mA',470,100);
+ }else{
+  // p-alapréteg, n+ source és drain, oxid, gate
+  c.fillStyle='#7a3b34';c.fillRect(60,150,480,140);c.fillStyle='#1f5f8a';c.fillRect(80,150,120,60);c.fillRect(400,150,120,60);
+  c.fillStyle='#cfd8d4';c.fillRect(190,138,220,12);c.fillStyle='#b8925a';c.fillRect(200,108,200,30);
+  c.fillStyle='#e6f5c8';c.font='13px Inter,sans-serif';c.textAlign='center';c.fillText('Source (n+)',140,185);c.fillText('Drain (n+)',460,185);c.fillText('p-alapréteg (body)',300,276);c.fillText('Gate (fém)',300,128);c.fillStyle='#9fb3ab';c.font='11px Inter,sans-serif';c.textAlign='left';c.fillText('← SiO₂ szigetelő',414,147);c.textAlign='center';
+  c.strokeStyle='#e6f5c8';c.lineWidth=2;c.strokeRect(60,150,480,140);
+  c.fillStyle='#e6f5c8';c.font='13px Inter,sans-serif';c.fillText('S',140,90);c.fillText('G',300,60);c.fillText('D',460,90);
+  c.beginPath();c.moveTo(140,150);c.lineTo(140,96);c.moveTo(300,108);c.lineTo(300,66);c.moveTo(460,150);c.lineTo(460,96);c.stroke();
+  const ov=Math.max(0,o.a-MOS.Vth),th=Math.min(26,ov*5);
+  // gate pozitív töltések
+  const nq=Math.round(Math.min(10,o.a*1.2));c.fillStyle='#ffd166';c.font='bold 13px Inter,sans-serif';for(let n=0;n<nq;n++)c.fillText('+',212+n*19,120+4);
+  if(th>0){c.fillStyle='rgba(108,196,255,.45)';c.fillRect(200,150,200,th)}
+  const rate=o.I/5*45;S.acc=(S.acc||0)+rate*dt;
+  while(S.acc>=1){S.acc--;S.parts.push({x:rnd(150,200),y:150+rnd(2,Math.max(4,th)),vx:rnd(130,180)})}
+  for(const p of S.parts){p.x+=p.vx*dt;if(p.x>450)p.dead=true}S.parts=S.parts.filter(p=>!p.dead).slice(-500);
+  c.fillStyle='#6cc4ff';for(const p of S.parts){c.beginPath();c.arc(p.x,p.y,3,0,7);c.fill()}
+  c.fillStyle='#9fb3ab';c.font='12px Inter,sans-serif';c.textAlign='left';c.fillText(th>0?'● elektronok a gate alatt kialakult n-csatornában (source → drain)':'A gate–source feszültség a küszöb alatt van: nincs csatorna, a MOSFET zár',60,326);
+  c.fillStyle='#ffd166';c.textAlign='center';c.font='13px Inter,sans-serif';lab(c,'U','GS',fmt(o.a,2)+' V',300,40);lab(c,'I','D',fmt(o.I,2)+' A',460,72);
+ }
+}
+function readout(){
+ const o=op(),isB=S.dev==='bjt',col={'lezárás':'#9fb3ab','aktív':'#ffd166','telítés':'#5fd39a','lineáris (ohmos)':'#5fd39a','elzáródásos':'#ffd166'}[o.reg];
+ $('cv').textContent=isB?`${fmt(o.a*1e3,2)} mA`:`${fmt(o.a,2)} V`;
+ $('rd').innerHTML=`<span>Tartomány: <span class="reg" style="background:${col}">${o.reg}</span></span><span>${isB?'I<sub>C</sub>':'I<sub>D</sub>'} = <b>${isB?fmt(o.I*1e3,1)+' mA':fmt(o.I,2)+' A'}</b></span><span>${isB?'U<sub>CE</sub>':'U<sub>DS</sub>'} = <b>${fmt(o.V,2)} V</b></span><span>Veszteség ≈ <b>${isB?fmt(o.P*1e3,1)+' mW':fmt(o.P,2)+' W'}</b></span>${isB&&o.a>0?`<span>I<sub>C</sub>/I<sub>B</sub> = <b>${fmt(o.I/o.a,0)}</b></span>`:''}${!isB&&o.reg.startsWith('lin')?`<span>R<sub>DS</sub> ≈ <b>${fmt(o.V/o.I*1000,1)} mΩ</b></span>`:''}`;
+}
+function setDev(){S.dev=$('dev').value;S.parts=[];S.acc=0;S.acc2=0;$('sl').innerHTML=S.dev==='bjt'?'Bázisáram I<sub>B</sub>':'Gate–source feszültség U<sub>GS</sub>';drawOC();readout()}
+$('dev').addEventListener('input',setDev);$('ctl').addEventListener('input',()=>{drawOC();readout()});
+let last=null;function loop(ts){const dt=last==null?0:Math.min(0.05,(ts-last)/1000);last=ts;drawXS(RM?0:dt);requestAnimationFrame(loop)}
+const ro=new ResizeObserver(()=>{fitc();drawXS(0)});ro.observe(xs);
+$('ctl').value=12;setDev();requestAnimationFrame(loop);
+
+/* ===== 1. BJT kapcsoló méretezés ===== */
+const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+function e12down(x){let best=null;for(let d=-1;d<=7;d++)for(const m of E12){const v=m*10**d;if(v<=x*1.0000001&&(!best||v>best))best=v}return best}
+const ohm=v=>v>=1e6?fmt(v/1e6,2)+' MΩ':v>=1e3?fmt(v/1e3,2)+' kΩ':fmt(v,1)+' Ω';
+function bjtCalc(){
+ const U=+$('bu').value,VCC=+$('bvcc').value||0,RL=+$('brl').value||1,k=+$('bk').value;
+ const VCEs=0.2,VBEs=0.9,IC=(VCC-VCEs)/RL,IB=IC/k,RB=(U-VBEs)/IB,RBs=e12down(RB),IBr=(U-VBEs)/RBs,P=VCEs*IC+VBEs*IBr,IBmin=IC/200;
+ $('bjtf').textContent=`I_C = (U_t − U_CE(sat)) / R_tekercs = (${fmt(VCC)} − 0,2) / ${fmt(RL,0)} = ${fmt(IC*1e3,1)} mA
+I_B,min = I_C / h_FE,min = ${fmt(IC*1e3,1)} / 200 = ${fmt(IBmin*1e3,3)} mA
+I_B = I_C / ${k} (túlvezérlés) = ${fmt(IB*1e3,2)} mA
+R_B = (U_vez − U_BE(sat)) / I_B = (${fmt(U)} − 0,9) / ${fmt(IB*1e3,2)} mA = ${ohm(RB)}  →  E12: ${ohm(RBs)}
+P ≈ U_CE(sat)·I_C + U_BE(sat)·I_B = ${fmt(P*1e3,1)} mW`;
+ const L=[];const ok=(b,t)=>L.push(`<div class="${b?'ok':'bad'}">${b?'✓':'✗'} ${t}</div>`);
+ ok(U>VBEs+0.5,`A vezérlőfeszültség (${fmt(U)} V) elég a 0,9 V-os U<sub>BE(sat)</sub> fölé`);
+ ok(IC<=0.1,`I<sub>C</sub> = ${fmt(IC*1e3,1)} mA ≤ 100 mA (BC547B I<sub>C</sub> max.)`);
+ ok(VCC<45,`Tápfeszültség ${fmt(VCC)} V &lt; V<sub>CEO</sub> = 45 V (szabadonfutó diódával)`);
+ ok(P<0.625,`Veszteség ${fmt(P*1e3,1)} mW ≪ 625 mW (P<sub>D</sub>, 25 °C)`);
+ L.push(`<div class="src">U<sub>CE(sat)</sub> = 0,2 V és U<sub>BE(sat)</sub> = 0,9 V az adatlap 100 mA / 5 mA-es értékei (tipikus); kisebb áramon a valós értékek kisebbek, így a számítás a biztonság felé téved. Az E12-es ellenállást lefelé kerekítjük, így a bázisáram nő.</div>`);
+ $('bjtr').innerHTML=L.join('');
+}
+['bu','bvcc','brl','bk'].forEach(id=>$(id).addEventListener('input',bjtCalc));bjtCalc();
+
+/* ===== 2. CE erősítő ===== */
+const RV=[];for(const d of [-1,0,1,2])for(const m of E12)RV.push(+(m*10**d).toFixed(2));
+function fillSel(id,v){$(id).innerHTML=RV.map(x=>`<option value="${x}"${x===v?' selected':''}>${fmt(x)}</option>`).join('')}
+fillSel('r1',120);fillSel('r2',27);fillSel('rc',2.2);fillSel('re',0.56);
+const VCCa=12,VBE=0.66;
+function ampDC(R1,R2,RC,RE,B,uin){ // kΩ, V
+ const VTh=VCCa*R2/(R1+R2)+uin,RTh=R1*R2/(R1+R2);let IB=(VTh-VBE)/(RTh+(B+1)*RE);// mA
+ if(IB<=0)return{IC:0,VCE:VCCa,reg:'lezárás'};
+ let IC=B*IB,VCE=VCCa-IC*RC-(IC+IB)*RE;
+ if(VCE<0.2){IC=(VCCa-0.2)/(RC+RE);VCE=0.2;return{IC,VCE,reg:'telítés'}}
+ return{IC,VCE,reg:'aktív',IB};
+}
+const ac=$('ac');let acx;
+function drawAmp(){
+ const R1=+$('r1').value,R2=+$('r2').value,RC=+$('rc').value,RE=+$('re').value,B=+$('bb').value,ua=+$('ua').value/1000;
+ const dc=ampDC(R1,R2,RC,RE,B,0),Au=-RC/RE;
+ const r=ac.getBoundingClientRect(),d=devicePixelRatio||1;ac.width=r.width*d;ac.height=r.height*d;const c=ac.getContext('2d');c.setTransform(r.width/600*d,0,0,r.width/600*d,0,0);c.clearRect(0,0,600,260);
+ const X=t=>50+t*530,Yi=v=>70-v/1.5*45,Yo=v=>240-v/12*130;
+ c.strokeStyle='#1e4a40';c.lineWidth=1;for(const y of [Yi(0),Yo(0),Yo(6),Yo(12)]){c.beginPath();c.moveTo(50,y);c.lineTo(580,y);c.stroke()}
+ c.fillStyle='#9fb3ab';c.font='12px Inter,sans-serif';c.fillText('u_be',8,Yi(0)+4);c.fillText('u_CE',8,Yo(dc.VCE)+4);c.textAlign='right';c.fillText('12 V',578,Yo(12)-4);c.fillText('0 V',578,Yo(0)-4);c.textAlign='left';
+ c.strokeStyle='#ffd166';c.lineWidth=2;c.beginPath();for(let k=0;k<=300;k++){const t=k/300,v=ua*Math.sin(2*Math.PI*2*t);k?c.lineTo(X(t),Yi(v)):c.moveTo(X(t),Yi(v))}c.stroke();
+ c.strokeStyle='#ff6f59';c.beginPath();let vmin=99,vmax=-99;for(let k=0;k<=300;k++){const t=k/300,v=ua*Math.sin(2*Math.PI*2*t),o=ampDC(R1,R2,RC,RE,B,v);vmin=Math.min(vmin,o.VCE);vmax=Math.max(vmax,o.VCE);k?c.lineTo(X(t),Yo(o.VCE)):c.moveTo(X(t),Yo(o.VCE))}c.stroke();
+ c.strokeStyle='#9fc7bb';c.setLineDash([4,4]);c.beginPath();c.moveTo(50,Yo(dc.VCE));c.lineTo(580,Yo(dc.VCE));c.stroke();c.setLineDash([]);
+ const clip=(vmin<=0.21)||(vmax>=VCCa-1e-6)||ampDC(R1,R2,RC,RE,B,-ua).reg==='lezárás';
+ const IB=dc.IB||0,Idiv=VCCa/(R1+R2);
+ $('ampr').innerHTML=`<div>Munkapont: I<sub>C</sub> = <b>${fmt(dc.IC,2)} mA</b>, U<sub>CE</sub> = <b>${fmt(dc.VCE,2)} V</b> (${dc.reg})</div><div>Feszültségerősítés ≈ −R<sub>C</sub>/R<sub>E</sub> = <b>${fmt(Au,1)}</b>; kimeneti csúcs–csúcs: <b>${fmt(vmax-vmin,2)} V</b></div><div class="${clip?'bad':'ok'}">${clip?'✗ A kimenet torzít (telítés vagy lezárás): csökkentsd a bemeneti jelet, vagy állítsd a munkapontot U<sub>t</sub>/2 közelébe.':'✓ Torzításmentes kivezérlés ennél a jelszintnél.'}</div><div class="src">Osztóáram ≈ ${fmt(Idiv*1000,0)} µA, bázisáram ≈ ${fmt(IB*1000,1)} µA (arány ≈ ${IB>0?fmt(Idiv/IB,0):'–'}).</div>`;
+ $('ampf').textContent=`Tervezés (U_t = 12 V, I_C = 2 mA, B = 290):
+U_E = 0,1·U_t = 1,2 V → R_E = 1,2 V / 2 mA = 600 Ω → E12: 560 Ω
+R_C = (U_t − U_CE − U_E) / I_C = (12 − 6 − 1,2) / 2 mA = 2,4 kΩ → E12: 2,2 kΩ
+I_B = I_C / B = 2 mA / 290 = 6,9 µA;  I_osztó ≈ 10·I_B = 69 µA
+U_B = U_E + U_BE = 1,2 + 0,66 = 1,86 V
+R2 = U_B / I_osztó = 27 kΩ;  R1 = (12 − 1,86) / (69 + 6,9) µA = 134 kΩ → E12: 120 kΩ`;
+}
+['r1','r2','rc','re','bb','ua'].forEach(id=>$(id).addEventListener('input',drawAmp));
+const roA=new ResizeObserver(drawAmp);roA.observe(ac);
+
+/* ===== 3. MOSFET kapcsoló ===== */
+const RDS={IRLZ44N:{10:0.022,5:0.025,4:0.035},IRFZ44N:{10:0.0175}};
+function mosCalc(){
+ const U=+$('mu').value,I=Math.max(0,+$('mi').value||0),Ta=+$('mt').value;
+ const L=[];
+ for(const [n,tab,vth] of [['IRLZ44N',RDS.IRLZ44N,[1,2]],['IRFZ44N',RDS.IRFZ44N,[2,4]]]){
+  const keys=Object.keys(tab).map(Number).filter(v=>v<=U).sort((a,b)=>b-a);
+  if(!keys.length){L.push(`<div class="bad">✗ <b>${n}</b>: ${fmt(U,1)} V-os gate-feszültségre az adatlap nem ad R<sub>DS(on)</sub> értéket (V<sub>GS(th)</sub> ${vth[0]}–${vth[1]} V), a teljes bekapcsolás nem garantált.</div>`);continue}
+  const R=tab[keys[0]],P=I*I*R,Tj=Ta+P*62,ok=Tj<175;
+  L.push(`<div class="${ok?'ok':'bad'}">${ok?'✓':'✗'} <b>${n}</b>: R<sub>DS(on)</sub> ≤ ${fmt(R*1000,1)} mΩ (V<sub>GS</sub> = ${keys[0]} V) → P = I²·R = ${fmt(I,2)}² · ${fmt(R,4)} = <b>${fmt(P,2)} W</b>; hűtőborda nélkül T<sub>j</sub> = ${fmt(Ta,0)} + ${fmt(P,2)} · 62 = <b>${fmt(Tj,0)} °C</b> ${ok?'&lt;':'≥'} 175 °C</div>`);
+ }
+ L.push(`<div class="src">A T<sub>j</sub> becslés az R<sub>θJA</sub> = 62 °C/W adatlapi értékkel számol (szabadon álló TO-220 tok). Ahol a gate-feszültség az adatlapi pontok közé esik, a következő kisebb, megadott V<sub>GS</sub> értékhez tartozó R<sub>DS(on)</sub>-t használja.</div>`);
+ $('mosr').innerHTML=L.join('');
+ $('mosf').textContent=`Terhelés: 12 V-os LED-szalag, 60 W → I = 60 W / 12 V = 5 A
+5 V-os vezérlés (mikrovezérlő): IRFZ44N V_GS(th) = 2–4 V, R_DS(on) csak 10 V-ra adott → nem alkalmas
+IRLZ44N: R_DS(on) ≤ 25 mΩ @ 5 V
+P = I²·R_DS(on) = 5² · 0,025 = 0,625 W
+T_j = T_a + P·R_θJA = 40 + 0,625 · 62 = 78,8 °C < 175 °C → hűtőborda nélkül is megfelel`;
+}
+['mu','mi','mt'].forEach(id=>$(id).addEventListener('input',mosCalc));mosCalc();
+
+/* ===== kérdések ===== */
+const Q=[
+ {q:'1. Mi vezérli a bipoláris tranzisztor kollektoráramát?',o:['A bázisáram','A kollektor–emitter feszültség','A gate–source feszültség'],a:0,e:'Aktív tartományban I_C ≈ B · I_B; a BC547B B értéke 2 mA-en 200–450.'},
+ {q:'2. Egy BC547B 54 mA-es relétekercset kapcsol 5 V-os vezérléssel, 20-szoros túlvezérléssel. Mekkora bázisellenállás kell (U_BE(sat) = 0,9 V)?',o:['kb. 1,5 kΩ','kb. 15 kΩ','kb. 150 Ω'],a:0,e:'I_B = 54 mA / 20 = 2,7 mA; R_B = (5 − 0,9) / 2,7 mA ≈ 1,52 kΩ → E12: 1,5 kΩ.'},
+ {q:'3. Miért kell szabadonfutó dióda a relétekercs mellé?',o:['Kikapcsoláskor az indukált feszültség tönkretenné a tranzisztort','A dióda növeli a tekercs áramát','A dióda nélkül a relé nem húz meg'],a:0,e:'A tekercs árama nem szűnhet meg hirtelen: a dióda átveszi, így a kollektoron nem jelenik meg a V_CEO-t (45 V) meghaladó feszültség.'},
+ {q:'4. 5 V-os mikrovezérlőről 5 A-es LED-szalagot kapcsolsz. Melyik MOSFET megfelelő az adatlap szerint?',o:['IRFZ44N, mert kisebb az R_DS(on)-ja','IRLZ44N, mert R_DS(on) ≤ 25 mΩ 5 V-on is garantált','Mindkettő egyformán'],a:1,e:'Az IRFZ44N R_DS(on) értéke csak 10 V-ra adott, küszöbfeszültsége 2–4 V. Az IRLZ44N logikai szintű: 5 V-on legfeljebb 25 mΩ.'},
+ {q:'5. Mekkora az IRLZ44N vesztesége 5 A-en, 5 V-os vezérléssel (R_DS(on) = 25 mΩ)?',o:['0,125 W','0,625 W','3,125 W'],a:1,e:'P = I² · R = 25 · 0,025 = 0,625 W.'}];
+let sc=0,dn=0;
+$('qz').innerHTML=Q.map((x,i)=>`<div class="q"><p><b>${x.q}</b></p><div class="opts">${x.o.map((o,j)=>`<button data-q="${i}" data-o="${j}">${o}</button>`).join('')}</div><div class="ex" id="ex${i}"></div></div>`).join('');
+$('qz').addEventListener('click',ev=>{const b=ev.target.closest('button');if(!b)return;const i=+b.dataset.q,j=+b.dataset.o,box=b.parentNode;if(box.dataset.d)return;box.dataset.d=1;dn++;
+ if(j===Q[i].a){b.classList.add('r');sc++}else{b.classList.add('w');box.children[Q[i].a].classList.add('r')}
+ $('ex'+i).innerHTML=(j===Q[i].a?'<span class="ok">Helyes.</span> ':'<span class="bad">Nem helyes.</span> ')+Q[i].e;$('qs').textContent=`Eredmény: ${sc} / ${dn} (összesen ${Q.length} kérdés)`;});
+window.__op=op;window.__amp=(a)=>ampDC(120,27,2.2,0.56,290,a||0);
+}
+</script>
+</body>
+</html>

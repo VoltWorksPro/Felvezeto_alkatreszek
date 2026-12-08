@@ -1,0 +1,248 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Zener-diódás stabilizátor</title>
+<meta name="claude:search" content="Interaktív oktatási oldal a Zener-diódás párhuzamos feszültségstabilizátor működéséről BZX55C3V6 diódával. Csúszkákkal állítható a bemeneti feszültség, a soros ellenállás és a terhelés; animált áramok, élő mérőműszerek, U–I karakterisztika munkaegyenessel és átviteli görbe. Mérési napló és adatlap-paraméterek, mint egy elektronikai laborgyakorlat.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laborgyakorlat, pontos és nyugodt
+   IDEA: mérőpanel – kapcsolási rajz, mellette műszerek, alatta a jelleggörbék
+   PICTURE: élő, animált kapcsolási rajz áramfolyással
+   COLOUR+TYPE: mélyzöldeskék panel, korall = Zener-áram, türkiz = terhelőáram; Barlow
+   LAYOUT: fejléc sáv, rajz + műszerek, két diagram, napló, adatlap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0c171c);--panel:light-dark(#f2f5f4,#13252c);--ink:light-dark(#13212a,#e4eef0);--mut:light-dark(#4d5f68,#9fb4ba);--line:light-dark(#c9d3d6,#2a4049);--deep:#0f3d4a;--z:#e4572e;--l:#139c8c;--warn:light-dark(#9a5b00,#f2b84b);--ok:light-dark(#127a4a,#5fd39a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}h2{font-size:24px;margin-bottom:12px}
+.band{padding:clamp(24px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left}td.r,th.r{text-align:right}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{background:var(--deep);color:#eaf4f5}
+.head h1{font-size:clamp(30px,4.5vw,48px);text-wrap:balance}
+.head p{max-width:70ch;margin:12px 0 0;color:#bfd6da}
+</style>
+<header class="band head"><div class="wrap">
+<h1>Zener-diódás feszültségstabilizátor</h1>
+<p>Soros ellenállás + záróirányban bekötött BZX55C3V6 Zener-dióda. Állítsd a bemeneti feszültséget és a terhelést, és figyeld, hogyan osztja meg a dióda és a terhelés az ellenálláson átfolyó áramot.</p>
+</div></header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,1fr);gap:28px;align-items:start}
+@media(max-width:860px){.lab{grid-template-columns:minmax(0,1fr)}}
+.sch{background:var(--panel);border-radius:14px;padding:8px}
+.sch svg{width:100%;height:auto;display:block}
+.w{fill:none;stroke:var(--ink);stroke-width:2}
+.st{fill:var(--mut);font:500 14px Barlow,sans-serif}.sv{fill:var(--ink);font:600 15px "Barlow Semi Condensed",sans-serif}
+.status{margin-top:12px;padding:12px 14px;border-radius:10px;border:1.5px solid var(--line);font-weight:500}
+.status b{font-weight:600}
+.ctl{display:grid;gap:16px}
+.ctl label{display:flex;justify-content:space-between;gap:10px;font-weight:500}
+.ctl input[type=range]{width:100%;height:32px;accent-color:var(--deep)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.btn{min-height:44px;padding:0 14px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+button:focus-visible,input:focus-visible{outline:3px solid var(--l);outline-offset:2px}
+.tg{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer}.tg input{width:22px;height:22px;accent-color:var(--deep)}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px;margin-top:4px}
+.m{background:var(--panel);border-radius:10px;padding:10px 12px}.m span{display:block;font-size:13px;color:var(--mut)}.m b{font:600 clamp(20px,2.6vw,26px) "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+.m.z b{color:var(--z)}.m.l b{color:var(--l)}
+.bar{height:8px;background:var(--line);border-radius:4px;overflow:hidden;margin-top:6px}.bar i{display:block;height:100%;background:var(--z);width:0}
+@media(max-width:480px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+</style>
+<section class="band"><div class="wrap lab">
+<div>
+<div class="sch">
+<svg id="sch" viewBox="0 0 640 350" role="img" aria-label="Kapcsolási rajz animált áramokkal">
+<path class="w" d="M90 160V80H170M270 80H540V150M540 230V300H90V220M380 80V176M380 208V300"/>
+<circle cx="90" cy="190" r="30" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+<text class="sv" x="90" y="183" text-anchor="middle">+</text><text class="sv" x="90" y="208" text-anchor="middle">−</text>
+<text class="st" x="20" y="194">U<tspan font-size="11" dy="3">be</tspan></text>
+<text class="sv" id="tUin" x="90" y="246" text-anchor="middle">12,0 V</text>
+<rect x="170" y="70" width="100" height="20" rx="2" fill="var(--bg)" stroke="var(--ink)" stroke-width="2"/>
+<text class="st" x="220" y="56" text-anchor="middle">R = <tspan id="tR">680 Ω</tspan></text>
+<g id="zen"><polygon points="362,208 398,208 380,176" fill="var(--bg)" stroke="var(--z)" stroke-width="2.5"/><path d="M356 170L362 176H398L404 182" fill="none" stroke="var(--z)" stroke-width="2.5"/></g>
+<text class="st" x="408" y="188">BZX55C3V6</text><text class="st" id="tPol" x="408" y="206">katód felül (záróirány)</text>
+<g id="rlg"><rect x="530" y="150" width="20" height="80" rx="2" fill="var(--bg)" stroke="var(--l)" stroke-width="2.5"/><path d="M568 222L546 160" stroke="var(--ink)" stroke-width="1.5"/><path d="M546 160l1 9M546 160l7 6" stroke="var(--ink)" stroke-width="1.5"/></g>
+<text class="st" x="562" y="250" text-anchor="middle">R<tspan font-size="11" dy="3">t</tspan><tspan dy="-3"> = </tspan><tspan id="tRL">720 Ω</tspan></text>
+<circle cx="380" cy="80" r="4" fill="var(--ink)"/><circle cx="380" cy="300" r="4" fill="var(--ink)"/>
+<circle cx="610" cy="80" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/><circle cx="610" cy="300" r="5" fill="none" stroke="var(--ink)" stroke-width="2"/>
+<path class="w" d="M540 80H605M540 300H605"/>
+<text class="st" x="596" y="196" text-anchor="end">U<tspan font-size="11" dy="3">ki</tspan></text>
+<text class="sv" id="tUo" x="596" y="216" text-anchor="end">3,6 V</text>
+<text class="sv" id="tIR" x="325" y="66" text-anchor="middle" fill="var(--ink)">I_R</text>
+<text class="sv" id="tIZ" x="370" y="250" text-anchor="end" style="fill:var(--z)">I_Z</text>
+<text class="sv" id="tIL" x="520" y="130" text-anchor="end" style="fill:var(--l)">I_t</text>
+<g id="dots"></g>
+<path id="pZ" d="M90 160V80H380V300H90V220" fill="none" stroke="none"/>
+<path id="pL" d="M90 160V80H540V300H90V220" fill="none" stroke="none"/>
+</svg>
+</div>
+<div class="status" id="status"></div>
+</div>
+
+<div class="ctl">
+<div><label for="uin">Bemeneti feszültség U<sub>be</sub> <span class="num" id="vUin"></span></label><input id="uin" type="range" min="0" max="15" step="0.1" value="12"></div>
+<div><label for="pot">Terhelő potenciométer (220 Ω + 0…1 kΩ) <span class="num" id="vPot"></span></label><input id="pot" type="range" min="0" max="100" step="1" value="50"></div>
+<div><div style="font-weight:500;margin-bottom:6px">Soros ellenállás R</div><div class="seg" id="rseg"><button data-r="470">470 Ω</button><button data-r="680" aria-pressed="true">680 Ω</button><button data-r="1000">1 kΩ</button></div></div>
+<div><label for="uz">Dióda példány: U<sub>Z</sub> @ 5 mA <span class="num" id="vUz"></span></label><input id="uz" type="range" min="3.4" max="3.8" step="0.05" value="3.6"></div>
+<label class="tg"><input type="checkbox" id="load" checked> Terhelés bekötve</label>
+<label class="tg"><input type="checkbox" id="flip"> Dióda megfordítva (nyitóirány)</label>
+<div class="meters">
+<div class="m"><span>U<sub>ki</sub></span><b id="mUo"></b></div>
+<div class="m"><span>I<sub>R</sub> = I<sub>Z</sub> + I<sub>t</sub></span><b id="mIR"></b></div>
+<div class="m z"><span>I<sub>Z</sub> (dióda)</span><b id="mIZ"></b></div>
+<div class="m l"><span>I<sub>t</sub> (terhelés)</span><b id="mIL"></b></div>
+<div class="m"><span>P<sub>Z</sub> / 500 mW</span><b id="mPZ"></b><div class="bar"><i id="bPZ"></i></div></div>
+<div class="m"><span>P<sub>R</sub></span><b id="mPR"></b></div>
+</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="rec">Mérés rögzítése</button><button class="btn" id="anim" aria-pressed="true">Animáció: be</button></div>
+</div>
+</div></section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:28px}
+@media(max-width:860px){.charts{grid-template-columns:minmax(0,1fr)}}
+.charts p{color:var(--mut);margin:4px 0 10px;max-width:60ch}
+.ax{stroke:var(--mut);stroke-width:1}.gr{stroke:var(--line);stroke-width:1}.tk{fill:var(--mut);font:13px Barlow,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:14px;font-size:14px;color:var(--mut);margin-top:8px}.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+<section class="band" style="background:var(--panel)"><div class="wrap charts">
+<div><h2>Munkapont a karakterisztikán</h2><p>A dióda záróirányú U–I görbéje és a kapcsolás munkaegyenese (R és R<sub>t</sub> Thevenin-helyettesítője). A metszéspont a munkapont.</p>
+<div class="fig" id="f1"><svg></svg></div>
+<div class="key"><span><i style="background:var(--z)"></i>dióda görbe (modell)</span><span><i style="background:var(--deep)"></i>munkaegyenes</span><span><i style="background:var(--warn)"></i>I<sub>ZK</sub> = 1 mA</span><span><i style="background:var(--line);height:10px"></i>U<sub>Z</sub> tűrés 3,4–3,8 V</span></div></div>
+<div><h2>Kimeneti feszültség a bemenet függvényében</h2><p>Kis U<sub>be</sub> mellett a kimenet feszültségosztóként követi a bemenetet; a letörés után közel állandó marad.</p>
+<div class="fig" id="f2"><svg></svg></div>
+<div class="key"><span><i style="background:var(--l)"></i>U<sub>ki</sub>(U<sub>be</sub>) a beállított terheléssel</span><span><i style="background:var(--mut)"></i>terheletlen osztó / U<sub>ki</sub> = U<sub>be</sub></span></div></div>
+</div></section>
+
+<style>
+.log{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media(max-width:860px){.log{grid-template-columns:minmax(0,1fr)}}
+.empty{color:var(--mut);padding:14px 0}
+ol li{margin-bottom:8px}.f{font-family:"Barlow Semi Condensed",sans-serif;font-size:17px;background:var(--panel);padding:10px 14px;border-radius:8px;margin:8px 0}
+.small{font-size:13px;color:var(--mut)}
+</style>
+<section class="band"><div class="wrap log">
+<div>
+<h2>Mérési napló</h2>
+<div class="scroll"><table><thead><tr><th>#</th><th class="r">U<sub>be</sub></th><th class="r">R</th><th class="r">R<sub>t</sub></th><th class="r">U<sub>ki</sub></th><th class="r">I<sub>Z</sub></th><th class="r">I<sub>t</sub></th></tr></thead><tbody id="tb"></tbody></table></div>
+<div class="empty" id="emp">Még nincs rögzített mérés – állíts be egy pontot, majd „Mérés rögzítése”.</div>
+<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px"><button class="btn" id="cp">Másolás (táblázatba illeszthető)</button><button class="btn" id="un">Utolsó törlése</button><button class="btn" id="clr">Napló törlése</button><span class="small" id="cpm" style="align-self:center"></span></div>
+
+<h2 style="margin-top:36px">Összefüggések</h2>
+<div class="f">I<sub>R</sub> = (U<sub>be</sub> − U<sub>ki</sub>) / R &nbsp;&nbsp; I<sub>t</sub> = U<sub>ki</sub> / R<sub>t</sub> &nbsp;&nbsp; I<sub>Z</sub> = I<sub>R</sub> − I<sub>t</sub></div>
+<div class="f">Stabilizálás feltétele: I<sub>Z</sub> ≥ I<sub>ZK</sub> &nbsp;⇒&nbsp; R<sub>t</sub> ≥ U<sub>Z</sub> / (I<sub>R</sub> − I<sub>ZK</sub>)</div>
+<div class="f">Legrosszabb eset (terheletlen, U<sub>be,max</sub>): P<sub>Z</sub> = U<sub>Z</sub> · (U<sub>be,max</sub> − U<sub>Z</sub>) / R ≤ P<sub>tot</sub></div>
+<p id="crit" class="small"></p>
+</div>
+
+<div>
+<h2>Mérési feladatok</h2>
+<ol>
+<li><b>Karakterisztika felvétele.</b> Terhelés kikötve, U<sub>be</sub> 0 → 15 V, 1 V-os lépésekben. Rögzítsd U<sub>ki</sub>-t és I<sub>Z</sub>-t, rajzold fel a görbét.</li>
+<li><b>Bemeneti stabilizálás.</b> R<sub>t</sub> ≈ 1 kΩ, U<sub>be</sub> 8 → 15 V. Számítsd: ΔU<sub>ki</sub> / ΔU<sub>be</sub>.</li>
+<li><b>Terhelési határ.</b> U<sub>be</sub> = 12 V, tekerd a potenciométert. Figyeld: I<sub>Z</sub> + I<sub>t</sub> állandó; hol esik ki a dióda a letörésből?</li>
+<li><b>Nyitóirány.</b> Fordítsd meg a diódát: a kimenet egy nyitott szilíciumdióda feszültségére esik.</li>
+<li><b>Tűrés.</b> Állítsd az U<sub>Z</sub> csúszkát 3,4 és 3,8 V közé – ugyanaz a típus, más példány.</li>
+</ol>
+
+<h2 style="margin-top:28px">BZX55C3V6 – adatlap (Vishay)</h2>
+<div class="scroll"><table>
+<tr><td>U<sub>Z</sub> @ I<sub>ZT</sub> = 5 mA</td><td class="r num">3,4 … 3,8 V</td></tr>
+<tr><td>r<sub>zj</sub> @ I<sub>ZT</sub> (1 kHz)</td><td class="r num">&lt; 85 Ω</td></tr>
+<tr><td>r<sub>zj</sub> @ I<sub>ZK</sub> = 1 mA</td><td class="r num">&lt; 600 Ω</td></tr>
+<tr><td>TK<sub>VZ</sub></td><td class="r num">−0,08 … −0,05 %/K</td></tr>
+<tr><td>I<sub>R</sub> @ U<sub>R</sub> = 1 V, 25 °C</td><td class="r num">&lt; 2 µA</td></tr>
+<tr><td>P<sub>tot</sub> (l = 4 mm, T<sub>L</sub> = 25 °C)</td><td class="r num">500 mW</td></tr>
+<tr><td>I<sub>Z,max</sub></td><td class="r num">P<sub>tot</sub> / U<sub>Z</sub></td></tr>
+<tr><td>R<sub>thJA</sub></td><td class="r num">300 K/W</td></tr>
+<tr><td>U<sub>F</sub> @ I<sub>F</sub> = 200 mA</td><td class="r num">≤ 1,5 V</td></tr>
+<tr><td>Tok</td><td class="r num">DO-35</td></tr>
+</table></div>
+<p class="small">Szimulációs modell (nem adatlapi görbe): záróirányban I<sub>Z</sub> = 5 mA · exp((U − U<sub>Z</sub>) / 0,3 V), így r<sub>z</sub> ≈ 60 Ω @ 5 mA és ≈ 300 Ω @ 1 mA – az adatlapi határértékeken belül. Nyitóirányban Shockley-modell (I<sub>S</sub> = 1 nA, n = 1,8). Hőmérsékletfüggés nincs modellezve.</p>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={uin:12,pot:50,R:680,uz:3.6,load:true,flip:false,anim:true};
+const fmt=(v,d=2)=>v.toFixed(d).replace('.',',');
+const fI=a=>{a=Math.abs(a);return a<1e-3?fmt(a*1e6,a<1e-5?2:0)+' µA':fmt(a*1e3,a<0.01?2:1)+' mA'};
+const fR=r=>r>=1000?fmt(r/1000,2)+' kΩ':Math.round(r)+' Ω';
+const RL=()=>220+S.pot*10;
+function Id(u){return S.flip?1e-9*(Math.exp(u/(1.8*0.025852))-1):5e-3*Math.exp((u-S.uz)/0.3)-5e-3*Math.exp(-S.uz/0.3)}
+function solve(uin,rl){if(uin<=0)return 0;let lo=0,hi=uin;for(let i=0;i<60;i++){const m=(lo+hi)/2;const f=(uin-m)/S.R-Id(m)-(rl?m/rl:0);if(f>0)lo=m;else hi=m}return (lo+hi)/2}
+let cur={};
+function calc(){const rl=S.load?RL():0;const u=solve(S.uin,rl);const iR=(S.uin-u)/S.R,iL=rl?u/rl:0,iZ=iR-iL;cur={u,iR,iL,iZ,rl};return cur}
+function render(){
+const c=calc();
+$('vUin').textContent=fmt(S.uin,1)+' V';$('vPot').textContent=S.pot+' % → '+fR(RL());$('vUz').textContent=fmt(S.uz,2)+' V';
+$('tUin').textContent=fmt(S.uin,1)+' V';$('tR').textContent=fR(S.R);$('tRL').textContent=S.load?fR(RL()):'nincs';$('tUo').textContent=fmt(c.u,2)+' V';
+$('tIR').textContent='I_R = '+fI(c.iR);$('tIZ').textContent='I_Z = '+fI(c.iZ);$('tIL').textContent=S.load?'I_t = '+fI(c.iL):'';
+$('rlg').style.opacity=S.load?1:.25;
+$('zen').setAttribute('transform',S.flip?'rotate(180 380 192)':'');$('tPol').textContent=S.flip?'katód alul (nyitóirány)':'katód felül (záróirány)';
+$('mUo').textContent=fmt(c.u,2)+' V';$('mIR').textContent=fI(c.iR);$('mIZ').textContent=fI(c.iZ);$('mIL').textContent=S.load?fI(c.iL):'–';
+const pz=c.u*c.iZ,pr=(S.uin-c.u)**2/S.R;$('mPZ').textContent=fmt(pz*1e3,1)+' mW';$('bPZ').style.width=Math.min(100,pz/0.5*100)+'%';$('mPR').textContent=fmt(pr*1e3,0)+' mW';
+const st=$('status');let t,col;
+if(S.flip){t='<b>Nyitóirány:</b> a dióda közönséges diódaként vezet, U<sub>ki</sub> ≈ '+fmt(c.u,2)+' V. Stabilizálásra így nem használható.';col='var(--warn)'}
+else if(c.iZ>=1e-3){t='<b>Stabilizál:</b> I<sub>Z</sub> ≥ I<sub>ZK</sub> (1 mA). A többletfeszültség R-en esik, a terhelésnek nem jutó áramot a dióda veszi át.';col='var(--ok)'}
+else if(c.iZ>=5e-5){t='<b>Könyöktartomány:</b> I<sub>Z</sub> < 1 mA, a dióda dinamikus ellenállása nagy – U<sub>ki</sub> már érezhetően függ a bemenettől és a terheléstől.';col='var(--warn)'}
+else{t='<b>Nem stabilizál:</b> a dióda gyakorlatilag nem vezet, a kapcsolás egyszerű feszültségosztó (R és R<sub>t</sub>).';col='var(--z)'}
+st.innerHTML=t;st.style.borderColor=col;
+const ir=(S.uin-S.uz)/S.R;$('crit').textContent=S.flip||ir<=1e-3?'':'Most: I_R ≈ '+fI(ir)+' (U_Z = '+fmt(S.uz,2)+' V-tal számolva) ⇒ R_t,min ≈ '+fR(S.uz/(ir-1e-3))+'; terheletlen P_Z ≈ '+fmt(S.uz*ir*1e3,0)+' mW.';
+draw1();draw2();
+}
+const NS='http://www.w3.org/2000/svg';
+function axes(W,H,m,xmax,ymax,xs,ys,xl,yl,xstep,ystep){let s='';const X=v=>m.l+v/xmax*(W-m.l-m.r),Y=v=>H-m.b-v/ymax*(H-m.t-m.b);
+for(let v=0;v<=xmax+1e-9;v+=xstep)s+=`<line class="gr" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}"/><text class="tk" x="${X(v)}" y="${H-m.b+17}" text-anchor="middle">${xs(v)}</text>`;
+for(let v=0;v<=ymax+1e-9;v+=ystep)s+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${ys(v)}</text>`;
+s+=`<line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}"/><line class="ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}"/><text class="tk" x="${W-m.r}" y="${H-4}" text-anchor="end">${xl}</text><text class="tk" x="${m.l}" y="${m.t-8}">${yl}</text>`;return{s,X,Y}}
+function draw1(){const s=$('f1').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;const c=cur,m={l:46,r:14,t:22,b:34};
+const xmax=5,irmax=Math.max(S.uin/S.R,0.002);let ymax=Math.max(5,Math.ceil(irmax*1.15e3/5)*5);const ystep=ymax>20?5:ymax>10?2:1;
+const A=axes(W,H,m,xmax,ymax,v=>W<520&&v%2?'':v+' V',v=>v,'U (V)','I (mA)',0.5*2,ystep);let o=A.s;const X=A.X,Y=A.Y;
+if(!S.flip)o+=`<rect x="${X(3.4)}" y="${m.t}" width="${X(3.8)-X(3.4)}" height="${H-m.t-m.b}" fill="var(--line)" opacity=".5"/>`;
+o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(1)}" y2="${Y(1)}" stroke="var(--warn)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+let p='';for(let u=0;u<=xmax;u+=0.01){const i=Id(u)*1e3;if(i>ymax*1.05)break;p+=(p?'L':'M')+X(u).toFixed(1)+' '+Y(Math.max(0,i)).toFixed(1)}o+=`<path d="${p}" fill="none" stroke="var(--z)" stroke-width="2.5"/>`;
+const rl=c.rl,uth=rl?S.uin*rl/(S.R+rl):S.uin,rth=rl?S.R*rl/(S.R+rl):S.R,isc=uth/rth*1e3;
+if(S.uin>0){let x2=uth,y2=0;if(uth>xmax){x2=xmax;y2=(uth-xmax)/rth*1e3}let x1=0,y1=isc;if(isc>ymax){y1=ymax;x1=uth-ymax/1e3*rth}
+o+=`<line x1="${X(x1)}" y1="${Y(y1)}" x2="${X(x2)}" y2="${Y(y2)}" stroke="var(--deep)" stroke-width="2" style="stroke:light-dark(#0f3d4a,#7fc4d0)"/>`}
+if(c.iZ*1e3<=ymax)o+=`<circle cx="${X(c.u)}" cy="${Y(Math.max(0,c.iZ*1e3))}" r="7" fill="var(--bg)" stroke="var(--z)" stroke-width="3"/><text class="tk" x="${X(c.u)+(c.u>3.8?-12:12)}" y="${Y(Math.max(0,c.iZ*1e3))-10}" text-anchor="${c.u>3.8?'end':'start'}" style="fill:var(--ink)">M (${fmt(c.u,2)} V; ${fI(c.iZ)})</text>`;
+s.innerHTML=o}
+function draw2(){const s=$('f2').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:46,r:14,t:22,b:34};const A=axes(W,H,m,15,6,v=>W<520&&v%5?'':v,v=>v,'U_be (V)','U_ki (V)',W<520?5:1,1);let o=A.s;const X=A.X,Y=A.Y;
+const rl=S.load?RL():0;o+=`<line x1="${X(0)}" y1="${Y(0)}" x2="${X(rl?Math.min(15,6*(S.R+rl)/rl):6)}" y2="${Y(rl?Math.min(6,15*rl/(S.R+rl)):6)}" stroke="var(--mut)" stroke-dasharray="5 4" stroke-width="1.5"/>`;
+let p='';for(let u=0;u<=15.001;u+=0.1){p+=(p?'L':'M')+X(u).toFixed(1)+' '+Y(Math.min(6,solve(u,rl))).toFixed(1)}o+=`<path d="${p}" fill="none" stroke="var(--l)" stroke-width="2.5"/>`;
+o+=`<circle cx="${X(S.uin)}" cy="${Y(cur.u)}" r="7" fill="var(--bg)" stroke="var(--l)" stroke-width="3"/>`;s.innerHTML=o}
+const ro1=new ResizeObserver(draw1);ro1.observe($('f1'));const ro2=new ResizeObserver(draw2);ro2.observe($('f2'));
+$('uin').oninput=e=>{S.uin=+e.target.value;render()};$('pot').oninput=e=>{S.pot=+e.target.value;render()};$('uz').oninput=e=>{S.uz=+e.target.value;render()};
+$('load').onchange=e=>{S.load=e.target.checked;render()};$('flip').onchange=e=>{S.flip=e.target.checked;render()};
+$('rseg').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.R=+b.dataset.r;for(const x of $('rseg').children)x.setAttribute('aria-pressed',x===b);render()};
+$('anim').onclick=e=>{S.anim=!S.anim;e.target.textContent='Animáció: '+(S.anim?'be':'ki');e.target.setAttribute('aria-pressed',S.anim);$('dots').style.display=S.anim?'':'none'};
+const pZ=$('pZ'),pL=$('pL'),LZ=pZ.getTotalLength(),LL=pL.getTotalLength(),G=$('dots'),gap=26;
+const mk=(n,col)=>Array.from({length:n},()=>{const c=document.createElementNS(NS,'circle');c.setAttribute('r',4);c.setAttribute('fill',col);G.appendChild(c);return c});
+const dZ=mk(Math.floor(LZ/gap),'#e4572e'),dL=mk(Math.floor(LL/gap),'#139c8c');let oZ=0,oL=gap/2,last=0;
+const rm=matchMedia('(prefers-reduced-motion: reduce)');
+function place(ds,path,L,off,on){ds.forEach((c,k)=>{const d=((k*gap+off)%L+L)%L,pt=path.getPointAtLength(d);c.setAttribute('cx',pt.x);c.setAttribute('cy',pt.y);c.setAttribute('opacity',on?0.9:0)})}
+function tick(t){const dt=Math.min(0.05,(t-last)/1000||0);last=t;if(S.anim&&!rm.matches){const k=9000;oZ+=Math.min(160,cur.iZ*k)*dt;oL+=Math.min(160,cur.iL*k)*dt}
+place(dZ,pZ,LZ,oZ,Math.abs(cur.iZ)>2e-5);place(dL,pL,LL,oL,cur.iL>2e-5);requestAnimationFrame(tick)}
+let log=[];try{log=JSON.parse(localStorage.getItem('zener-log')||'[]')}catch(e){}
+const save=()=>{try{localStorage.setItem('zener-log',JSON.stringify(log))}catch(e){}};
+function rlog(){$('tb').innerHTML=log.map((r,i)=>`<tr><td>${i+1}</td><td class="r num">${fmt(r.uin,1)} V</td><td class="r num">${fR(r.R)}</td><td class="r num">${r.rl?fR(r.rl):'–'}</td><td class="r num">${fmt(r.u,3)} V</td><td class="r num">${fI(r.iZ)}</td><td class="r num">${r.rl?fI(r.iL):'–'}</td></tr>`).join('');$('emp').style.display=log.length?'none':''}
+$('rec').onclick=()=>{log.push({uin:S.uin,R:S.R,rl:cur.rl,u:cur.u,iZ:cur.iZ,iL:cur.iL});save();rlog()};
+$('un').onclick=()=>{log.pop();save();rlog()};$('clr').onclick=()=>{log=[];save();rlog()};
+$('cp').onclick=async()=>{const t='Ube [V]\tR [Ω]\tRt [Ω]\tUki [V]\tIZ [mA]\tIt [mA]\n'+log.map(r=>[fmt(r.uin,1),r.R,r.rl?Math.round(r.rl):'',fmt(r.u,3),fmt(r.iZ*1e3,3),r.rl?fmt(r.iL*1e3,3):''].join('\t')).join('\n');try{await navigator.clipboard.writeText(t);$('cpm').textContent='Vágólapra másolva.'}catch(e){$('cpm').textContent='A másolás itt nem engedélyezett.'}};
+rlog();render();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

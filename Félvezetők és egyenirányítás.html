@@ -1,0 +1,809 @@
+<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Félvezetők és egyenirányítás</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@75..125,400..800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=JetBrains+Mono:wght@400;600&display=swap">
+<style>
+/* Layout: tankönyvi fejezetek; minden fejezet = magyarázó szöveg + műszerszerű, élő ábra (laborjegyzet + oszcilloszkóp) */
+:root{
+  --bg:#EEF1F4; --surface:#FFFFFF; --ink:#15202B; --muted:#5A6876; --line:#D3DAE1;
+  --p:#D2453A; --n:#2462C8; --accent:#C97A00; --c1:#C97A00; --c2:#0E8C84;
+  --atom:#F0BE45; --zone:#E7DFC3; --warn:#C0392B; --ok:#2E8B57;
+  --pfill:#F7E3E0; --nfill:#E1E9F7; --grid:#E4E9EE;
+  --f-display:"Archivo","Arial Narrow",system-ui,sans-serif;
+  --f-body:"Source Serif 4",Georgia,"Times New Roman",serif;
+  --f-mono:"JetBrains Mono",ui-monospace,Consolas,monospace;
+}
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){
+  --bg:#0E141A; --surface:#161F28; --ink:#E5ECF2; --muted:#93A2B0; --line:#2B3945;
+  --p:#F2685C; --n:#5E9BFF; --accent:#F0B03A; --c1:#F0B03A; --c2:#3CC9BE;
+  --atom:#C99A2E; --zone:#3A3524; --warn:#FF6B5E; --ok:#4CC27F;
+  --pfill:#2E1E1F; --nfill:#1A2537; --grid:#1F2A34; color-scheme:dark}}
+:root[data-theme="dark"]{
+  --bg:#0E141A; --surface:#161F28; --ink:#E5ECF2; --muted:#93A2B0; --line:#2B3945;
+  --p:#F2685C; --n:#5E9BFF; --accent:#F0B03A; --c1:#F0B03A; --c2:#3CC9BE;
+  --atom:#C99A2E; --zone:#3A3524; --warn:#FF6B5E; --ok:#4CC27F;
+  --pfill:#2E1E1F; --nfill:#1A2537; --grid:#1F2A34; color-scheme:dark}
+*{box-sizing:border-box}
+body{background:var(--bg);color:var(--ink);font-family:var(--f-body);font-size:17px;line-height:1.55;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));padding-block:0 48px}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{padding-block:40px 18px;display:grid;gap:14px}
+.eyebrow{font-family:var(--f-mono);font-size:12px;letter-spacing:.12em;text-transform:uppercase;color:var(--muted)}
+h1{font-family:var(--f-display);font-stretch:80%;font-weight:800;font-size:clamp(34px,6vw,64px);line-height:.98;margin:0;text-wrap:balance;letter-spacing:-.01em}
+h1 .pn{display:inline-flex;vertical-align:middle;margin-left:.2em;border-radius:6px;overflow:hidden;font-size:.42em;font-stretch:100%;letter-spacing:.04em}
+h1 .pn b{padding:.15em .5em;color:#fff}
+h1 .pn b:first-child{background:var(--p)} h1 .pn b:last-child{background:var(--n)}
+.lede{max-width:66ch;color:var(--muted);margin:0}
+nav.toc{display:flex;flex-wrap:wrap;gap:6px 8px;margin-top:4px}
+nav.toc a{font-family:var(--f-display);font-size:14px;font-weight:600;text-decoration:none;color:var(--ink);border:1px solid var(--line);background:var(--surface);padding:5px 11px;border-radius:999px}
+nav.toc a span{font-family:var(--f-mono);color:var(--muted);font-weight:400;margin-right:6px}
+nav.toc a:hover,nav.toc a:focus-visible{border-color:var(--accent);outline:none}
+.toolbar{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+section.ch{padding-block:34px;border-top:1px solid var(--line);display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:28px 40px;align-items:start}
+section.ch.wide{grid-template-columns:minmax(0,1fr)}
+@media (max-width:880px){section.ch{grid-template-columns:minmax(0,1fr)}}
+.txt{min-width:0}
+.txt h2{font-family:var(--f-display);font-stretch:85%;font-weight:750;font-size:clamp(24px,3.2vw,34px);line-height:1.05;margin:0 0 12px;text-wrap:balance}
+.txt h2 .no{font-family:var(--f-mono);font-size:.5em;font-weight:400;color:var(--muted);display:block;letter-spacing:.08em;margin-bottom:6px}
+.txt h3{font-family:var(--f-display);font-weight:700;font-size:18px;margin:18px 0 6px}
+.txt p{margin:0 0 10px;max-width:62ch}
+.txt ul{margin:0 0 10px;padding-left:20px;max-width:62ch}
+.def{border-left:3px solid var(--accent);padding:6px 0 6px 12px;margin:12px 0;font-style:italic}
+.fig{min-width:0;background:var(--surface);border:1px solid var(--line);border-radius:10px;padding:14px;display:grid;gap:12px}
+.fig canvas{width:100%;display:block;border-radius:6px;background:var(--surface)}
+.fig svg{width:100%;height:auto;display:block}
+.ctrl{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;font-family:var(--f-display);font-size:14px}
+.ctrl label{display:flex;flex-wrap:wrap;max-width:100%;align-items:center;gap:6px 8px;color:var(--muted)}
+.ctrl input[type=range]{accent-color:var(--accent);width:min(220px,44vw)}
+.ctrl output{white-space:nowrap;min-width:5.5ch}
+.ctrl output,.mono{font-family:var(--f-mono);font-size:13px;color:var(--ink);font-variant-numeric:tabular-nums}
+.seg{display:inline-flex;border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.seg button{font:600 13px var(--f-display);border:0;background:transparent;color:var(--ink);padding:7px 12px;cursor:pointer}
+.seg button+button{border-left:1px solid var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--surface)}
+button.btn{font:600 13px var(--f-display);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:7px 12px;border-radius:8px;cursor:pointer}
+button.btn:hover{border-color:var(--accent)}
+button:focus-visible,input:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.readout{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px}
+.readout div{border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0}
+.readout small{display:block;font-family:var(--f-display);font-size:11.5px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.readout b{font-family:var(--f-mono);font-weight:600;font-size:15px;font-variant-numeric:tabular-nums}
+.state{font-family:var(--f-display);font-weight:700;font-size:13px;padding:3px 9px;border-radius:999px;border:1px solid currentColor;display:inline-block}
+.note{font-size:13px;color:var(--muted);font-family:var(--f-display)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 16px;font-family:var(--f-display);font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:50%;vertical-align:-1px;margin-right:6px}
+.legend .e{background:var(--n)} .legend .h{border:2px solid var(--p)} .legend .ion{border-radius:2px;border:1px solid var(--muted)} .legend .cur{background:var(--accent)} .legend .ph{background:linear-gradient(90deg,#f44,#fd0,#3c6)}
+.formula{font-family:var(--f-mono);font-size:14px;background:var(--bg);border-radius:6px;padding:8px 12px;display:inline-block;margin:4px 0 10px}
+.tablewrap{overflow-x:auto}
+table{border-collapse:collapse;font-family:var(--f-display);font-size:14px;width:100%;min-width:560px}
+th,td{border-bottom:1px solid var(--line);padding:6px 8px;text-align:right;font-variant-numeric:tabular-nums}
+th{font-weight:600;color:var(--muted);font-size:12.5px;letter-spacing:.02em}
+td{white-space:nowrap}
+th:first-child,td:first-child{text-align:left}
+tbody tr{cursor:pointer} tbody tr[aria-selected=true]{background:var(--bg)}
+td .sw{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:8px;vertical-align:0}
+.regions{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:8px;margin-top:6px}
+.regions div{border:1px solid var(--line);border-radius:8px;padding:8px 10px;font-size:14.5px}
+.regions div.on{border-color:var(--accent);box-shadow:inset 0 0 0 1px var(--accent)}
+.regions b{font-family:var(--f-display)}
+footer{border-top:1px solid var(--line);padding-top:20px;font-size:14px;color:var(--muted)}
+footer ol{padding-left:20px}
+/* SVG kapcsolási rajz */
+.sch .w{fill:none;stroke:var(--ink);stroke-width:2;stroke-linejoin:round}
+.sch .core{stroke:var(--ink);stroke-width:2.5}
+.sch .lbl{font:600 15px var(--f-display);fill:var(--ink)}
+.sch .sub{font:500 12px var(--f-display);fill:var(--muted)}
+.sch .pol{font:700 16px var(--f-mono);fill:var(--muted)}
+.sch .node{fill:var(--ink)}
+.sch .res{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+.sch .dio polygon{stroke:var(--ink);stroke-width:2;fill:var(--surface);transition:fill .15s}
+.sch .dio line,.sch .dio path{stroke:var(--ink);stroke-width:2.5;fill:none}
+.sch .dio.on polygon{fill:var(--accent)}
+.sch .dio.on{filter:drop-shadow(0 0 5px var(--accent))}
+.sch .dot{fill:var(--accent)}
+.sch .src{fill:var(--surface);stroke:var(--ink);stroke-width:2}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+
+<div class="wrap">
+<header class="top">
+  <div class="eyebrow">Elektrotechnika · Félvezetők, diódák, egyenirányítók</div>
+  <h1>Félvezetők és egyenirányítás <span class="pn"><b>P</b><b>N</b></span></h1>
+  <p class="lede">Élő ábrákon követhető, mi történik a kristályban, a PN-átmenetben és az egyenirányító kapcsolásokban. Minden ábra csúszkával vagy gombbal vezérelhető. Az animációk a jelenségeket szemléltetik; a részecskék száma és sebessége nem méretarányos.</p>
+  <nav class="toc" aria-label="Fejezetek">
+    <a href="#savok"><span>1</span>Sávszerkezet</a>
+    <a href="#racs"><span>2</span>Kristályrács, vezetés</a>
+    <a href="#pn"><span>3</span>PN-átmenet és dióda</a>
+    <a href="#egyen"><span>4</span>Egyenirányítók</a>
+    <a href="#zener"><span>5</span>Zener-dióda</a>
+    <a href="#led"><span>6</span>LED</a>
+  </nav>
+  <div class="toolbar"><button class="btn" id="playAll" aria-pressed="false">Animáció szüneteltetése</button><span class="note" id="rmNote" hidden>A rendszer „csökkentett mozgás” beállítása miatt az animáció szünetel; a gombbal indítható.</span></div>
+</header>
+
+<!-- 1. SÁVOK -->
+<section class="ch" id="savok">
+  <div class="txt">
+    <h2><span class="no">1 · ANYAGCSOPORTOK</span>Vezető, szigetelő, félvezető</h2>
+    <p>Villamos vezetés szempontjából három anyagcsoportot különböztetünk meg: <b>vezető</b>, <b>szigetelő</b> és <b>félvezető</b> anyagokat. A különbséget a sávszerkezet adja: a vegyértéksáv (valencia sáv) és a vezetési sáv között egy <b>tiltott sáv</b> van.</p>
+    <p class="def">Minél kisebb a tiltott sáv szélessége, annál kevesebb külső energia szükséges ahhoz, hogy az elektron a vegyértéksávból a vezetési sávba kerüljön.</p>
+    <p>A vezetők már szobahőmérsékleten felvesznek a környezetükből annyi energiát, amely elegendő a szabad töltéshordozók létrehozásához. A félvezetők vezetőképessége a fémekénél kisebb, de a villamos áramot jobban vezetik, mint a szigetelők.</p>
+    <p>Félvezető eszközök elsősorban <b>germániumból</b> (W<sub>g</sub> ≈ 0,66 eV) és <b>szilíciumból</b> (W<sub>g</sub> ≈ 1,12 eV) készülnek<sup>[2]</sup>.</p>
+    <p class="note">Próbáld ki: emeld a hőmérsékletet, és hasonlítsd össze a Si és a Ge viselkedését ugyanazon a hőmérsékleten.</p>
+  </div>
+  <div class="fig">
+    <canvas id="cvBand" style="aspect-ratio:16/10" aria-label="Sávszerkezet animáció: szigetelő, félvezető, vezető"></canvas>
+    <div class="ctrl">
+      <label for="bandT">Hőmérséklet <input type="range" id="bandT" min="0" max="600" step="10" value="300"> <output id="bandTo">300 K</output></label>
+      <span class="seg" role="group" aria-label="Félvezető anyag"><button id="bandSi" aria-pressed="true">Si</button><button id="bandGe" aria-pressed="false">Ge</button></span>
+    </div>
+    <div class="legend"><span><i class="e"></i>elektron</span><span><i class="h"></i>lyuk (hiányzó elektron)</span></div>
+  </div>
+</section>
+
+<!-- 2. RÁCS -->
+<section class="ch" id="racs">
+  <div class="txt">
+    <h2><span class="no">2 · KRISTÁLYRÁCS</span>Sajátvezetés, rekombináció, szennyezés</h2>
+    <p>Ha a félvezetők atomjai kristályráccsá kapcsolódnak össze, az atomok valamennyi vegyértékelektronjára szükség van a kötésekhez. Ezért a fémekkel ellentétben szabad elektronok nem állnak rendelkezésre a vezetéshez.</p>
+    <h3>Sajátvezetés</h3>
+    <p>A félvezető vezetőképessége hőmérsékletfüggő. Felmelegedéskor az atomok rezgő mozgást végeznek, egyes kötések felszakadnak: szabad elektron és a helyén <b>lyuk</b> keletkezik. A már szobahőmérsékleten is tapasztalható vezetőképességet a tiszta kristály <b>sajátvezetésének</b> nevezzük.</p>
+    <h3>Rekombináció, lyukvezetés</h3>
+    <p>Feszültség rákapcsolásakor a felszabadult elektronok a feszültségforrás <b>pozitív</b> pólusa felé vándorolnak. A helyükön maradt lyukakkal a vándorló elektronok véletlenszerűen találkoznak: ez a <b>rekombináció</b> (újraegyesülés). A szomszédos kötésből átugró elektronok miatt a lyuk a negatív pólus felé halad: ez a <b>lyukvezetés</b>.</p>
+    <h3>Szennyezéses vezetés</h3>
+    <p>Idegen atomok beépítése a szabályos kristályszerkezetet felborítja, hibahelyek keletkeznek.</p>
+    <ul>
+      <li><b>P-típus (akceptor):</b> háromvegyértékű idegen atom (pl. bór). Egy kötésből hiányzik az elektron: <b>lyukak</b> növelik a vezetőképességet.</li>
+      <li><b>N-típus (donor):</b> ötvegyértékű idegen atom (pl. foszfor). Az ötödik elektron nem kell a kötéshez: <b>szabad elektronok</b> növelik a vezetőképességet.</li>
+    </ul>
+  </div>
+  <div class="fig">
+    <div class="ctrl">
+      <span class="seg" role="group" aria-label="Kristály"><button data-lm="i" aria-pressed="true">Tiszta Si</button><button data-lm="p" aria-pressed="false">P-típus (B)</button><button data-lm="n" aria-pressed="false">N-típus (P)</button></span>
+      <button class="btn" id="latV" aria-pressed="false">Feszültség rákapcsolása</button>
+    </div>
+    <canvas id="cvLat" style="aspect-ratio:16/10" aria-label="Szilícium kristályrács animáció"></canvas>
+    <div class="ctrl">
+      <label for="latT">Hőmérséklet <input type="range" id="latT" min="100" max="500" step="10" value="300"> <output id="latTo">300 K</output></label>
+    </div>
+    <div class="readout">
+      <div><small>Szabad elektron</small><b id="latN">0</b></div>
+      <div><small>Lyuk</small><b id="latP">0</b></div>
+      <div><small>Rekombinációk</small><b id="latR">0</b></div>
+      <div><small>Áram (relatív)</small><b id="latI">0</b></div>
+    </div>
+    <div class="legend"><span><i class="e"></i>szabad elektron</span><span><i class="h"></i>lyuk</span><span><i style="background:var(--atom)"></i>Si atom</span><span>B⁻ / P⁺ = ionná vált szennyező atom</span></div>
+  </div>
+</section>
+
+<!-- 3. PN -->
+<section class="ch" id="pn">
+  <div class="txt">
+    <h2><span class="no">3 · PN-ÁTMENET</span>A félvezető dióda</h2>
+    <p>Ha P-vezetésű anyagot szoros érintkezésbe hozunk N-vezetésű anyaggal, az érintkezési felületet <b>PN-átmenetnek</b> nevezzük. A felületen diffúzió eredményeként <b>határréteg</b> (tértöltési zóna) alakul ki. A néhány ezred milliméter vastag réteg további növekedését a benne létrejövő <b>diffúziós feszültség</b> (U<sub>D</sub>) akadályozza meg.</p>
+    <p>A félvezető dióda egy kivezetésekkel ellátott, fém-, üveg- vagy műanyag tokba zárt PN-átmenet. A P-réteg kivezetése az <b>anód</b>, az N-rétegé a <b>katód</b>.</p>
+    <svg viewBox="0 0 300 70" class="sch" style="max-width:320px" role="img" aria-label="Dióda rajzjele: anód balra, katód jobbra">
+      <line class="w" x1="10" y1="40" x2="290" y2="40"/>
+      <g class="dio"><polygon points="130,22 130,58 166,40"/><line x1="168" y1="22" x2="168" y2="58"/></g>
+      <text class="lbl" x="10" y="20">Anód (P) +</text><text class="lbl" x="290" y="20" text-anchor="end">− Katód (N)</text>
+    </svg>
+    <h3>Záróirány</h3>
+    <p>Záróirányú feszültségnél a határréteg <b>megnő</b>. A diódán nem folyik áram, mert a rákapcsolt feszültség ugyanolyan irányú, mint a diffúziós feszültség.</p>
+    <h3>Nyitóirány</h3>
+    <p>Nyitóirányban szilíciumnál kb. <b>0,6 V</b> felett indul meg számottevő áram: a külső feszültségnek nagyobbnak kell lennie a diffúziós feszültségnél, hogy a töltéshordozók a határrétegbe jussanak, és a határréteg megszűnjön.</p>
+    <button class="btn" id="pnForm">Az átmenet kialakulásának lejátszása</button>
+  </div>
+  <div class="fig">
+    <canvas id="cvPN" style="aspect-ratio:16/10" aria-label="PN-átmenet animáció áramkörrel"></canvas>
+    <div class="ctrl">
+      <label for="pnU">Diódafeszültség <input type="range" id="pnU" min="-100" max="100" step="1" value="0"> <output id="pnUo">0,00 V</output></label>
+      <span class="seg" role="group" aria-label="Anyag"><button id="pnSi" aria-pressed="true">Si</button><button id="pnGe" aria-pressed="false">Ge</button></span>
+    </div>
+    <div class="ctrl">
+      <button class="btn" data-pu="-10">Záró −10 V</button><button class="btn" data-pu="0">0 V</button><button class="btn" data-pu="0.4">Nyitó 0,4 V</button><button class="btn" data-pu="0.7">Nyitó 0,7 V</button><button class="btn" data-pu="brk">Letörés</button>
+    </div>
+    <div class="readout">
+      <div><small>Feszültség</small><b id="pnRU">0 V</b></div>
+      <div><small>Áram</small><b id="pnRI">0</b></div>
+      <div><small>Állapot</small><b id="pnRS">—</b></div>
+    </div>
+    <canvas id="cvChar" style="aspect-ratio:16/9" aria-label="Dióda karakterisztika munkaponttal"></canvas>
+    <div class="regions" id="regions">
+      <div data-r="I"><b>I. Letörési tartomány.</b> A letörési feszültséget meghaladva nagy áramváltozás következik be, a dióda tönkremegy.</div>
+      <div data-r="II"><b>II. Záróirányú tartomány.</b> 0 V-tól a letörési feszültségig tart; gyakorlatilag nem folyik áram.</div>
+      <div data-r="III"><b>III. Nyitóirány, exponenciális szakasz.</b> Az áram exponenciálisan nő, amíg el nem éri a küszöbfeszültséget.</div>
+      <div data-r="IV"><b>IV. Nyitóirány, lineáris szakasz.</b> Az áram hirtelen megnő; a maximális értéket túllépve a dióda tönkremehet.</div>
+    </div>
+    <div class="legend"><span><i class="h"></i>lyuk</span><span><i class="e"></i>elektron</span><span><i class="ion"></i>helyhez kötött ion (⊖ akceptor, ⊕ donor)</span><span><i class="cur"></i>áramirány (technikai)</span></div>
+  </div>
+</section>
+
+<!-- 4. EGYENIRÁNYÍTÓK -->
+<section class="ch wide" id="egyen">
+  <div class="txt">
+    <h2><span class="no">4 · EGYENIRÁNYÍTÓK</span>Egyutas, középkivezetéses és Graetz-kapcsolás</h2>
+    <div id="rectTxt"></div>
+  </div>
+  <div class="fig">
+    <div class="ctrl">
+      <span class="seg" role="group" aria-label="Kapcsolás"><button data-rt="1" aria-pressed="true">Egyutas</button><button data-rt="2" aria-pressed="false">Középkivezetéses</button><button data-rt="3" aria-pressed="false">Graetz</button></span>
+      <label for="rU2"><span>U₂ (effektív)</span> <input type="range" id="rU2" min="3" max="24" step="1" value="12"> <output id="rU2o">12 V</output></label>
+      <label for="rDrop"><input type="checkbox" id="rDrop" checked> diódafeszültség 0,7 V</label>
+      <label for="rSpd">Lassítás <input type="range" id="rSpd" min="1" max="4" step="1" value="2"> <output id="rSpdo">0,4 Hz</output></label>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,420px),1fr));gap:14px;align-items:start">
+      <div style="min-width:0;overflow-x:auto"><svg id="rSvg" class="sch" viewBox="0 0 640 310" role="img" aria-label="Egyenirányító kapcsolási rajz áramjelzéssel"></svg></div>
+      <canvas id="cvWave" style="aspect-ratio:4/3" aria-label="Feszültség és áram idődiagram"></canvas>
+    </div>
+    <div class="readout">
+      <div><small>Vezet</small><b id="rOn">—</b></div>
+      <div><small>Û₂ = √2·U₂</small><b id="rUp">—</b></div>
+      <div><small>u₂ pillanatnyi</small><b id="rUi">—</b></div>
+      <div><small>Uki pillanatnyi</small><b id="rUo">—</b></div>
+      <div><small>Uki átlag (számított)</small><b id="rAvg">—</b></div>
+      <div><small>Ideális képlet</small><b id="rF">—</b></div>
+    </div>
+    <div class="note">50 Hz-es hálózat lassítva. R<sub>t</sub> = 100 Ω (példa). Az átlagértéket a program a megjelenített hullámformából integrálással számolja.</div>
+  </div>
+</section>
+
+<!-- 5. ZENER -->
+<section class="ch" id="zener">
+  <div class="txt">
+    <h2><span class="no">5 · ZENER-DIÓDA</span>Üzem a letörési tartományban</h2>
+    <p>A Zener-diódák a letörési tartományban károsodás nélkül használhatók, természetesen a záróirányú áram megfelelő korlátozása mellett. Különlegesen, a többi diódánál sokkal erősebben szennyezett szilícium alapú eszközök, kis ohmos veszteséggel és jó hőelvezetéssel. Nyitóirányú működésük megegyezik a normál Si-diódákéval.</p>
+    <p>A letörési tartomány rendkívüli meredeksége miatt az áram nagy változásához alig mérhető feszültségváltozás tartozik. Ezért alkalmas <b>feszültségstabilizáló</b>, <b>-korlátozó</b> és <b>referenciafeszültség</b>-szolgáltató kapcsolásokra. Az előtét-ellenállás (R<sub>e</sub>) korlátozza az áramot.</p>
+    <p class="note">Próbáld ki: növeld a bemenő feszültséget 6 V fölé. A kimenet alig változik, a többletet a Zener-áram veszi fel.</p>
+  </div>
+  <div class="fig">
+    <svg id="zSvg" class="sch" viewBox="0 0 600 290" role="img" aria-label="Zener stabilizátor kapcsolás"></svg>
+    <div class="ctrl">
+      <label for="zU"><span>U<sub>be</sub></span> <input type="range" id="zU" min="0" max="15" step="0.1" value="9"> <output id="zUo">9,0 V</output></label>
+      <label for="zR"><span>R<sub>t</sub></span> <input type="range" id="zR" min="100" max="2000" step="10" value="1000"> <output id="zRo">1000 Ω</output></label>
+    </div>
+    <div class="readout">
+      <div><small>Uki</small><b id="zOut">—</b></div>
+      <div><small>I<sub>Z</sub> (Zener)</small><b id="zIz">—</b></div>
+      <div><small>I<sub>t</sub> (terhelés)</small><b id="zIl">—</b></div>
+      <div><small>Zener teljesítmény</small><b id="zPz">—</b></div>
+    </div>
+    <canvas id="cvZ" style="aspect-ratio:16/8" aria-label="Kimenő feszültség a bemenő feszültség függvényében"></canvas>
+    <div class="note">Példaértékek: U<sub>Z</sub> = 5,1 V, r<sub>Z</sub> = 10 Ω, R<sub>e</sub> = 220 Ω. Szaggatott vonal: ugyanez Zener-dióda nélkül.</div>
+  </div>
+</section>
+
+<!-- 6. LED -->
+<section class="ch" id="led">
+  <div class="txt">
+    <h2><span class="no">6 · LED</span>Light Emitting Diode</h2>
+    <p>Nyitóirányú áramnál az N-rétegből elektronok a P-rétegbe, a P-rétegből lyukak az N-rétegbe diffundálnak. A töltéshordozók között rekombinációs folyamatok indulnak meg, amelyek során a felszabaduló energia <b>fotonok</b> formájában kisugárzódik. A sugárzás az 1 µm széles P-rétegben keletkezik; a rekombinációknak csupán kb. 1 %-a jár fotonkibocsátással.</p>
+    <p>Sugárzó rekombináció akkor jön létre, ha az elektron a nagy energiájú vezetési sávból a kisebb energiájú vegyértéksávba kerül. A kibocsátott fény hullámhosszát a sávszerkezet (a tiltott sáv szélessége, W<sub>g</sub>) határozza meg<sup>[3]</sup>:</p>
+    <div class="formula">λ = h·c / W<sub>g</sub> &nbsp;→&nbsp; λ[nm] ≈ 1240 / W<sub>g</sub>[eV]</div>
+    <p class="note">Az animáció szemléltetésül több rekombinációt mutat fényként, mint a valóságos ~1 %.</p>
+  </div>
+  <div class="fig">
+    <canvas id="cvLED" style="aspect-ratio:16/10" aria-label="LED működése: rekombináció és fotonkibocsátás"></canvas>
+    <div class="ctrl">
+      <label for="ledI">Nyitóirányú áram <input type="range" id="ledI" min="0" max="20" step="1" value="10"> <output id="ledIo">10 mA</output></label>
+    </div>
+    <div class="tablewrap"><table aria-label="LED típusok">
+      <thead><tr><th>Szín</th><th>λ (nm)</th><th>Alapanyag</th><th>U<sub>F</sub> (V)</th><th>Fényerősség (mcd)</th><th>Fényteljesítmény (µW)</th><th>W<sub>g</sub> ≈ 1240/λ (eV)</th></tr></thead>
+      <tbody id="ledTb"></tbody>
+    </table></div>
+    <div class="note">Sorra kattintva váltható a szín. A kék LED alapanyaga gallium-nitrid (GaN, ill. InGaN)<sup>[4]</sup>; az eredeti diában szereplő „GaNi” jelölés elírás, nikkelt nem tartalmaz a félvezető.</div>
+  </div>
+</section>
+
+<footer>
+  <b>Források</b>
+  <ol>
+    <li>Félvezetők, diódák – oktatási prezentáció (a szövegek, a karakterisztika tartományai, a kapcsolások és a LED-táblázat forrása).</li>
+    <li>S. M. Sze, K. K. Ng: <i>Physics of Semiconductor Devices</i>, 3. kiad., Wiley, 2007 – tiltott sáv 300 K-en: Si 1,12 eV, Ge 0,66 eV.</li>
+    <li>E = h·f = h·c/λ; h = 6,626·10⁻³⁴ J·s, c = 2,998·10⁸ m/s, 1 eV = 1,602·10⁻¹⁹ J → h·c ≈ 1240 eV·nm.</li>
+    <li>The Nobel Prize in Physics 2014 (Akasaki, Amano, Nakamura): hatékony kék LED gallium-nitrid alapon – nobelprize.org.</li>
+  </ol>
+  <p>Az egyenirányítók átlagérték-képletei (Û/π, 2Û/π) a szinuszos félhullám középértékéből adódnak.</p>
+</footer>
+</div>
+
+<script>
+(()=>{
+"use strict";
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const fmt=(v,d=2)=>v.toFixed(d).replace('.',',').replace('-','−');
+function fmtI(a){const s=a<0?'−':'';a=Math.abs(a);if(a<1e-6)return s+fmt(a*1e9,0)+' nA';if(a<1e-3)return s+fmt(a*1e6,a<1e-5?2:1)+' µA';if(a<1)return s+fmt(a*1e3,a<1e-2?2:1)+' mA';return s+fmt(a,2)+' A'}
+let C={};
+const KEYS=['bg','surface','ink','muted','line','p','n','accent','c1','c2','atom','zone','warn','ok','pfill','nfill','grid'];
+function readColors(){const cs=getComputedStyle(document.documentElement);KEYS.forEach(k=>C[k]=cs.getPropertyValue('--'+k).trim())}
+readColors();
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',readColors);
+new MutationObserver(readColors).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme','class','style']});
+function rgba(h,a){h=h.replace('#','');if(h.length===3)h=h.split('').map(x=>x+x).join('');const n=parseInt(h,16);return `rgba(${n>>16&255},${n>>8&255},${n&255},${a})`}
+const rnd=(a,b)=>a+Math.random()*(b-a);
+const clamp=(x,a,b)=>Math.max(a,Math.min(b,x));
+const FD='Archivo, Arial Narrow, sans-serif', FM='JetBrains Mono, monospace';
+
+/* ---------- canvas stage ---------- */
+class Stage{constructor(c){this.c=c;this.ctx=c.getContext('2d');this.W=1;this.H=1;this.visible=true;
+  new ResizeObserver(()=>this.resize()).observe(c);this.resize()}
+  resize(){const r=this.c.getBoundingClientRect();const d=Math.min(2,window.devicePixelRatio||1);this.W=Math.max(1,r.width);this.H=Math.max(1,r.height);
+    this.c.width=Math.round(this.W*d);this.c.height=Math.round(this.H*d);this.ctx.setTransform(d,0,0,d,0,0)}}
+const sims=[];
+const io=new IntersectionObserver(es=>es.forEach(e=>{const s=sims.find(s=>s.el===e.target);if(s)s.visible=e.isIntersecting}),{rootMargin:'100px'});
+function addSim(s){sims.push(s);io.observe(s.el)}
+const reduce=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let running=!reduce;
+const playBtn=$('#playAll');
+function syncPlay(){playBtn.textContent=running?'Animáció szüneteltetése':'Animáció indítása';playBtn.setAttribute('aria-pressed',String(!running))}
+if(reduce)$('#rmNote').hidden=false;
+playBtn.onclick=()=>{running=!running;syncPlay()};syncPlay();
+let last=performance.now();
+function frame(now){const dt=Math.min(.05,(now-last)/1000);last=now;
+  for(const s of sims){if(!s.visible&&s.drawn)continue;try{if(running&&s.visible)s.step(dt);s.draw();s.drawn=true}catch(e){console.error(e)}}
+  requestAnimationFrame(frame)}
+function seg(btns,cb){btns.forEach(b=>b.addEventListener('click',()=>{btns.forEach(x=>x.setAttribute('aria-pressed',String(x===b)));cb(b)}))}
+function flashDraw(ctx,f,x,y,col){const a=1-f.t/f.d;ctx.beginPath();ctx.arc(x,y,4+14*(f.t/f.d),0,7);ctx.strokeStyle=rgba(col,a);ctx.lineWidth=2;ctx.stroke()}
+
+/* =========================================================
+   1. SÁVSZERKEZET
+   ========================================================= */
+(function(){
+  const st=new Stage($('#cvBand'));const ctx=st.ctx;
+  let T=300, mat='Si';
+  const cols=[{name:'SZIGETELŐ',Eg:5.5,kind:'ins'},{name:'FÉLVEZETŐ',Eg:1.12,kind:'semi'},{name:'VEZETŐ',Eg:0,kind:'met'}];
+  const NS=12;
+  cols.forEach(c=>{c.slots=Array.from({length:NS},()=>({hole:false}));c.ex=[];c.flash=[];
+    if(c.kind==='met'){c.free=Array.from({length:9},()=>({u:Math.random(),v:Math.random(),vu:rnd(-.3,.3),vv:rnd(-.3,.3)}))}});
+  const E0=-1.5,E1=7.2;
+  function geom(i){const W=st.W,H=st.H;const left=W*.1;const cw=(W-left-10)/3;const x0=left+cw*i+cw*.12, x1=left+cw*(i+1)-cw*.12;
+    const top=H*.06,bot=H*.84;const y=E=>bot-(E-E0)/(E1-E0)*(bot-top);return{x0,x1,y,top,bot}}
+  function band(c){if(c.kind==='met')return{v:[-1.3,0],cb:[-.35,1.1]};return{v:[-1.3,0],cb:[c.Eg,c.Eg+1.25]}}
+  function slotPos(c,g,k){const b=band(c);const cx=k%6, cy=Math.floor(k/6);const x=g.x0+(g.x1-g.x0)*(cx+.5)/6;const y=g.y(b.v[1])+(g.y(b.v[0])-g.y(b.v[1]))*(cy+.5)/2.2+2;return[x,y]}
+  function cbPos(c,g,u,v){const b=band(c);const yA=g.y(b.cb[1]),yB=g.y(b.cb[0]);return[g.x0+8+(g.x1-g.x0-16)*u, yA+8+(yB-yA-16)*v]}
+  const sim={el:st.c,visible:true,
+    step(dt){cols.forEach((c,i)=>{
+      if(c.kind!=='met'){const Eg=(c.kind==='semi')?(mat==='Si'?1.12:.66):c.Eg;c.Eg=Eg;
+        const rate=T<=0?0:22*Math.exp(-Eg*900/T);
+        if(Math.random()<rate*dt){const free=c.slots.map((s,k)=>s.hole?-1:k).filter(k=>k>=0);if(free.length&&c.ex.length<NS-1){const k=free[Math.random()*free.length|0];c.slots[k].hole=true;c.ex.push({k,ph:'up',t:0,u:Math.random(),v:Math.random(),vu:rnd(-.25,.25),vv:rnd(-.2,.2),life:rnd(2.2,4.5)})}}
+      }
+      c.ex.forEach(e=>{e.t+=dt;if(e.ph==='up'&&e.t>.45){e.ph='free';e.t=0}
+        else if(e.ph==='free'){e.u+=e.vu*dt;e.v+=e.vv*dt;if(e.u<0||e.u>1){e.vu*=-1;e.u=clamp(e.u,0,1)}if(e.v<0||e.v>1){e.vv*=-1;e.v=clamp(e.v,0,1)}if(e.t>e.life){e.ph='down';e.t=0}}
+        else if(e.ph==='down'&&e.t>.45){e.done=true;c.slots[e.k].hole=false;c.flash.push({k:e.k,t:0,d:.5})}});
+      c.ex=c.ex.filter(e=>!e.done);c.flash.forEach(f=>f.t+=dt);c.flash=c.flash.filter(f=>f.t<f.d);
+      if(c.free){const sp=.4+T/600;c.free.forEach(e=>{e.vu+=rnd(-1,1)*dt*sp;e.vv+=rnd(-1,1)*dt*sp;e.vu=clamp(e.vu,-.45*sp,.45*sp);e.vv=clamp(e.vv,-.45*sp,.45*sp);e.u+=e.vu*dt;e.v+=e.vv*dt;if(e.u<0||e.u>1){e.vu*=-1;e.u=clamp(e.u,0,1)}if(e.v<0||e.v>1){e.vv*=-1;e.v=clamp(e.v,0,1)}})}
+    })},
+    draw(){const W=st.W,H=st.H;ctx.clearRect(0,0,W,H);
+      // energy axis
+      const ax=W*.055;ctx.strokeStyle=C.muted;ctx.lineWidth=1.5;ctx.beginPath();ctx.moveTo(ax,H*.86);ctx.lineTo(ax,H*.05);ctx.stroke();
+      ctx.beginPath();ctx.moveTo(ax-5,H*.05+9);ctx.lineTo(ax,H*.05);ctx.lineTo(ax+5,H*.05+9);ctx.stroke();
+      ctx.save();ctx.translate(ax-9,H*.45);ctx.rotate(-Math.PI/2);ctx.fillStyle=C.muted;ctx.font=`600 12px ${FD}`;ctx.textAlign='center';ctx.fillText('energia (W)',0,0);ctx.restore();
+      const fs=Math.max(10,Math.min(13,W/50));
+      cols.forEach((c,i)=>{const g=geom(i),b=band(c);const w=g.x1-g.x0;
+        // conduction band
+        ctx.fillStyle=rgba(C.n,.10);ctx.strokeStyle=C.ink;ctx.lineWidth=1.3;
+        const cy0=g.y(b.cb[1]),cy1=g.y(b.cb[0]);ctx.fillRect(g.x0,cy0,w,cy1-cy0);ctx.strokeRect(g.x0,cy0,w,cy1-cy0);
+        // valence band
+        const vy0=g.y(b.v[1]),vy1=g.y(b.v[0]);ctx.fillStyle=rgba(C.ok,.16);ctx.fillRect(g.x0,vy0,w,vy1-vy0);ctx.strokeRect(g.x0,vy0,w,vy1-vy0);
+        ctx.fillStyle=C.muted;ctx.font=`500 ${fs}px ${FD}`;ctx.textAlign='center';
+        ctx.fillText('vezetési sáv',(g.x0+g.x1)/2,cy0-5);ctx.fillText('vegyértéksáv',(g.x0+g.x1)/2,vy1+fs+3);
+        if(c.kind!=='met'){const gy0=cy1,gy1=vy0;ctx.fillStyle=C.p;ctx.font=`600 ${fs}px ${FD}`;
+          ctx.fillText('tiltott sáv',(g.x0+g.x1)/2,(gy0+gy1)/2-(gy1-gy0>40?6:0)+ (gy1-gy0>40?0:4));
+          if(gy1-gy0>40){ctx.font=`500 ${fs-1}px ${FM}`;ctx.fillText(c.kind==='ins'?'nagy (több eV)':'',(g.x0+g.x1)/2,(gy0+gy1)/2+fs);}
+          // Eg arrow on right
+          const xa=g.x1+6;ctx.strokeStyle=C.p;ctx.lineWidth=1;ctx.beginPath();ctx.moveTo(xa,gy0);ctx.lineTo(xa,gy1);ctx.stroke();
+          if(c.kind==='semi'){ctx.save();ctx.fillStyle=C.p;ctx.font=`600 ${fs-1}px ${FM}`;ctx.textAlign='left';ctx.fillText('W',xa+4,(gy0+gy1)/2+4);ctx.restore()}
+        }
+        // slots
+        for(let k=0;k<NS;k++){const[x,y]=slotPos(c,g,k);if(c.slots[k].hole){ctx.beginPath();ctx.arc(x,y,4.6,0,7);ctx.strokeStyle=C.p;ctx.lineWidth=2;ctx.stroke()}else{ctx.beginPath();ctx.arc(x,y,4.4,0,7);ctx.fillStyle=C.n;ctx.fill()}}
+        c.flash.forEach(f=>{const[x,y]=slotPos(c,g,f.k);flashDraw(ctx,f,x,y,C.accent)});
+        c.ex.forEach(e=>{const[sx,sy]=slotPos(c,g,e.k);const[fx,fy]=cbPos(c,g,e.u,e.v);let x,y;
+          if(e.ph==='up'){const t=e.t/.45;x=sx+(fx-sx)*t;y=sy+(fy-sy)*t}else if(e.ph==='free'){x=fx;y=fy}else{const t=Math.min(1,e.t/.45);x=fx+(sx-fx)*t;y=fy+(sy-fy)*t}
+          ctx.beginPath();ctx.arc(x,y,7,0,7);ctx.fillStyle=rgba(C.n,.18);ctx.fill();ctx.beginPath();ctx.arc(x,y,4.4,0,7);ctx.fillStyle=C.n;ctx.fill()});
+        if(c.free)c.free.forEach(e=>{const[x,y]=cbPos(c,g,e.u,e.v);ctx.beginPath();ctx.arc(x,y,4.4,0,7);ctx.fillStyle=C.n;ctx.fill()});
+        // name + count
+        ctx.fillStyle=C.ink;ctx.font=`700 ${fs+1}px ${FD}`;ctx.textAlign='center';ctx.fillText(c.name+(c.kind==='semi'?' ('+mat+', '+fmt(c.Eg,2)+' eV)':c.kind==='met'?' (átfedő sávok)':''),(g.x0+g.x1)/2,H*.93);
+        const nf=c.free?c.free.length:c.ex.filter(e=>e.ph!=='down').length;ctx.fillStyle=C.muted;ctx.font=`500 ${fs-1}px ${FM}`;ctx.fillText('szabad e⁻: '+nf,(g.x0+g.x1)/2,H*.985);
+      });
+    }};
+  addSim(sim);
+  const r=$('#bandT');r.oninput=()=>{T=+r.value;$('#bandTo').textContent=T+' K'};
+  seg([$('#bandSi'),$('#bandGe')],b=>{mat=b.textContent});
+})();
+
+/* =========================================================
+   2. KRISTÁLYRÁCS
+   ========================================================= */
+(function(){
+  const st=new Stage($('#cvLat'));const ctx=st.ctx;
+  const NC=7,NR=4;let mode='i',field=false,T=300;
+  const bonds=[];const atomB=[];for(let i=0;i<NC;i++)for(let j=0;j<NR;j++)atomB[i*NR+j]=[];
+  for(let i=0;i<NC;i++)for(let j=0;j<NR;j++){
+    if(i<NC-1){const b={u:i+.5,v:j,h:true,a:[i*NR+j,(i+1)*NR+j]};bonds.push(b)}
+    if(j<NR-1){const b={u:i,v:j+.5,h:false,a:[i*NR+j,i*NR+j+1]};bonds.push(b)}}
+  bonds.forEach((b,k)=>b.a.forEach(a=>atomB[a].push(k)));
+  bonds.forEach((b,k)=>{b.nb=[...new Set(b.a.flatMap(a=>atomB[a]))].filter(x=>x!==k)});
+  const dopAt=[[1,2],[3,1],[5,2],[2,0],[5,0]].map(([i,j])=>i*NR+j);
+  let holes=[],els=[],flashes=[],recCount=0,curEMA=0,crossings=0;
+  const isDop=a=>mode!=='i'&&dopAt.includes(a);
+  function reset(){holes=[];els=[];flashes=[];recCount=0;curEMA=0;
+    if(mode==='p')dopAt.forEach(a=>{holes.push({b:atomB[a][0],hop:null,w:rnd(.2,1)})});
+    if(mode==='n')dopAt.forEach(a=>{const i=Math.floor(a/NR),j=a%NR;els.push({u:i+.3,v:j-.3,vu:rnd(-.5,.5),vv:rnd(-.5,.5)})})}
+  reset();
+  const target=()=>mode==='i'?0:dopAt.length;
+  function toPx(u,v){const W=st.W,H=st.H;const mx=W*.08,my=H*.1;const sx=(W-2*mx)/NC,sy=(H-2*my)/NR;return[mx+sx*(u+.5),my+sy*(v+.5),Math.min(sx,sy)]}
+  const sim={el:st.c,visible:true,
+    step(dt){
+      const G=.55*Math.exp(.0139*(T-300));
+      if(holes.length<16&&Math.random()<G*dt){const cand=bonds.map((b,k)=>k).filter(k=>!holes.some(h=>h.b===k||(h.hop&&h.hop.to===k))&&!bonds[k].a.some(isDop));
+        if(cand.length){const k=cand[Math.random()*cand.length|0];holes.push({b:k,hop:null,w:rnd(.3,1)});const b=bonds[k];els.push({u:b.u,v:b.v,vu:rnd(-1,1),vv:rnd(-1,1)});flashes.push({u:b.u,v:b.v,t:0,d:.4,c:'g'})}}
+      const th=.6+T/400;
+      els.forEach(e=>{e.vu+=rnd(-1,1)*3*th*dt;e.vv+=rnd(-1,1)*3*th*dt;const vmax=.8*th;e.vu=clamp(e.vu,-vmax,vmax);e.vv=clamp(e.vv,-vmax,vmax);
+        const drift=field?1.1:0;e.u+=(e.vu+drift)*dt;e.v+=e.vv*dt;
+        if(e.v<-.45){e.v=-.45;e.vv*=-1}if(e.v>NR-.55){e.v=NR-.55;e.vv*=-1}
+        if(e.u<-.45){e.u=-.45;e.vu=Math.abs(e.vu)}
+        if(e.u>NC-.55){if(field){e.gone=true;crossings++}else{e.u=NC-.55;e.vu=-Math.abs(e.vu)}}});
+      // recombination
+      els.forEach(e=>{if(e.gone)return;for(const h of holes){if(h.gone||h.hop)continue;const b=bonds[h.b];const d=Math.hypot(e.u-b.u,e.v-b.v);
+        if(d<.2&&Math.random()<dt*9){e.gone=true;h.gone=true;recCount++;flashes.push({u:b.u,v:b.v,t:0,d:.6,c:'r'});break}}});
+      // holes hop
+      holes.forEach(h=>{if(h.gone)return;
+        if(h.hop){h.hop.t+=dt/.32;if(h.hop.t>=1){h.b=h.hop.to;h.hop=null}return}
+        h.w-=dt*(.7+T/600)*(field?1.8:1);if(h.w>0)return;h.w=rnd(.25,.9);
+        const b=bonds[h.b];
+        if(field&&b.u<=0.01&&Math.random()<.6){h.gone=true;crossings++;flashes.push({u:-.5,v:b.v,t:0,d:.4,c:'r'});return}
+        const opts=b.nb.filter(k=>!holes.some(o=>o!==h&&!o.gone&&(o.b===k||(o.hop&&o.hop.to===k))));if(!opts.length)return;
+        const ws=opts.map(k=>field?Math.exp(-3.2*(bonds[k].u-b.u)):1);let s=ws.reduce((a,b)=>a+b,0)*Math.random();let pick=opts[0];
+        for(let i=0;i<opts.length;i++){s-=ws[i];if(s<=0){pick=opts[i];break}}
+        h.hop={to:pick,t:0}});
+      els=els.filter(e=>!e.gone);holes=holes.filter(h=>!h.gone);
+      // injection to keep doping
+      if(field&&mode==='n'&&els.length<target()&&Math.random()<dt*3)els.push({u:-.45,v:rnd(0,NR-1),vu:.5,vv:rnd(-.3,.3)});
+      if(field&&mode==='p'&&holes.length<target()&&Math.random()<dt*3){const edge=bonds.map((b,k)=>k).filter(k=>bonds[k].u>=NC-1.01&&!holes.some(h=>h.b===k));if(edge.length)holes.push({b:edge[Math.random()*edge.length|0],hop:null,w:.4})}
+      flashes.forEach(f=>f.t+=dt);flashes=flashes.filter(f=>f.t<f.d);
+      this.acc=(this.acc||0)+dt;if(this.acc>.25){curEMA=curEMA*.7+(crossings/this.acc)*.3;crossings=0;this.acc=0}
+    },
+    draw(){const W=st.W,H=st.H;ctx.clearRect(0,0,W,H);
+      if(mode!=='i'){ctx.fillStyle=mode==='p'?C.pfill:C.nfill;ctx.fillRect(0,0,W,H)}
+      const[, ,S]=toPx(0,0);const ar=S*.2;
+      // stubs
+      ctx.strokeStyle=C.muted;ctx.lineWidth=1.4;
+      for(let i=0;i<NC;i++)for(let j=0;j<NR;j++){const[x,y]=toPx(i,j);
+        if(i===0){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x-S*.42,y);ctx.stroke()}if(i===NC-1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x+S*.42,y);ctx.stroke()}
+        if(j===0){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y-S*.42);ctx.stroke()}if(j===NR-1){ctx.beginPath();ctx.moveTo(x,y);ctx.lineTo(x,y+S*.42);ctx.stroke()}}
+      const holeAt=new Map();holes.forEach(h=>holeAt.set(h.b,h));const hopTo=new Map();holes.forEach(h=>{if(h.hop)hopTo.set(h.hop.to,h)});
+      bonds.forEach((b,k)=>{const[x,y]=toPx(b.u,b.v);const[x1,y1]=toPx(...(b.h?[b.u-.5,b.v]:[b.u,b.v-.5]));const[x2,y2]=toPx(...(b.h?[b.u+.5,b.v]:[b.u,b.v+.5]));
+        ctx.strokeStyle=C.muted;ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(x1,y1);ctx.lineTo(x2,y2);ctx.stroke();
+        const off=S*.12;const p1=b.h?[x-off,y]:[x,y-off],p2=b.h?[x+off,y]:[x,y+off];
+        const h=holeAt.get(k),ht=hopTo.get(k);
+        const dot=(p)=>{ctx.beginPath();ctx.arc(p[0],p[1],Math.max(2.6,S*.045),0,7);ctx.fillStyle=C.ink;ctx.fill()};
+        const ring=(p)=>{ctx.beginPath();ctx.arc(p[0],p[1],Math.max(4,S*.065),0,7);ctx.strokeStyle=C.p;ctx.lineWidth=2.2;ctx.stroke()};
+        if(h&&!h.hop){dot(p1);ring(p2)}
+        else if(h&&h.hop){dot(p1)}// p2 being filled by moving electron
+        else if(ht){dot(p1)}// its electron leaving
+        else{dot(p1);dot(p2)}
+      });
+      // hopping visuals
+      holes.forEach(h=>{if(!h.hop)return;const A=bonds[h.b],B=bonds[h.hop.to];const t=h.hop.t;
+        const[ax,ay]=toPx(A.u,A.v),[bx,by]=toPx(B.u,B.v);
+        ctx.beginPath();ctx.arc(bx+(ax-bx)*t,by+(ay-by)*t,Math.max(2.6,S*.045),0,7);ctx.fillStyle=C.ink;ctx.fill();
+        ctx.beginPath();ctx.arc(ax+(bx-ax)*t,ay+(by-ay)*t,Math.max(4,S*.065),0,7);ctx.strokeStyle=C.p;ctx.lineWidth=2.2;ctx.stroke()});
+      // atoms
+      for(let i=0;i<NC;i++)for(let j=0;j<NR;j++){const a=i*NR+j;const[x,y]=toPx(i,j);const d=isDop(a);
+        ctx.beginPath();ctx.arc(x,y,ar,0,7);ctx.fillStyle=d?(mode==='p'?C.p:C.n):C.atom;ctx.fill();
+        ctx.fillStyle=d?'#fff':'#3a2a00';ctx.font=`700 ${Math.max(10,ar*.85)}px ${FD}`;ctx.textAlign='center';ctx.textBaseline='middle';
+        ctx.fillText(d?(mode==='p'?'B':'P'):'Si',x,y+1);
+        if(d){let ion=false;if(mode==='p')ion=!atomB[a].some(k=>holeAt.has(k)&&!holeAt.get(k).hop);else ion=!els.some(e=>Math.hypot(e.u-i,e.v-j)<.45);
+          if(ion){ctx.fillStyle=C.ink;ctx.font=`700 ${Math.max(11,ar*.8)}px ${FM}`;ctx.fillText(mode==='p'?'−':'+',x+ar*1.05,y-ar*.95)}}
+        ctx.textBaseline='alphabetic'}
+      // flashes
+      flashes.forEach(f=>{const[x,y]=toPx(f.u,f.v);flashDraw(ctx,f,x,y,f.c==='g'?C.accent:C.ok)});
+      // electrons
+      els.forEach(e=>{const[x,y]=toPx(e.u,e.v);ctx.beginPath();ctx.arc(x,y,S*.11,0,7);ctx.fillStyle=rgba(C.n,.18);ctx.fill();ctx.beginPath();ctx.arc(x,y,Math.max(3.5,S*.06),0,7);ctx.fillStyle=C.n;ctx.fill()});
+      // contacts
+      if(field){ctx.fillStyle=C.ink;ctx.fillRect(2,H*.08,5,H*.84);ctx.fillRect(W-7,H*.08,5,H*.84);ctx.font=`700 18px ${FM}`;ctx.textAlign='center';
+        ctx.fillStyle=C.n;ctx.fillText('−',16,H*.06+6);ctx.fillStyle=C.p;ctx.fillText('+',W-16,H*.06+6);
+        ctx.font=`600 11px ${FD}`;ctx.fillStyle=C.muted;ctx.textAlign='left';ctx.fillText('elektronok →',W*.36,H*.985);ctx.textAlign='right';ctx.fillText('← lyukak',W*.64,H*.985)}
+      $('#latN').textContent=els.length;$('#latP').textContent=holes.length;$('#latR').textContent=recCount;$('#latI').textContent=field?fmt(curEMA,1):'0';
+    }};
+  addSim(sim);
+  seg($$('[data-lm]'),b=>{mode=b.dataset.lm;reset()});
+  const vb=$('#latV');vb.onclick=()=>{field=!field;vb.setAttribute('aria-pressed',String(field));vb.textContent=field?'Feszültség lekapcsolása':'Feszültség rákapcsolása'};
+  const r=$('#latT');r.oninput=()=>{T=+r.value;$('#latTo').textContent=T+' K'};
+})();
+
+/* =========================================================
+   Dióda modell
+   ========================================================= */
+const MAT={Si:{Is:5.3e-10,n:1.5,Rs:2,Ud:.6,Uth:.6,Ubr:-50,Il:1e-6},Ge:{Is:4.4e-6,n:1.5,Rs:2,Ud:.3,Uth:.3,Ubr:-30,Il:10e-6}};
+const VT=.02585;
+function diodeI(U,m){if(U>=0){let I=0;for(let k=0;k<60;k++){const Uj=U-I*m.Rs;const f=m.Is*(Math.exp(Uj/(m.n*VT))-1)-I;const df=-m.Is*Math.exp(Uj/(m.n*VT))*m.Rs/(m.n*VT)-1;const dI=-f/df;I+=dI;if(I<0)I=0;if(Math.abs(dI)<1e-12)break}return I}
+  let Ir=m.Il*(1-Math.exp(U/VT));const x=(m.Ubr-U);let Ib=0;if(x>-8){Ib=5e-4*Math.exp(x/.5);Ib=Math.min(Ib,.08+x*.05)}return-(Ir+Math.max(0,Ib))}
+function region(U,m){if(U<=m.Ubr)return'I';if(U<=0)return'II';if(U<m.Uth)return'III';return'IV'}
+
+/* =========================================================
+   PN szimuláció (dióda + LED)
+   ========================================================= */
+function PNSim(canvas,opt){
+  const st=new Stage(canvas);const ctx=st.ctx;
+  const N=24;let holes=[],els=[],fast=[],flashes=[],photons=[];let dotOff=0;let formF=1;
+  const s={el:canvas,visible:true,hw:.06,drive:0,brk:false,U:0,I:0,led:!!opt.led,color:'#ff3030',Ilabel:'',reverse:false};
+  function init(){holes=Array.from({length:N},()=>({u:rnd(.02,.42),v:rnd(.05,.95),vu:0,vv:0}));els=Array.from({length:N},()=>({u:rnd(.58,.98),v:rnd(.05,.95),vu:0,vv:0}))}
+  init();
+  s.form=()=>{formF=0;holes.forEach(h=>h.u=rnd(.02,.56));els.forEach(e=>e.u=rnd(.44,.98))};
+  function L(){const W=st.W,H=st.H;const x0=W*.1,x1=W*.9,y0=H*.08,y1=H*.56;return{W,H,x0,x1,y0,y1,X:u=>x0+(x1-x0)*u,Y:v=>y0+(y1-y0)*v,yb:H*.86,xl:W*.04,xr:W*.96,ym:(y0+y1)/2}}
+  function loop(l){// polyline for current (technikai irány: +pólusból P felé ha nyitó)
+    const pts=[[l.x0,l.ym],[l.xl,l.ym],[l.xl,l.yb],[l.xr,l.yb],[l.xr,l.ym],[l.x1,l.ym]];return pts}
+  s.step=function(dt){
+    const hw=s.hw*(formF<1?formF:1);
+    if(formF<1){formF=Math.min(1,formF+dt/3);if(Math.random()<dt*10)flashes.push({u:.5+rnd(-hw,hw),v:rnd(.05,.95),t:0,d:.5})}
+    const d=s.drive;const th=.18;
+    const lim=(p,lo,hi)=>{if(p.u<lo){p.u+= (lo-p.u)*Math.min(1,dt*6);p.vu=Math.abs(p.vu)}if(p.u>hi){p.u-=(p.u-hi)*Math.min(1,dt*6);p.vu=-Math.abs(p.vu)}};
+    const move=(p,dir)=>{p.vu+=rnd(-1,1)*dt*th*6;p.vv+=rnd(-1,1)*dt*th*6;p.vu=clamp(p.vu,-th,th);p.vv=clamp(p.vv,-th,th);p.u+=(p.vu+dir*d*.5)*dt;p.v+=p.vv*dt;if(p.v<.04){p.v=.04;p.vv*=-1}if(p.v>.96){p.v=.96;p.vv*=-1}};
+    holes.forEach(h=>{move(h,1);
+      if(d>.01){if(h.u>=.5-hw){recomb(.5-hw*.3,h.v);h.u=.01;h.v=rnd(.05,.95)}else lim(h,.01,1)}
+      else if(formF>=1||h.u<.5-hw-.01)lim(h,.01,.5-hw-.01);
+      else if(Math.random()<dt*4){flashes.push({u:h.u,v:h.v,t:0,d:.4});h.u=rnd(.02,.3)}});
+    els.forEach(e=>{move(e,-1);
+      if(d>.01){if(e.u<=.5+hw){recomb(.5+hw*.3,e.v);e.u=.99;e.v=rnd(.05,.95)}else lim(e,0,.99)}
+      else if(formF>=1||e.u>.5+hw+.01)lim(e,.5+hw+.01,.99);
+      else if(Math.random()<dt*4){e.u=rnd(.7,.98)}});
+    if(s.brk&&Math.random()<dt*30){const v=rnd(.05,.95);fast.push({u:.5,v,dir:1,c:'e'});fast.push({u:.5,v,dir:-1,c:'h'})}
+    fast.forEach(f=>{f.u+=f.dir*dt*.9});fast=fast.filter(f=>f.u>0&&f.u<1);
+    flashes.forEach(f=>f.t+=dt);flashes=flashes.filter(f=>f.t<f.d);
+    photons.forEach(p=>{p.t+=dt;p.x+=p.vx*dt;p.y+=p.vy*dt});photons=photons.filter(p=>p.t<1.4);
+    dotOff+=dt*(s.I>0?1:-1)*Math.min(140,Math.abs(s.dotSpeed||0));
+  };
+  function recomb(u,v){flashes.push({u,v,t:0,d:.45});if(s.led&&Math.random()<.45){const a=rnd(-Math.PI*.85,-Math.PI*.15);photons.push({u,v,x:0,y:0,vx:Math.cos(a)*90,vy:Math.sin(a)*90,t:0})}}
+  s.draw=function(){const l=L();const W=l.W,H=l.H;ctx.clearRect(0,0,W,H);const hw=s.hw*(formF<1?formF:1);
+    // wires
+    const pts=loop(l);ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.beginPath();pts.forEach((p,i)=>i?ctx.lineTo(p[0],p[1]):ctx.moveTo(p[0],p[1]));ctx.stroke();
+    // battery
+    const bx=W*.36,by=l.yb;ctx.fillStyle=C.surface;ctx.fillRect(bx-16,by-20,32,40);
+    const fwd=s.U>=0;const longX=fwd?bx-7:bx+7,shortX=fwd?bx+7:bx-7;ctx.strokeStyle=C.ink;ctx.lineWidth=2.4;ctx.beginPath();ctx.moveTo(longX,by-18);ctx.lineTo(longX,by+18);ctx.stroke();ctx.lineWidth=5;ctx.beginPath();ctx.moveTo(shortX,by-9);ctx.lineTo(shortX,by+9);ctx.stroke();
+    ctx.font=`700 14px ${FM}`;ctx.fillStyle=C.ink;ctx.textAlign='center';ctx.fillText('+',longX,by-24);ctx.fillText('−',shortX,by-24);
+    ctx.font=`600 13px ${FD}`;ctx.fillStyle=C.muted;ctx.fillText(s.Ulabel||'',bx,by+36);
+    // ammeter
+    const amx=W*.7;ctx.beginPath();ctx.arc(amx,by,15,0,7);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.ink;ctx.lineWidth=2;ctx.stroke();ctx.fillStyle=C.ink;ctx.font=`700 13px ${FD}`;ctx.fillText(s.led?'mA':'A',amx,by+5);
+    ctx.font=`600 13px ${FM}`;ctx.fillStyle=C.muted;ctx.fillText(s.Ilabel||'',amx,by+36);
+    // current dots (conventional): forward: from battery + (left, toward xl) up to P ... path order pts from x0 -> xl -> ... -> x1 ; conventional in forward flows x1->...->x0? P side is left (x0). + terminal left => current exits + toward left -> up -> into P. So along pts reversed direction from battery leftwards. compute along polyline
+    if(Math.abs(s.I)>1e-7&&(s.dotSpeed||0)>0){const segs=[];let tot=0;for(let i=0;i<pts.length-1;i++){const a=pts[i],b=pts[i+1];const len=Math.hypot(b[0]-a[0],b[1]-a[1]);segs.push({a,b,len,s:tot});tot+=len}
+      const sp=26;for(let k=0;k<tot/sp;k++){let p=((k*sp - dotOff)%tot+tot)%tot;const sg=segs.find(q=>p>=q.s&&p<=q.s+q.len)||segs[0];const f=(p-sg.s)/sg.len;
+        ctx.beginPath();ctx.arc(sg.a[0]+(sg.b[0]-sg.a[0])*f,sg.a[1]+(sg.b[1]-sg.a[1])*f,3.6,0,7);ctx.fillStyle=C.accent;ctx.fill()}}
+    // block
+    ctx.fillStyle=C.pfill;ctx.fillRect(l.x0,l.y0,(l.x1-l.x0)/2,l.y1-l.y0);ctx.fillStyle=C.nfill;ctx.fillRect(l.X(.5),l.y0,(l.x1-l.x0)/2,l.y1-l.y0);
+    ctx.fillStyle=s.brk?rgba(C.warn,.25):C.zone;ctx.fillRect(l.X(.5-hw),l.y0,l.X(.5+hw)-l.X(.5-hw),l.y1-l.y0);
+    ctx.strokeStyle=C.ink;ctx.lineWidth=1.5;ctx.strokeRect(l.x0,l.y0,l.x1-l.x0,l.y1-l.y0);
+    ctx.setLineDash([4,4]);ctx.strokeStyle=C.muted;ctx.beginPath();ctx.moveTo(l.X(.5),l.y0);ctx.lineTo(l.X(.5),l.y1);ctx.stroke();ctx.setLineDash([]);
+    // ions
+    const ir=Math.max(5,(l.y1-l.y0)/22);
+    for(let i=0;i<20;i++)for(let j=0;j<4;j++){const u=(i+.5)/20,v=(j+.5)/4;const inZ=Math.abs(u-.5)<hw;const x=l.X(u),y=l.Y(v);
+      ctx.beginPath();ctx.arc(x,y,ir,0,7);ctx.strokeStyle=inZ?(u<.5?C.p:C.n):rgba(C.muted,.45);ctx.lineWidth=inZ?1.8:1;ctx.stroke();
+      ctx.fillStyle=inZ?(u<.5?C.p:C.n):rgba(C.muted,.6);ctx.font=`700 ${ir*1.5}px ${FM}`;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(u<.5?'−':'+',x,y+.5);ctx.textBaseline='alphabetic'}
+    // carriers
+    const cr=Math.max(3.4,ir*.7);
+    holes.forEach(h=>{ctx.beginPath();ctx.arc(l.X(h.u),l.Y(h.v),cr,0,7);ctx.fillStyle=C.surface;ctx.fill();ctx.strokeStyle=C.p;ctx.lineWidth=2.2;ctx.stroke()});
+    els.forEach(e=>{ctx.beginPath();ctx.arc(l.X(e.u),l.Y(e.v),cr,0,7);ctx.fillStyle=C.n;ctx.fill()});
+    fast.forEach(f=>{ctx.beginPath();ctx.arc(l.X(f.u),l.Y(f.v),cr*.8,0,7);if(f.c==='e'){ctx.fillStyle=C.n;ctx.fill()}else{ctx.strokeStyle=C.p;ctx.lineWidth=2;ctx.stroke()}});
+    flashes.forEach(f=>flashDraw(ctx,f,l.X(f.u),l.Y(f.v),s.led?s.color:C.accent));
+    // photons
+    photons.forEach(p=>{const x=l.X(p.u)+p.x,y=l.Y(p.v)+p.y;const a=1-p.t/1.4;ctx.strokeStyle=rgba(s.color,a);ctx.lineWidth=2;ctx.beginPath();
+      const ang=Math.atan2(p.vy,p.vx);for(let k=0;k<=14;k++){const t=k/14*16;const px=x-Math.cos(ang)*t+Math.cos(ang+Math.PI/2)*Math.sin(t*.8+p.t*20)*3,py=y-Math.sin(ang)*t+Math.sin(ang+Math.PI/2)*Math.sin(t*.8+p.t*20)*3;k?ctx.lineTo(px,py):ctx.moveTo(px,py)}ctx.stroke();
+      ctx.beginPath();ctx.arc(x,y,2.5,0,7);ctx.fillStyle=rgba(s.color,a);ctx.fill()});
+    // labels
+    ctx.fillStyle=C.p;ctx.font=`700 15px ${FD}`;ctx.textAlign='left';ctx.fillText('P-réteg'+(s.led?'':' (anód)'),l.x0,l.y0-6);
+    ctx.fillStyle=C.n;ctx.textAlign='right';ctx.fillText((s.led?'':'(katód) ')+'N-réteg',l.x1,l.y0-6);
+    if(hw>.03&&!s.led){ctx.fillStyle=C.muted;ctx.font=`600 12px ${FD}`;ctx.textAlign='center';ctx.fillText('határréteg',l.X(.5),l.y1+15);
+      // UD arrow N->P
+      const ya=l.y1+28,xa=l.X(.5+hw),xb=l.X(.5-hw);if(xa-xb>30){ctx.strokeStyle=C.muted;ctx.lineWidth=1.3;ctx.beginPath();ctx.moveTo(xa,ya);ctx.lineTo(xb,ya);ctx.lineTo(xb+6,ya-4);ctx.moveTo(xb,ya);ctx.lineTo(xb+6,ya+4);ctx.stroke();ctx.fillText('U_D'.replace('_D','ᴅ'),(xa+xb)/2,ya+14)}}
+    if(s.brk){ctx.fillStyle=C.warn;ctx.font=`800 16px ${FD}`;ctx.textAlign='center';ctx.fillText(opt.zenerOk?'LETÖRÉS':'LETÖRÉS – a dióda tönkremegy!',l.X(.5),l.y0+ (l.y1-l.y0)/2+6)}
+    if(s.led&&s.I>0){const g=ctx.createRadialGradient(l.X(.5),l.y0,2,l.X(.5),l.y0,(l.y1-l.y0)*.9);g.addColorStop(0,rgba(s.color,.35*Math.min(1,s.drive*1.5)));g.addColorStop(1,rgba(s.color,0));ctx.fillStyle=g;ctx.fillRect(0,0,W,l.y1)}
+  };
+  return s;
+}
+
+/* ---------- 3. PN + karakterisztika ---------- */
+(function(){
+  const pn=PNSim($('#cvPN'),{});addSim(pn);
+  const cs=new Stage($('#cvChar'));const cx=cs.ctx;
+  let mat='Si',U=0;
+  const slider=$('#pnU');
+  function sToU(s){const m=MAT[mat];return s>=0?s/100:(s/100)*Math.abs(m.Ubr)*1.12}
+  function uToS(u){const m=MAT[mat];return u>=0?Math.round(u*100):Math.round(u/(Math.abs(m.Ubr)*1.12)*100)}
+  function upd(){const m=MAT[mat];U=sToU(+slider.value);const I=diodeI(U,m);const reg=region(U,m);
+    pn.U=U;pn.I=I;
+    // depletion width
+    const r=(m.Ud-U)/m.Ud;pn.hw=U>=m.Ud?.012:clamp(.06*Math.sqrt(Math.max(.04,r)),.012,.3);
+    pn.drive=I>0?clamp(Math.log10(I/1e-5)/3.6,0,1)*(U>m.Ud*.7?1:.35):0;
+    pn.brk=U<=m.Ubr;pn.dotSpeed=Math.abs(I)>2e-5?clamp(25+Math.log10(Math.abs(I)/1e-5)*30,20,140):0;
+    pn.Ulabel=(U>=0?'nyitóirány':'záróirány');pn.Ilabel=fmtI(I);
+    $('#pnUo').textContent=fmt(U,U<-1?1:2)+' V';$('#pnRU').textContent=fmt(U,U<-1?1:2)+' V';$('#pnRI').textContent=fmtI(I);
+    const stEl=$('#pnRS');const names={I:'letörés',II:'záróirány – zár',III:'nyitóirány – kis áram',IV:'nyitóirány – vezet'};let t=names[reg];if(reg==='IV'&&I>.06)t='túláram!';stEl.textContent=t;stEl.style.color=(reg==='I'||I>.06)?C.warn:(reg==='IV'?C.ok:C.ink);
+    $$('#regions div').forEach(d=>d.classList.toggle('on',d.dataset.r===reg));
+  }
+  slider.oninput=upd;
+  seg([$('#pnSi'),$('#pnGe')],b=>{const u=U;mat=b.textContent;slider.value=uToS(clamp(u,MAT[mat].Ubr*1.1,1));upd()});
+  $$('[data-pu]').forEach(b=>b.onclick=()=>{const v=b.dataset.pu;const u=v==='brk'?MAT[mat].Ubr*1.06:+v;slider.value=uToS(u);upd()});
+  $('#pnForm').onclick=()=>{slider.value=0;upd();pn.form();if(!running){running=true;syncPlay()}};
+  upd();
+  // characteristic plot
+  addSim({el:cs.c,visible:true,step(){},draw(){const W=cs.W,H=cs.H;cx.clearRect(0,0,W,H);const m=MAT[mat];
+    const ox=W*.52,oy=H*.5,xr=W-14,xl=18,yt=14,yb=H-16;const Umin=m.Ubr*1.12;
+    const X=u=>u>=0?ox+(u/1)*(xr-ox):ox-(u/Umin)*(ox-xl);const Imax=.07,IrMax=100e-6;
+    const Y=i=>i>=0?oy-Math.min(1,i/Imax)*(oy-yt):oy+Math.min(1,(-i)/IrMax)*(yb-oy);
+    // region shading
+    const shade=(a,b,c)=>{cx.fillStyle=c;cx.fillRect(X(a),yt,X(b)-X(a),yb-yt)};
+    shade(Umin,m.Ubr,rgba(C.warn,.08));shade(m.Ubr,0,rgba(C.n,.06));shade(0,m.Uth,rgba(C.ok,.05));shade(m.Uth,1,rgba(C.ok,.11));
+    cx.font=`700 12px ${FD}`;cx.fillStyle=C.muted;cx.textAlign='center';[['I',(Umin+m.Ubr)/2],['II',m.Ubr/2],['III',m.Uth/2],['IV',(m.Uth+1)/2]].forEach(([t,u])=>cx.fillText(t,X(u),yt+12));
+    // grid ticks
+    cx.strokeStyle=C.grid;cx.lineWidth=1;cx.font=`500 10.5px ${FM}`;cx.fillStyle=C.muted;
+    for(let u=.2;u<=1.001;u+=.2){cx.beginPath();cx.moveTo(X(u),yt+16);cx.lineTo(X(u),yb);cx.stroke();cx.fillText(fmt(u,1),X(u),oy+13)}
+    for(let i=10e-3;i<=Imax+1e-9;i+=20e-3){cx.beginPath();cx.moveTo(ox,Y(i));cx.lineTo(xr,Y(i));cx.stroke();cx.textAlign='right';cx.fillText(fmt(i*1e3,0),ox-4,Y(i)+4);cx.textAlign='center'}
+    const stepU=Math.abs(m.Ubr)>=40?20:10;for(let u=-stepU;u>=Umin;u-=stepU){cx.beginPath();cx.moveTo(X(u),yt+16);cx.lineTo(X(u),yb);cx.stroke();cx.fillText(String(u).replace('-','−'),X(u),oy-5)}
+    for(let i=25e-6;i<=IrMax;i+=25e-6){cx.textAlign='left';cx.fillText(fmt(i*1e6,0),ox+4,Y(-i)+4)}
+    // axes
+    cx.strokeStyle=C.ink;cx.lineWidth=1.4;cx.beginPath();cx.moveTo(xl,oy);cx.lineTo(xr,oy);cx.moveTo(ox,yt);cx.lineTo(ox,yb);cx.stroke();
+    cx.fillStyle=C.ink;cx.font=`600 11.5px ${FD}`;cx.textAlign='right';cx.fillText('U_F (V)'.replace('_F','ꜰ'),xr,oy-6);cx.textAlign='left';cx.fillText('I_F (mA)'.replace('_F','ꜰ'),ox+6,yt+26);cx.fillText('U_R (V)'.replace('_R','ʀ'),xl,oy+14);cx.fillText('I_R (µA)'.replace('_R','ʀ'),ox+6,yb-2);
+    // curve
+    cx.strokeStyle=C.accent;cx.lineWidth=2.4;cx.beginPath();let first=true;
+    for(let k=0;k<=400;k++){const u=Umin+(-1-Umin)*k/400;const x=X(u),y=Y(diodeI(u,m));first?cx.moveTo(x,y):cx.lineTo(x,y);first=false}
+    // denser near 0
+    cx.stroke();cx.beginPath();for(let k=0;k<=400;k++){const u=-1+2*k/400;const x=X(u),y=Y(diodeI(u,m));k?cx.lineTo(x,y):cx.moveTo(x,y)}cx.stroke();
+    // threshold mark
+    cx.setLineDash([3,3]);cx.strokeStyle=C.muted;cx.beginPath();cx.moveTo(X(m.Uth),oy);cx.lineTo(X(m.Uth),yt+16);cx.stroke();cx.setLineDash([]);
+    cx.fillStyle=C.muted;cx.font=`500 10.5px ${FD}`;cx.textAlign='left';cx.fillText('U_K'.replace('_K','ᴋ')+' ≈ '+fmt(m.Uth,1)+' V',X(m.Uth)+4,yt+28);
+    cx.fillText('U_br'.replace('_br','ʙʀ')+' = '+String(m.Ubr).replace('-','−')+' V',X(m.Ubr)+6,yb-4);
+    // point
+    const I=diodeI(U,m);const px=X(U),py=Y(I);cx.beginPath();cx.arc(px,py,9,0,7);cx.fillStyle=rgba(C.accent,.25);cx.fill();cx.beginPath();cx.arc(px,py,5,0,7);cx.fillStyle=C.ink;cx.fill();
+    cx.fillStyle=C.ink;cx.font=`700 12px ${FD}`;cx.textAlign='left';cx.fillText(mat+' dióda (szemléltető)',xl+2,yt+30);
+  }});
+})();
+
+/* =========================================================
+   4. EGYENIRÁNYÍTÓK
+   ========================================================= */
+(function(){
+  const svg=$('#rSvg');const NS='http://www.w3.org/2000/svg';
+  const TXT={
+   1:`<h3>Egyutas egyenirányító</h3><p>A dióda az U<sub>2</sub> (szekunder feszültség) <b>pozitív</b> félperiódusában nyitófeszültséget kap, ezért a váltakozó feszültség pozitív félhullámait átengedi. A <b>negatív</b> félperiódusban zárófeszültséget kap, így a negatív félhullámokat nem engedi át. Az R<sub>t</sub> terhelő ellenálláson csak a pozitív félperiódusban folyik áram.</p><div class="formula">U<sub>ki,átl</sub> = Û / π ≈ 0,45 · U<sub>2</sub></div>`,
+   2:`<h3>Középkivezetéses, kétutas egyenirányító</h3><p>A transzformátor szekunder tekercsét középen megcsapolják, így két egyenlő U<sub>2</sub> feszültséget kapunk. A pozitív félperiódusban D1 kap nyitófeszültséget, rajta I<sub>1</sub> folyik, D2 zár. A negatív félperiódusban D2 vezet (I<sub>2</sub>), D1 zár. Az R<sub>t</sub>-n a két áram eredője, I<sub>ki</sub> jelenik meg, mindig azonos irányban. Egy periódus alatt két félhullámot kapunk, ezért az átlagérték az egyutasénak kétszerese.</p><div class="formula">U<sub>ki,átl</sub> = 2Û / π ≈ 0,9 · U<sub>2</sub></div>`,
+   3:`<h3>Graetz-kapcsolású (híd) kétutas egyenirányító</h3><p>A pozitív félperiódusban a D1 és D3 dióda kap nyitófeszültséget, rajtuk I<sub>1</sub> folyik. A negatív félperiódusban D2 és D4 vezet, rajtuk I<sub>2</sub> folyik. Az R<sub>t</sub> ellenálláson a két áram eredője, I<sub>ki</sub> folyik. Középkivezetés nem kell, de az áram egyszerre két diódán halad át, ezért kétszeres a diódákon eső feszültség.</p><div class="formula">U<sub>ki,átl</sub> = 2Û / π ≈ 0,9 · U<sub>2</sub></div>`};
+  function coil(x,y1,y2,sw){let d=`M${x},${y1}`;const n=Math.round((y2-y1)/20);const h=(y2-y1)/n;for(let i=0;i<n;i++)d+=` a${h/2},${h/2} 0 0 ${sw} 0,${h}`;return d}
+  function diode(id,cx,cy,ang,label,lx,ly){return `<g class="dio" id="${id}" transform="translate(${cx},${cy}) rotate(${ang})"><polygon points="-11,-11 -11,11 11,0"/><line x1="11" y1="-11" x2="11" y2="11"/></g><text class="lbl" x="${lx}" y="${ly}" text-anchor="middle">${label}</text>`}
+  function trafo(y1,y2){return `<path class="w" d="${coil(60,y1,y2,1)}"/><path class="w" d="${coil(110,y1,y2,0)}"/>
+    <line class="core" x1="82" y1="${y1-8}" x2="82" y2="${y2+8}"/><line class="core" x1="88" y1="${y1-8}" x2="88" y2="${y2+8}"/>
+    <path class="w" d="M60,${y1} H22 M60,${y2} H22"/><circle class="node" cx="22" cy="${y1}" r="3"/><circle class="node" cx="22" cy="${y2}" r="3"/><text class="lbl" x="8" y="${(y1+y2)/2+5}">U₁</text>`}
+  const CIR={
+   1:{svg:()=>trafo(60,240)+`<path class="w" d="M110,60 H289 M311,60 H520 V120 M520,180 V240 H110"/>`+diode('d1',300,60,0,'D',300,92)+
+      `<rect class="res" x="510" y="120" width="20" height="60"/><text class="lbl" x="542" y="128">Rt</text>
+       <text class="lbl" x="128" y="155">U₂</text><text class="lbl" x="560" y="160">Uki</text><path class="w" d="M550,128 V178 M546,170 l4,8 l4,-8"/>
+       <text class="lbl" x="430" y="48">Iki →</text><text class="pol" id="pt" x="122" y="50">+</text><text class="pol" id="pb" x="122" y="262">−</text>`,
+      pos:'M110,60 H520 V240 H110',neg:null,on:{pos:['d1'],neg:[]},vb:'0 0 640 290'},
+   2:{svg:()=>trafo(40,260)+`<path class="w" d="M110,40 H289 M311,40 H580 V260 H311 M289,260 H110 M580,150 H420 M360,150 H110"/>`+
+      diode('d1',300,40,0,'D1',300,26)+diode('d2',300,260,0,'D2',300,290)+
+      `<rect class="res" x="360" y="140" width="60" height="20"/><text class="lbl" x="390" y="132" text-anchor="middle">Rt</text>
+       <circle class="node" cx="580" cy="150" r="4"/><circle class="node" cx="110" cy="150" r="4"/>
+       <text class="lbl" x="128" y="100">U₂</text><text class="lbl" x="128" y="210">U₂</text>
+       <text class="lbl" x="390" y="185" text-anchor="middle">Uki</text><text class="lbl" x="490" y="140" text-anchor="middle">← Iki</text>
+       <text class="sub" x="460" y="30">I₁</text><text class="sub" x="460" y="252">I₂</text>
+       <text class="pol" id="pt" x="122" y="32">+</text><text class="pol" id="pb" x="122" y="282">−</text><text class="sub" x="122" y="145">0</text>`,
+      pos:'M110,40 H580 V150 H110',neg:'M110,260 H580 V150 H110',on:{pos:['d1'],neg:['d2']},vb:'0 0 640 300'},
+   3:{svg:()=>trafo(60,240)+`<path class="w" d="M110,60 H330 M110,240 H232 a8,8 0 0 1 16,0 H330 M330,60 L420,150 L330,240 L240,150 Z M420,150 H540 V180 M540,240 V290 H240 V150"/>`+
+      diode('d1',375,105,45,'D1',408,98)+diode('d2',375,195,-45,'D2',408,212)+diode('d3',285,195,45,'D3',252,212)+diode('d4',285,105,-45,'D4',252,98)+
+      `<rect class="res" x="530" y="180" width="20" height="60"/><text class="lbl" x="562" y="190">Rt</text><text class="lbl" x="562" y="225">Uki</text>
+       <circle class="node" cx="330" cy="60" r="4"/><circle class="node" cx="420" cy="150" r="4"/><circle class="node" cx="330" cy="240" r="4"/><circle class="node" cx="240" cy="150" r="4"/>
+       <text class="lbl" x="128" y="155">U₂</text><text class="lbl" x="470" y="140">Iki →</text>
+       <text class="pol" id="pt" x="122" y="50">+</text><text class="pol" id="pb" x="122" y="262">−</text>`,
+      pos:'M110,60 H330 L420,150 H540 V290 H240 V150 L330,240 H110',neg:'M110,240 H330 L420,150 H540 V290 H240 V150 L330,60 H110',on:{pos:['d1','d3'],neg:['d2','d4']},vb:'0 0 640 310'}};
+  let type=1,U2=12,drop=true,fvis=.4,t=0;const Rt=100;
+  let paths={},dots=[],off=0;
+  function build(){const c=CIR[type];svg.setAttribute('viewBox',c.vb);svg.innerHTML=c.svg();paths={};dots=[];
+    ['pos','neg'].forEach(k=>{if(!c[k])return;const p=document.createElementNS(NS,'path');p.setAttribute('d',c[k]);p.setAttribute('fill','none');svg.appendChild(p);paths[k]={el:p,len:p.getTotalLength()}});
+    for(let i=0;i<40;i++){const d=document.createElementNS(NS,'circle');d.setAttribute('r','4');d.setAttribute('class','dot');d.style.display='none';svg.appendChild(d);dots.push(d)}
+    $('#rectTxt').innerHTML=TXT[type]}
+  build();
+  const nD=()=>type===3?2:1;
+  function uki(u){const UF=drop?.7*nD():0;if(type===1)return Math.max(0,u-UF);return Math.max(0,Math.abs(u)-UF)}
+  function avg(){const Up=U2*Math.SQRT2;let s=0;const N=2000;for(let k=0;k<N;k++)s+=uki(Up*Math.sin(2*Math.PI*k/N));return s/N}
+  const ws=new Stage($('#cvWave'));const wc=ws.ctx;
+  addSim({el:$('#egyen'),visible:true,
+   step(dt){t+=dt*fvis;this._dt=dt},
+   draw(){const Up=U2*Math.SQRT2;const ph=(t%1);const u=Up*Math.sin(2*Math.PI*ph);const uo=uki(u);const io=uo/Rt;const c=CIR[type];
+     const half=u>=0?'pos':'neg';const cond=uo>0;
+     ['d1','d2','d3','d4'].forEach(id=>{const el=svg.querySelector('#'+id);if(el)el.classList.toggle('on',cond&&c.on[half].includes(id))});
+     const pt=svg.querySelector('#pt'),pb=svg.querySelector('#pb');if(pt){pt.textContent=u>=0?'+':'−';pb.textContent=u>=0?'−':'+';pt.style.fill=u>=0?C.p:C.n;pb.style.fill=u>=0?C.n:C.p}
+     const P=cond?paths[half]:null;const sp=22;const speed=(io/(Up/Rt))*170;this.pos=(this.pos||0)+speed*(this._dt||0);this._dt=0;
+     dots.forEach((d,k)=>{if(!P||k*sp>P.len){d.style.display='none';return}const s=((k*sp+this.pos)%P.len);const pnt=P.el.getPointAtLength(s);d.setAttribute('cx',pnt.x);d.setAttribute('cy',pnt.y);d.style.display='';d.style.fill=(type===1||half==='pos')?C.c1:C.c2});
+     const onTxt=!cond?'egyik sem':(type===1?'D':c.on[half].map(x=>x.toUpperCase()).join(' + '));
+     $('#rOn').textContent=onTxt;$('#rUp').textContent=fmt(Up,1)+' V';$('#rUi').textContent=fmt(u,1)+' V';$('#rUo').textContent=fmt(uo,1)+' V';
+     const a=avg();$('#rAvg').textContent=fmt(a,2)+' V';$('#rF').textContent=(type===1?'Û/π = ':'2Û/π = ')+fmt(type===1?Up/Math.PI:2*Up/Math.PI,2)+' V';
+     // waveforms
+     const W=ws.W,H=ws.H;wc.clearRect(0,0,W,H);const lx=44,rx=W-10;const rows=[['u₂(t)',H*.04,H*.34],['uki(t)',H*.37,H*.66],['iki(t)',H*.69,H*.97]];
+     const X=tt=>lx+(rx-lx)*tt/2;
+     const segColor=tt=>{const s=Math.sin(2*Math.PI*tt);return(type===1||s>=0)?C.c1:C.c2};
+     rows.forEach(([name,y0,y1],ri)=>{wc.fillStyle=C.bg;wc.fillRect(lx,y0,rx-lx,y1-y0);wc.strokeStyle=C.grid;wc.lineWidth=1;for(let k=1;k<4;k++){wc.beginPath();wc.moveTo(X(k/2),y0);wc.lineTo(X(k/2),y1);wc.stroke()}
+       wc.fillStyle=C.ink;wc.font=`700 12px ${FD}`;wc.textAlign='left';wc.fillText(name,lx+5,y0+14);
+       const ymid=ri===0?(y0+y1)/2:y1-6;const sc=ri===0?(y1-y0)/2-6:(y1-y0)-14;
+       wc.strokeStyle=C.muted;wc.beginPath();wc.moveTo(lx,ymid);wc.lineTo(rx,ymid);wc.stroke();
+       const val=tt=>{const uu=Up*Math.sin(2*Math.PI*tt);if(ri===0)return uu/Up;const v=uki(uu);return v/Up};
+       const N=360;for(let k=0;k<N;k++){const t1=2*k/N,t2=2*(k+1)/N;wc.strokeStyle=ri===0?C.ink:segColor((t1+t2)/2);if(ri>0&&val(t1)===0&&val(t2)===0)wc.strokeStyle=C.muted;wc.lineWidth=2.2;wc.beginPath();wc.moveTo(X(t1),ymid-val(t1)*sc);wc.lineTo(X(t2),ymid-val(t2)*sc);wc.stroke()}
+       wc.font=`500 10.5px ${FM}`;wc.fillStyle=C.muted;wc.textAlign='right';
+       if(ri===0){wc.fillText('+'+fmt(Up,0),lx-4,ymid-sc+4);wc.fillText('−'+fmt(Up,0),lx-4,ymid+sc+4);wc.fillText('0',lx-4,ymid+4)}
+       else{const av=a/Up;wc.setLineDash([5,4]);wc.strokeStyle=C.ink;wc.lineWidth=1.2;wc.beginPath();wc.moveTo(lx,ymid-av*sc);wc.lineTo(rx,ymid-av*sc);wc.stroke();wc.setLineDash([]);
+         wc.fillText(ri===1?fmt(Up,0)+' V':fmt(Up/Rt*1e3,0)+' mA',lx-4,ymid-sc+4);wc.fillText('0',lx-4,ymid+4);
+         wc.fillStyle=C.ink;wc.textAlign='right';wc.font=`600 11px ${FD}`;wc.fillText(ri===1?'átlag '+fmt(a,1)+' V':'átlag '+fmt(a/Rt*1e3,0)+' mA',rx-4,ymid-av*sc-4)}
+     });
+     // cursor
+     const tc=(t%2);wc.strokeStyle=C.accent;wc.lineWidth=1.6;wc.beginPath();wc.moveTo(X(tc),H*.03);wc.lineTo(X(tc),H*.98);wc.stroke();
+     if(type!==1){wc.font=`600 11px ${FD}`;wc.textAlign='right';wc.fillStyle=C.c1;wc.textAlign='left';wc.fillText(type===2?'I₁ (D1)':'I₁ (D1+D3)',lx+50,H*.69+14);wc.fillStyle=C.c2;wc.fillText(type===2?'I₂ (D2)':'I₂ (D2+D4)',lx+130,H*.69+14)}
+   }});
+  seg($$('[data-rt]'),b=>{type=+b.dataset.rt;build()});
+  $('#rU2').oninput=e=>{U2=+e.target.value;$('#rU2o').textContent=U2+' V'};
+  $('#rDrop').onchange=e=>{drop=e.target.checked};
+  const spv=[0,.2,.4,.8,1.5];$('#rSpd').oninput=e=>{fvis=spv[+e.target.value];$('#rSpdo').textContent=fmt(fvis,1)+' Hz'};
+})();
+
+/* =========================================================
+   5. ZENER
+   ========================================================= */
+(function(){
+  const svg=$('#zSvg');const NS='http://www.w3.org/2000/svg';
+  svg.innerHTML=`<path class="w" d="M60,128 V60 H150 M230,60 H500 V120 M500,180 V240 H60 V172 M330,60 V138 M330,162 V240"/>
+   <circle class="src" cx="60" cy="150" r="22"/><text class="pol" x="60" y="146" text-anchor="middle">+</text><text class="pol" x="60" y="166" text-anchor="middle">−</text>
+   <text class="lbl" x="18" y="110">Ube</text>
+   <rect class="res" x="150" y="50" width="80" height="20"/><text class="lbl" x="190" y="40" text-anchor="middle">Re</text>
+   <g class="dio" id="zd" transform="translate(330,150) rotate(-90)"><polygon points="-12,-12 -12,12 12,0"/><path d="M6,-16 L12,-12 L12,12 L18,16"/></g>
+   <text class="lbl" x="352" y="146">Z</text><text class="sub" x="352" y="164">Uᴢ = 5,1 V</text>
+   <rect class="res" x="490" y="120" width="20" height="60"/><text class="lbl" x="522" y="128">Rt</text>
+   <text class="lbl" x="550" y="160">Uki</text><path class="w" d="M540,128 V178 M536,170 l4,8 l4,-8"/>
+   <circle class="node" cx="330" cy="60" r="4"/><circle class="node" cx="330" cy="240" r="4"/>
+   <text class="sub" x="270" y="110" id="zIzL">Iᴢ</text><text class="sub" x="420" y="50">Iₜ</text><text class="sub" x="100" y="50">I</text>`;
+  const defs=[['M60,128 V60 H330','s'],['M330,60 V240','z'],['M330,60 H500 V240 H330','l'],['M330,240 H60 V172','s']];
+  const P=defs.map(([d,k])=>{const p=document.createElementNS(NS,'path');p.setAttribute('d',d);p.setAttribute('fill','none');svg.appendChild(p);const dots=[];for(let i=0;i<20;i++){const c=document.createElementNS(NS,'circle');c.setAttribute('r','3.6');c.setAttribute('class','dot');svg.appendChild(c);dots.push(c)}return{p,len:p.getTotalLength(),k,dots,off:0}});
+  const Uz=5.1,rz=10,Rs=220;let Ube=9,RL=1000;
+  function solve(Ub,R){const Uo=Ub*R/(Rs+R);if(Uo<=Uz)return{U:Uo,Iz:0};const U=(Ub/Rs+Uz/rz)/(1/Rs+1/R+1/rz);return{U,Iz:(U-Uz)/rz}}
+  const cs=new Stage($('#cvZ'));const cx=cs.ctx;
+  addSim({el:$('#zener'),visible:true,step(dt){const r=solve(Ube,RL);const I={s:(Ube-r.U)/Rs,z:r.Iz,l:r.U/RL};P.forEach(q=>{q.off+=dt*I[q.k]*3500})},
+   draw(){const r=solve(Ube,RL);const Is=(Ube-r.U)/Rs,Il=r.U/RL;const I={s:Is,z:r.Iz,l:Il};
+     P.forEach(q=>{const sp=20;q.dots.forEach((d,k)=>{if(I[q.k]<2e-4||k*sp>q.len){d.style.display='none';return}const pt=q.p.getPointAtLength((k*sp+q.off)%q.len);d.setAttribute('cx',pt.x);d.setAttribute('cy',pt.y);d.style.display=''})});
+     svg.querySelector('#zd').classList.toggle('on',r.Iz>1e-4);
+     $('#zOut').textContent=fmt(r.U,2)+' V';$('#zIz').textContent=fmtI(r.Iz);$('#zIl').textContent=fmtI(Il);$('#zPz').textContent=fmt(Uz*r.Iz*1e3+r.Iz*r.Iz*rz*1e3,0)+' mW';
+     const W=cs.W,H=cs.H;cx.clearRect(0,0,W,H);const lx=40,rx=W-12,yt=10,yb=H-26;const X=u=>lx+(rx-lx)*u/15,Y=v=>yb-(yb-yt)*v/10;
+     cx.strokeStyle=C.grid;cx.lineWidth=1;cx.font=`500 10.5px ${FM}`;cx.fillStyle=C.muted;cx.textAlign='center';
+     for(let u=0;u<=15;u+=3){cx.beginPath();cx.moveTo(X(u),yt);cx.lineTo(X(u),yb);cx.stroke();cx.fillText(u,X(u),yb+13)}
+     cx.textAlign='right';for(let v=0;v<=10;v+=2){cx.beginPath();cx.moveTo(lx,Y(v));cx.lineTo(rx,Y(v));cx.stroke();cx.fillText(v,lx-5,Y(v)+4)}
+     cx.fillStyle=C.ink;cx.font=`600 11.5px ${FD}`;cx.textAlign='right';cx.fillText('Ube (V)',rx,yb+24);cx.textAlign='left';cx.fillText('Uki (V)',lx+4,yt+12);
+     cx.setLineDash([5,4]);cx.strokeStyle=C.muted;cx.lineWidth=1.5;cx.beginPath();cx.moveTo(X(0),Y(0));cx.lineTo(X(15),Y(15*RL/(Rs+RL)));cx.stroke();cx.setLineDash([]);
+     cx.strokeStyle=C.accent;cx.lineWidth=2.6;cx.beginPath();for(let k=0;k<=150;k++){const u=15*k/150;const y=solve(u,RL).U;k?cx.lineTo(X(u),Y(y)):cx.moveTo(X(u),Y(y))}cx.stroke();
+     cx.beginPath();cx.arc(X(Ube),Y(r.U),6,0,7);cx.fillStyle=C.ink;cx.fill();
+   }});
+  $('#zU').oninput=e=>{Ube=+e.target.value;$('#zUo').textContent=fmt(Ube,1)+' V'};
+  $('#zR').oninput=e=>{RL=+e.target.value;$('#zRo').textContent=RL+' Ω'};
+})();
+
+/* =========================================================
+   6. LED
+   ========================================================= */
+(function(){
+  function wl2rgb(w){let r=0,g=0,b=0;if(w>=380&&w<440){r=-(w-440)/60;b=1}else if(w<490){g=(w-440)/50;b=1}else if(w<510){g=1;b=-(w-510)/20}else if(w<580){r=(w-510)/70;g=1}else if(w<645){r=1;g=-(w-645)/65}else if(w<=780){r=1}
+    const h=x=>Math.round(255*Math.pow(x,.8)).toString(16).padStart(2,'0');return'#'+h(r)+h(g)+h(b)}
+  const rows=[['Infravörös',900,'GaAs','1,3…1,5','0,4…1,0','100…500',1.4],['Vörös',655,'GaAsP','1,6…1,8','0,4…1,0','1…2',1.7],['Világospiros',635,'GaAsP','2,0…2,2','2,0…4,0','5…10',2.1],['Sárga',583,'GaAsP','2,0…2,2','1,0…3,0','3…8',2.1],['Zöld',565,'GaP','2,2…2,4','0,5…3,0','1,5…8',2.3],['Kék',490,'GaN*','3,0…5,0','0,5…2,0','1,5…6',3.5]];
+  const tb=$('#ledTb');let sel=1;
+  tb.innerHTML=rows.map((r,i)=>{const col=r[1]>780?'#5a1010':wl2rgb(r[1]);return`<tr data-i="${i}" tabindex="0" aria-selected="${i===sel}"><td><span class="sw" style="background:${col}"></span>${r[0]}</td><td>${r[1]}</td><td>${r[2]}</td><td>${r[3]}</td><td>${r[4]}</td><td>${r[5]}</td><td>${fmt(1240/r[1],2)}</td></tr>`}).join('');
+  const led=PNSim($('#cvLED'),{led:true});addSim(led);
+  let I=10;
+  function upd(){const r=rows[sel];led.color=r[1]>780?'#7a1a1a':wl2rgb(r[1]);led.I=I/1000;led.hw=I>0?.012:.06;led.drive=I>0?clamp(.15+I/20*.85,0,1):0;led.dotSpeed=I>0?30+I*5:0;led.U=1;
+    led.Ulabel='U_F ≈ '.replace('_F','ꜰ')+fmt(r[6],1)+' V';led.Ilabel=I+' mA'+(r[1]>780?' · IR, nem látható':'');
+    $$('#ledTb tr').forEach(t=>t.setAttribute('aria-selected',String(+t.dataset.i===sel)))}
+  tb.addEventListener('click',e=>{const tr=e.target.closest('tr');if(tr){sel=+tr.dataset.i;upd()}});
+  tb.addEventListener('keydown',e=>{if(e.key==='Enter'||e.key===' '){const tr=e.target.closest('tr');if(tr){e.preventDefault();sel=+tr.dataset.i;upd()}}});
+  $('#ledI').oninput=e=>{I=+e.target.value;$('#ledIo').textContent=I+' mA';upd()};
+  upd();
+})();
+
+requestAnimationFrame(frame);
+})();
+</script>
+
+</body></html>

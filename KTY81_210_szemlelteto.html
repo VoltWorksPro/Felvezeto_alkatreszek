@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>KTY81-210 hőérzékelő</title>
+<meta name="claude:search" content="Interaktív oktatási oldal a KTY81-210 szilícium PTC hőmérséklet-érzékelőről: feszültségosztós mérőkapcsolás és LM393 komparátoros hőmérséklet-kapcsoló LED-del. Környezeti hőmérséklet-csúszka és gyors gombok (jég, szoba, kézmeleg, hajszárító), a szenzor 30 s-os hőidőállandóval követi; élő U_T, áram, ellenállás, R(T) görbe tűrési sávval, idődiagram és hiszterézis. Méretezés, mérési feladatok, adatlapi értékek.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laborjegyzet, pontos, nyugodt
+   IDEA: hőmérő-panel – kapcsolás élő mérőértékekkel, mellette hőmérséklet-skála
+   PICTURE: élő kapcsolási rajz (U_T, I, LED) és hőmérséklet-oszlop
+   COLOUR+TYPE: fehér lap, mélykék fejléc, hideg kék → meleg vörös a hőmérsékletre, borostyán LED; Barlow
+   LAYOUT: fejléc, rajz + vezérlők, görbék, működés + méretezés, feladatok, adatlap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e1419);--panel:light-dark(#f3f5f6,#172129);--ink:light-dark(#141b22,#e6edf1);--mut:light-dark(#4f5c67,#9fb0bc);--line:light-dark(#cfd6da,#2d3c48);--deep:#17324a;--cold:#2f7fd1;--hot:#d9452b;--amb:#f0a21b;--acc:light-dark(#17608f,#6cc0f0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}h2{font-size:28px;margin-bottom:14px;text-wrap:balance}h3{font-size:19px;margin:18px 0 6px}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}p{max-width:72ch}
+.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:300px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}th{font-weight:600}
+.scroll td.num{white-space:normal}.note{font-size:14px;color:var(--mut);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{background:var(--deep);color:#eef3f7}
+.head h1{font-size:clamp(30px,4.6vw,50px);text-wrap:balance}
+.head p{color:#c3d2de;margin:12px 0 0}
+.nav{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:18px}.nav a{color:#9fd4ff;text-decoration:none;font-weight:500;border-bottom:1px solid #9fd4ff55;padding:6px 0}
+</style>
+<header class="band head"><div class="wrap">
+<h1>KTY81-210 szilícium PTC hőérzékelő</h1>
+<p>Feszültségosztós mérőkapcsolás 1 mA körüli árammal, és LM393 komparátoros hőmérséklet-kapcsoló: ha a szenzor a beállított küszöbnél melegebb, a LED világít.</p>
+<nav class="nav scroll"><a href="#lab">Kapcsolás</a><a href="#gorbek">Görbék</a><a href="#mukodes">Működés, méretezés</a><a href="#feladatok">Mérési feladatok</a><a href="#adatlap">Adatlap</a></nav>
+</div></header>
+
+<style>
+.lab{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(0,1fr);gap:30px;align-items:start}
+@media(max-width:940px){.lab{grid-template-columns:minmax(0,1fr)}}
+.sch{background:var(--panel);border-radius:14px;padding:10px}.sch svg{display:block;width:100%;height:auto}
+.st{fill:var(--mut);font:500 13px Barlow,sans-serif}.sb{fill:var(--ink);font:600 14px Barlow,sans-serif}.sv{font:600 15px "Barlow Semi Condensed",sans-serif;fill:var(--acc)}.w{fill:none;stroke:var(--ink);stroke-width:1.6}
+.ctl{display:grid;gap:16px}
+.ctl label,.lb{display:flex;flex-wrap:wrap;justify-content:space-between;gap:4px 10px;font-weight:500;font-size:15px;margin-bottom:4px}
+input[type=range]{width:100%;height:32px;accent-color:var(--hot)}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.btn{min-height:44px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.ctl .tg{justify-content:flex-start;flex-wrap:nowrap}.tg{display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer;font-weight:500;font-size:15px}.tg input{width:22px;height:22px;accent-color:var(--deep)}
+.meters{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.m{background:var(--panel);border-radius:10px;padding:10px 12px}.m span{display:block;font-size:13px;color:var(--mut)}.m b{font:600 clamp(20px,2.4vw,25px) "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.meters{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.therm{display:grid;grid-template-columns:auto minmax(0,1fr);gap:14px;align-items:center;background:var(--panel);border-radius:12px;padding:12px 14px}
+.therm svg{width:54px;height:150px}
+.big{font:600 clamp(34px,5vw,48px) "Barlow Semi Condensed",sans-serif;line-height:1}
+.env{color:var(--mut);font-size:15px}
+</style>
+<section class="band"><div class="wrap lab" id="lab">
+<div>
+<div class="sch">
+<svg viewBox="0 0 680 360" role="img" aria-label="Kapcsolási rajz élő mérési értékekkel">
+<path class="w" d="M60 60H600V280H540M150 60V90M150 140V200M150 260V330M60 330H360V280H380M150 170H370V180H400M560 60V80M560 120V140M560 166V200H480M460 270V250H380V220H400"/>
+<circle cx="56" cy="60" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="56" cy="330" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="sb" x="44" y="64" text-anchor="end">+5 V</text><text class="sb" x="44" y="334" text-anchor="end">0 V</text>
+<rect x="140" y="90" width="20" height="50" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/>
+<text class="st" x="172" y="112">R1 2,7 kΩ</text><text class="st" x="172" y="128">1 %</text>
+<circle cx="150" cy="170" r="3" fill="var(--ink)"/>
+<text class="sv" id="sUT" x="250" y="160" text-anchor="middle">U_T</text>
+<rect id="sK" x="140" y="200" width="20" height="60" rx="2" fill="#d9452b22" stroke="#d9452b" stroke-width="1.8"/>
+<path d="M120 272H130L172 190" fill="none" stroke="#d9452b" stroke-width="1.6"/>
+<text class="st" x="104" y="268" text-anchor="end">+ϑ</text>
+<text class="sb" x="180" y="222">KTY81-210</text><text class="sv" id="sR" x="180" y="242">R</text>
+<text class="sv" id="sI" x="96" y="160" text-anchor="end">I</text>
+<polygon points="400,160 400,240 480,200" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="sb" x="410" y="185" dominant-baseline="central">−</text><text class="sb" x="410" y="222" dominant-baseline="central">+</text>
+<text class="sb" x="440" y="146" text-anchor="middle">LM393 (½)</text>
+<rect x="380" y="272" width="160" height="16" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/>
+<path d="M454 262L460 271L466 262" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="st" x="460" y="308" text-anchor="middle">P1 10 kΩ – küszöb</text>
+<text class="sv" id="sUr" x="470" y="244">U_ref</text>
+<rect x="550" y="80" width="20" height="40" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/>
+<text class="st" x="578" y="104">330 Ω</text>
+<circle id="ledGlow" cx="560" cy="153" r="22" fill="#f0a21b" opacity="0"/>
+<polygon id="led" points="544,140 576,140 560,166" fill="none" stroke="#c9850f" stroke-width="1.8"/>
+<line x1="544" y1="166" x2="576" y2="166" stroke="#c9850f" stroke-width="1.8"/>
+<path d="M580 146L598 136M580 158L598 148" fill="none" stroke="#c9850f" stroke-width="1.3"/>
+<text class="st" x="536" y="158" text-anchor="end">LED</text>
+<circle cx="560" cy="200" r="3" fill="var(--ink)"/><circle cx="600" cy="60" r="3" fill="var(--ink)"/><circle cx="150" cy="60" r="3" fill="var(--ink)"/><circle cx="150" cy="330" r="3" fill="var(--ink)"/><circle cx="560" cy="60" r="3" fill="var(--ink)"/>
+<text class="st" x="440" y="342" text-anchor="middle">LM393: 8. láb VCC (+5 V), 4. láb GND</text>
+</svg>
+</div>
+<div class="meters" style="margin-top:12px">
+<div class="m"><span>U<sub>T</sub> (szenzor)</span><b id="mU"></b></div>
+<div class="m"><span>R<sub>KTY</sub></span><b id="mR"></b></div>
+<div class="m"><span>I (osztóáram)</span><b id="mI"></b></div>
+<div class="m"><span>P<sub>KTY</sub> (önmelegítés)</span><b id="mP"></b></div>
+<div class="m"><span>U<sub>ref</sub> (IN+)</span><b id="mRef"></b></div>
+<div class="m"><span>Kimenet / LED</span><b id="mL"></b></div>
+</div>
+</div>
+
+<div class="ctl">
+<div class="therm">
+<svg viewBox="0 0 54 150" aria-hidden="true"><rect x="19" y="8" width="16" height="112" rx="8" fill="none" stroke="var(--mut)" stroke-width="2"/><rect id="col" x="23" y="100" width="8" height="20" rx="4" fill="#d9452b"/><circle cx="27" cy="130" r="13" fill="#d9452b" id="bulbT"/></svg>
+<div><div class="env">Szenzor hőmérséklete</div><div class="big num" id="tS"></div><div class="env" id="tE"></div></div>
+</div>
+<div><label for="env">Környezet hőmérséklete <span class="num" id="vE"></span></label><input id="env" type="range" min="-55" max="150" step="1" value="22"></div>
+<div><span class="lb">Gyors beállítás</span><div class="seg" id="pre"><button data-v="0">Jégakku 0 °C</button><button data-v="22">Szoba 22 °C</button><button data-v="33">Kézmeleg 33 °C</button><button data-v="60">Hajszárító 60 °C</button></div></div>
+<div><label for="thr">Kapcsolási hőmérséklet (P1) <span class="num" id="vT"></span></label><input id="thr" type="range" min="0" max="120" step="1" value="30"></div>
+<label class="tg"><input type="checkbox" id="hys"> Hiszterézis (10 kΩ felhúzó + 1 MΩ visszacsatolás)</label>
+<div><span class="lb">Időléptetés (τ = 30 s, álló levegő)</span><div class="seg" id="spd"><button data-v="1" aria-pressed="true">Valós idő</button><button data-v="5">×5</button><button data-v="0">Azonnali</button></div></div>
+</div>
+</div></section>
+
+<style>
+.charts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:30px}
+@media(max-width:900px){.charts{grid-template-columns:minmax(0,1fr)}}
+.charts p{color:var(--mut);margin:4px 0 10px}
+.ax{stroke:var(--mut);stroke-width:1}.gr{stroke:var(--line);stroke-width:1}.tk{fill:var(--mut);font:13px Barlow,sans-serif}
+.key{display:flex;flex-wrap:wrap;gap:12px;font-size:14px;color:var(--mut);margin-top:8px}.key i{display:inline-block;width:18px;height:3px;vertical-align:middle;margin-right:6px}
+</style>
+<section class="band" id="gorbek" style="background:var(--panel)"><div class="wrap charts">
+<div><h2>Ellenállás a hőmérséklet függvényében</h2><p>Közel lineáris, enyhén felfelé hajló görbe. A sáv a típus tűrését mutatja (R25 ±1 %, R100/R25 és R−55/R25 min.–max.).</p>
+<div class="fig" id="f1"><svg aria-label="R(T) jelleggörbe"></svg></div>
+<div class="key"><span><i style="background:var(--hot)"></i>tipikus</span><span><i style="background:var(--line);height:10px"></i>tűrési sáv</span><span><i style="background:var(--acc)"></i>munkapont</span></div></div>
+<div><h2>U<sub>T</sub> az idő függvényében</h2><p>Az utolsó 2 perc. Hirtelen környezetváltozásra a szenzor exponenciálisan, kb. 30 s-os időállandóval áll be (álló levegőben).</p>
+<div class="fig" id="f2"><svg aria-label="U_T idődiagram"></svg></div>
+<div class="key"><span><i style="background:var(--acc)"></i>U<sub>T</sub></span><span><i style="background:var(--amb)"></i>kapcsolási szint(ek)</span><span><i style="background:#f0a21b55;height:10px"></i>LED világít</span></div></div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.f{font-family:"Barlow Semi Condensed",sans-serif;font-size:17px;background:var(--panel);padding:10px 14px;border-radius:8px;margin:8px 0}
+ol li{margin-bottom:10px}
+</style>
+<section class="band" id="mukodes"><div class="wrap two">
+<div>
+<h2>Működés</h2>
+<p><b>Az érzékelő.</b> A KTY81 adalékolt szilíciumból készült ellenállás. A működési tartományban a töltéshordozók mozgékonysága a hőmérséklettel csökken, ezért az ellenállás nő: pozitív hőmérsékleti együttható (PTC), 25 °C-on 0,79 %/K. A kerámia PTC-termisztorokkal szemben a görbe közel lineáris, és meghibásodáskor (szakadás) a kimenet a „túl meleg” irányba mozdul – ezt nevezi az adatlap „fail-safe” viselkedésnek.</p>
+<p><b>Mérőosztó.</b> R1 és a KTY sorba kötve a +5 V-ról: a szenzoron eső feszültség U<sub>T</sub> = 5 V · R<sub>KTY</sub> / (R1 + R<sub>KTY</sub>). R1 = 2,7 kΩ mellett az áram ≈ 1 mA – ez az adatlapi mérőáram, így az önmelegedés kicsi (≈ 2 mW).</p>
+<p><b>Komparátor.</b> Az LM393 IN− bemenetére a szenzor jele, IN+-ra a P1 csúszkájáról vett U<sub>ref</sub> kerül. Ha U<sub>T</sub> > U<sub>ref</sub>, a nyitott kollektoros kimenet lehúz, és a LED a 330 Ω-on át áramot kap. Hiszterézissel (1 MΩ a kimenetről IN+-ra) a kapcsolási pont a kimenet állapotától függően néhány mV-tal eltolódik, így a küszöb körül nem vibrál a LED.</p>
+</div>
+<div>
+<h2>Méretezés</h2>
+<div class="f">U<sub>T</sub> = 5 V · R<sub>KTY</sub> / (2,7 kΩ + R<sub>KTY</sub>) &nbsp;&nbsp; I = 5 V / (2,7 kΩ + R<sub>KTY</sub>)</div>
+<div class="scroll"><table>
+<thead><tr><th>T</th><th class="r">R<sub>KTY</sub> (tip.)</th><th class="r">U<sub>T</sub></th><th class="r">I</th></tr></thead>
+<tbody>
+<tr><td>−55 °C</td><td class="r num">980 Ω</td><td class="r num">1,33 V</td><td class="r num">1,36 mA</td></tr>
+<tr><td>25 °C</td><td class="r num">2000 Ω</td><td class="r num">2,13 V</td><td class="r num">1,06 mA</td></tr>
+<tr><td>100 °C</td><td class="r num">3392 Ω</td><td class="r num">2,78 V</td><td class="r num">0,82 mA</td></tr>
+</tbody></table></div>
+<p class="note">A három sor az adatlap R25, R−55/R25 és R100/R25 értékeiből számolva. 25 és 100 °C között az érzékenység átlagosan ≈ 8,7 mV/K.</p>
+<div class="f">Hiszterézis: ΔU ≈ 5 V · R<sub>P1,th</sub> / (R<sub>P1,th</sub> + 1 MΩ), ahol R<sub>P1,th</sub> = x(1−x) · 10 kΩ (max. 2,5 kΩ) → legfeljebb ≈ 12 mV ≈ 1,4 K</div>
+<p class="note">LED-áram ≈ (5 V − 2 V) / 330 Ω ≈ 9 mA; az LM393 kimenete ezt elnyeli (TI alkalmazási példa: 1 µA – 20 mA).</p>
+</div>
+</div></section>
+
+<section class="band" id="feladatok" style="background:var(--panel)"><div class="wrap two">
+<div>
+<h2>Mérési feladatok</h2>
+<ol>
+<li><b>Szobahőmérséklet.</b> Mérje U<sub>T</sub>-t és az R1-en eső feszültséget; számítsa ki I-t és R<sub>KTY</sub>-t. Hasonlítsa a 2000 Ω ±1 %-hoz (a szoba ≠ 25 °C!).</li>
+<li><b>Kézmeleg.</b> Fogja ujjai közé a szenzort, és 10 s-onként jegyezze fel U<sub>T</sub>-t. Ábrázolja az időfüggvényt, olvassa le a 63 %-hoz tartozó időt (hőidőállandó).</li>
+<li><b>Küszöb beállítása.</b> Állítsa P1-et úgy, hogy a LED kb. 35 °C-on gyulladjon. Melegítse, majd hagyja hűlni: vibrál-e a LED a küszöbnél? Kapcsolja be a hiszterézist.</li>
+<li><b>Linearitás.</b> Vízfürdőben, hőmérővel 3–4 ponton mérje R<sub>KTY</sub>-t; ábrázolja és vesse össze az adatlappal.</li>
+<li><b>Önmelegedés.</b> Ugyanazon a hőmérsékleten mérje az ellenállást ohmmérővel és 1 mA-es árammal (U<sub>T</sub>/I) – miért írja elő az adatlap a mérőáramot?</li>
+</ol>
+</div>
+<div id="adatlap">
+<h2>KTY81-210 – adatlap</h2>
+<div class="scroll"><table>
+<tr><td>R<sub>25</sub> (I = 1 mA)</td><td class="r num">1980 … 2020 Ω</td></tr>
+<tr><td>Hőmérsékleti együttható TC</td><td class="r num">0,79 %/K</td></tr>
+<tr><td>R<sub>100</sub>/R<sub>25</sub></td><td class="r num">1,676 / 1,696 / 1,716</td></tr>
+<tr><td>R<sub>−55</sub>/R<sub>25</sub></td><td class="r num">0,480 / 0,490 / 0,500</td></tr>
+<tr><td>Folyamatos áram, szabad levegő</td><td class="r num">10 mA (25 °C), 2 mA (150 °C)</td></tr>
+<tr><td>Ajánlott üzemi áram (100 °C felett)</td><td class="r num">1 mA</td></tr>
+<tr><td>Hőidőállandó</td><td class="r num">30 s levegő, 5 s álló / 3 s áramló folyadék</td></tr>
+<tr><td>Hőmérséklet-tartomány</td><td class="r num">−55 … +150 °C</td></tr>
+</table></div>
+<p class="note">Szimulációs modell: R(T) = R<sub>25</sub>·(1 + α·ΔT + β·ΔT²), ΔT = T − 25 °C, az adatlap három pontjára illesztve (tipikus: α = 7,874·10⁻³ 1/K, β = 1,874·10⁻⁵ 1/K²; ebből 25 °C-on TC = 0,79 %/K). 100 °C felett ez extrapoláció – a pontos értékeket az adatlap hőmérséklet–ellenállás táblázata adja. A szenzor hőmérséklete elsőrendű taggal (τ = 30 s) követi a környezetet; az önmelegedés nincs modellezve.</p>
+<p class="note">Források: <a href="https://www.nxp.com/docs/en/data-sheet/KTY81_SER.pdf">NXP KTY81 sorozat adatlap</a> · <a href="https://www.ti.com/lit/gpn/LM393">TI LM393 adatlap</a></p>
+</div>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+function fitP(r25,rm,rp){const b=((rp-1)-75*((1-rm)/80))/(5625+75*80);const a=((1-rm)+6400*b)/80;return{r25,a,b}}
+const TYP=fitP(2000,0.490,1.696),MIN=fitP(1980,0.480,1.676),MAX=fitP(2020,0.500,1.716);
+const R=(T,p=TYP)=>{const d=T-25;return p.r25*(1+p.a*d+p.b*d*d)};
+const R1=2700,VCC=5,RH=1e6,VOL=0.25;
+const S={env:22,T:22,thr:30,hys:false,spd:1,out:false,hist:[],t:0};
+const UT=T=>VCC*R(T)/(R1+R(T));
+function refs(){const ur=UT(S.thr),x=ur/VCC,rth=x*(1-x)*1e4,k=rth/(rth+RH);return{ur,up:S.hys?ur+(VCC-ur)*k:ur,dn:S.hys?ur-(ur-VOL)*k:ur}}
+function comp(u){const r=refs();const inp=S.out?r.dn:r.up;S.out=u>inp;return r}
+function heatCol(T){const f=Math.max(0,Math.min(1,(T+20)/100));const c1=[47,127,209],c2=[217,69,43];return `rgb(${c1.map((c,i)=>Math.round(c+(c2[i]-c)*f)).join(',')})`}
+function ui(){const r=R(S.T),u=VCC*r/(R1+r),i=VCC/(R1+r),ref=comp(u);
+$('tS').textContent=fmt(S.T,1)+' °C';$('tE').textContent='Környezet: '+fmt(S.env,0)+' °C';$('vE').textContent=fmt(S.env,0)+' °C';
+$('vT').textContent=fmt(S.thr,0)+' °C → U_ref = '+fmt(ref.ur,3)+' V, P1: '+fmt(ref.ur/VCC*100,1)+' % alulról';
+$('mU').textContent=fmt(u,3)+' V';$('mR').textContent=fmt(r,0)+' Ω';$('mI').textContent=fmt(i*1e3,3)+' mA';$('mP').textContent=fmt(u*i*1e3,2)+' mW';
+$('mRef').textContent=fmt(S.out?ref.dn:ref.up,3)+' V';$('mL').textContent=S.out?'L – világít':'H – sötét';
+$('sUT').textContent='U_T = '+fmt(u,3)+' V';$('sR').textContent=fmt(r,0)+' Ω';$('sI').textContent=fmt(i*1e3,2)+' mA';$('sUr').textContent='U_ref = '+fmt(S.out?ref.dn:ref.up,3)+' V';
+$('ledGlow').setAttribute('opacity',S.out?0.55:0);$('led').setAttribute('fill',S.out?'#f0a21b':'none');
+const c=heatCol(S.T);$('col').setAttribute('fill',c);$('bulbT').setAttribute('fill',c);$('sK').setAttribute('fill',c+'');$('sK').setAttribute('fill-opacity','0.25');
+const h=Math.max(4,Math.min(108,(S.T+55)/205*108));$('col').setAttribute('y',120-h);$('col').setAttribute('height',h+6);
+draw1(r,u)}
+function axes(W,H,m,x0,x1,y0,y1,xs,ys,xf,yf,xl,yl){let o='';const X=v=>m.l+(v-x0)/(x1-x0)*(W-m.l-m.r),Y=v=>H-m.b-(v-y0)/(y1-y0)*(H-m.t-m.b);
+for(let v=x0;v<=x1+1e-9;v+=xs)o+=`<line class="gr" x1="${X(v)}" x2="${X(v)}" y1="${m.t}" y2="${H-m.b}"/><text class="tk" x="${X(v)}" y="${H-m.b+17}" text-anchor="middle">${xf(v)}</text>`;
+for(let v=y0;v<=y1+1e-9;v+=ys)o+=`<line class="gr" x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}"/><text class="tk" x="${m.l-6}" y="${Y(v)+4}" text-anchor="end">${yf(v)}</text>`;
+o+=`<line class="ax" x1="${m.l}" x2="${W-m.r}" y1="${H-m.b}" y2="${H-m.b}"/><line class="ax" x1="${m.l}" x2="${m.l}" y1="${m.t}" y2="${H-m.b}"/><text class="tk" x="${W-m.r}" y="${H-4}" text-anchor="end">${xl}</text><text class="tk" x="${m.l+4}" y="${m.t-6}">${yl}</text>`;return{o,X,Y}}
+function draw1(r){const s=$('f1').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:52,r:14,t:22,b:36};
+const A=axes(W,H,m,-60,160,0,5000,20,1000,v=>W>=520||v%40===0?v:'',v=>fmt(v/1000,0),'T (°C)','R (kΩ)');let o=A.o;const X=A.X,Y=A.Y;
+let up='',dn='',ty='';for(let T=-55;T<=150;T+=1){up+=(up?'L':'M')+X(T).toFixed(1)+' '+Y(R(T,MAX)).toFixed(1);ty+=(ty?'L':'M')+X(T).toFixed(1)+' '+Y(R(T)).toFixed(1)}
+for(let T=150;T>=-55;T-=1)dn+='L'+X(T).toFixed(1)+' '+Y(R(T,MIN)).toFixed(1);
+o+=`<path d="${up}${dn}Z" fill="var(--line)" opacity=".7"/><line x1="${X(100)}" x2="${X(100)}" y1="${m.t}" y2="${H-m.b}" stroke="var(--mut)" stroke-dasharray="3 4"/><text class="tk" x="${X(100)+4}" y="${m.t+12}">illesztés határa</text><path d="${ty}" fill="none" stroke="#d9452b" stroke-width="2.4"/>`;
+o+=`<circle cx="${X(S.T)}" cy="${Y(r)}" r="7" fill="var(--bg)" stroke="var(--acc)" stroke-width="3"/><text class="tk" x="${X(S.T)+(S.T>90?-12:12)}" y="${Y(r)-12}" text-anchor="${S.T>90?'end':'start'}" style="fill:var(--ink)">${fmt(S.T,1)} °C; ${fmt(r,0)} Ω</text>`;s.innerHTML=o}
+function draw2(){const s=$('f2').firstElementChild,W=s.clientWidth,H=s.clientHeight;if(!W)return;const m={l:52,r:14,t:22,b:36};
+const hs=S.hist;let lo=Math.min(...hs.map(h=>h[1]),refs().dn),hi=Math.max(...hs.map(h=>h[1]),refs().up);let pad=Math.max(0.05,(hi-lo)*0.15);lo-=pad;hi+=pad;
+const st=(hi-lo)>1?0.2:(hi-lo)>0.4?0.1:0.05;lo=Math.floor(lo/st)*st;hi=Math.ceil(hi/st)*st;
+const A=axes(W,H,m,-120,0,lo,hi,W<520?60:30,st,v=>Math.round(v)+' s',v=>fmt(v,2),'idő','U_T (V)');let o=A.o;const X=A.X,Y=A.Y;
+let p='',seg=null;for(const h of hs){const x=X(h[0]-S.t);p+=(p?'L':'M')+x.toFixed(1)+' '+Y(h[1]).toFixed(1);if(h[2]&&seg===null)seg=x;if(!h[2]&&seg!==null){o+=`<rect x="${seg}" y="${m.t}" width="${x-seg}" height="${H-m.t-m.b}" fill="#f0a21b" opacity=".18"/>`;seg=null}}
+if(seg!==null)o+=`<rect x="${seg}" y="${m.t}" width="${W-m.r-seg}" height="${H-m.t-m.b}" fill="#f0a21b" opacity=".18"/>`;
+const r=refs();for(const v of (S.hys?[r.up,r.dn]:[r.ur]))o+=`<line x1="${m.l}" x2="${W-m.r}" y1="${Y(v)}" y2="${Y(v)}" stroke="#f0a21b" stroke-width="1.6" stroke-dasharray="6 4"/>`;
+o+=`<path d="${p}" fill="none" stroke="var(--acc)" stroke-width="2.4"/>`;s.innerHTML=o}
+let last=0,acc=0;
+function tick(ts){const dt=Math.min(0.2,(ts-last)/1000||0);last=ts;
+if(S.spd===0){S.T=S.env}else{const h=dt*S.spd;S.T+=(S.env-S.T)*(1-Math.exp(-h/30))}
+S.t+=dt*(S.spd||1);acc+=dt;
+if(acc>0.25){acc=0;S.hist.push([S.t,UT(S.T),S.out]);while(S.hist.length&&S.hist[0][0]<S.t-120)S.hist.shift();ui();draw2()}
+requestAnimationFrame(tick)}
+$('env').oninput=e=>{S.env=+e.target.value;ui()};
+$('thr').oninput=e=>{S.thr=+e.target.value;ui();draw2()};
+$('hys').onchange=e=>{S.hys=e.target.checked;ui();draw2()};
+$('pre').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.env=+b.dataset.v;$('env').value=S.env;ui()};
+$('spd').onclick=e=>{const b=e.target.closest('button');if(!b)return;S.spd=+b.dataset.v;for(const x of $('spd').children)x.setAttribute('aria-pressed',x===b)};
+const ro1=new ResizeObserver(()=>{const r=R(S.T);draw1(r)});ro1.observe($('f1'));const ro2=new ResizeObserver(draw2);ro2.observe($('f2'));
+S.hist.push([0,UT(S.T),false]);ui();draw2();requestAnimationFrame(tick);
+}
+</script>
+</body>
+</html>

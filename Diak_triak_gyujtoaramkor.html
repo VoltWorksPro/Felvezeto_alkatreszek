@@ -1,0 +1,265 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>DIAC–TRIAC gyújtóáramkör</title>
+<meta name="claude:search" content="Oktatási segédanyag a DIAC–TRIAC fázishasításos gyújtóáramkörről (izzó fényerő-szabályzó) DB3 diakkal és BT136-600E triakkal. Szimulált kétcsatornás oszcilloszkópkép a kondenzátor-, triak- és lámpafeszültséggel, P1 potenciométer-csúszkával, gyújtásszög és teljesítmény kijelzéssel, hiszterézis bemutatásával. Működés lépésről lépésre, méretezés, mérési feladatok, adatlapi értékek és biztonsági tudnivalók.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;500;600&family=Barlow+Semi+Condensed:wght@500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: laborjegyzet, pontos, nyugodt
+   IDEA: mérőasztal – hálózati panel, mellette a szkóp képernyője
+   PICTURE: élő szkópkép (U_C és U_triak/U_lámpa), mellette izzó, ami a teljesítménnyel világít
+   COLOUR+TYPE: fehér lap, palaszürke fejléc, izzósárga/borostyán kiemelés; Barlow
+   LAYOUT: fejléc, rajz + szkóp, működés, méretezés + feladatok, adatlap */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0f1317);--panel:light-dark(#f4f3ef,#181e24);--ink:light-dark(#171c21,#e8ecef);--mut:light-dark(#525c65,#a0adb7);--line:light-dark(#d0d3d4,#2f3a44);--deep:#1f2a33;--amb:#e8a317;--c1:#f2d43a;--c2:#3fd0e6;--hot:light-dark(#b3261e,#ff8a7a)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 Barlow,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;line-height:1.1;margin:0}h2{font-size:28px;margin-bottom:14px;text-wrap:balance}h3{font-size:19px;margin:18px 0 6px}
+.band{padding:clamp(26px,4vw,56px) max(5vw,16px)}.wrap{max-width:1240px;margin:0 auto}p{max-width:72ch}
+.num{font-family:"Barlow Semi Condensed",Barlow,sans-serif;font-variant-numeric:tabular-nums;white-space:nowrap}
+.fig{position:relative;min-height:320px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.scroll{overflow-x:auto}table{border-collapse:collapse;width:100%}th,td{padding:7px 10px;border-bottom:1px solid var(--line);text-align:left;vertical-align:top}td.r,th.r{text-align:right}th{font-weight:600}
+.note{font-size:14px;color:var(--mut);margin-top:10px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.head{background:var(--deep);color:#eef2f5}
+.head h1{font-size:clamp(30px,4.6vw,50px);text-wrap:balance}
+.head p{color:#c6d0d8;margin:12px 0 0}
+.nav{display:flex;gap:8px 18px;flex-wrap:wrap;margin-top:18px}.nav a{color:#ffd36b;text-decoration:none;font-weight:500;border-bottom:1px solid #ffd36b55;padding:6px 0}
+.safe{margin-top:18px;padding:12px 16px;border-radius:10px;background:#3a1d1b;color:#ffd9d4;border:1.5px solid #ff8a7a;max-width:900px;font-size:15px}
+</style>
+<header class="band head"><div class="wrap">
+<h1>DIAC–TRIAC gyújtóáramkör – fázishasításos szabályzás</h1>
+<p>Izzólámpás fényerő-szabályzó DB3 diakkal és BT136-600E triakkal. Az RC-tag késlelteti a kondenzátor feszültségét; amikor eléri a diak letörési feszültségét, a kondenzátor impulzussal kisül a triak gate-jére, és a triak a félperiódus végéig vezet.</p>
+<nav class="nav scroll"><a href="#rajz">Kapcsolás</a><a href="#szkop">Szkópkép</a><a href="#mukodes">Működés</a><a href="#meretezes">Méretezés</a><a href="#feladatok">Mérési feladatok</a><a href="#adatlap">Adatlap</a></nav>
+<div class="safe"><b>Hálózati feszültség!</b> A teljes kapcsolás 230 V potenciálon van. Szkóppal csak differenciális szondával vagy leválasztó transzformátorról táplálva mérjen; a szonda föld-csipeszét soha ne kösse közvetlenül a kapcsolásra. F1 biztosító és érintésvédett kialakítás kötelező.</div>
+</div></header>
+
+<style>
+.top{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;align-items:start}
+@media(max-width:940px){.top{grid-template-columns:minmax(0,1fr)}}
+.sch{background:var(--panel);border-radius:14px;padding:10px}.sch svg{display:block;width:100%;height:auto}
+.st{fill:var(--mut);font:500 13px Barlow,sans-serif}.sb{fill:var(--ink);font:600 14px Barlow,sans-serif}.w{fill:none;stroke:var(--ink);stroke-width:1.6}
+.parts{margin:14px 0 0;padding-left:20px}.parts li{margin-bottom:4px}
+.scope{background:#0c1712;border-radius:14px;padding:12px;border:6px solid #2b3138}
+.ro{display:flex;flex-wrap:wrap;gap:6px 18px;color:#cfe3d8;font:500 14px "Barlow Semi Condensed",sans-serif;margin-top:8px}.ro b{font-weight:600}.ro .y{color:var(--c1)}.ro .c{color:var(--c2)}
+.ctl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 18px;margin-top:16px}
+@media(max-width:520px){.ctl{grid-template-columns:minmax(0,1fr)}}
+.ctl label,.lb{display:block;font-weight:500;font-size:15px;margin-bottom:4px}
+.full{grid-column:1/-1}
+.seg{display:flex;flex-wrap:wrap;gap:6px}.seg button,.btn{min-height:44px;padding:0 12px;border-radius:8px;border:1.5px solid var(--line);background:var(--bg);color:var(--ink);font:500 15px Barlow,sans-serif;cursor:pointer}
+.seg button[aria-pressed=true]{background:var(--deep);color:#fff;border-color:var(--deep)}
+input[type=range]{width:100%;height:32px;accent-color:var(--amb)}
+button:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.stat{display:grid;grid-template-columns:auto minmax(0,1fr);gap:16px;align-items:center;margin-top:16px;background:var(--panel);border-radius:12px;padding:12px 14px}
+.bulb{width:64px;height:64px}
+.kv{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.kv div span{display:block;font-size:13px;color:var(--mut)}.kv b{font:600 22px "Barlow Semi Condensed",sans-serif;font-variant-numeric:tabular-nums}
+@media(max-width:480px){.kv{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.state{margin-top:10px;font-weight:500}
+</style>
+<section class="band"><div class="wrap top">
+<div id="rajz">
+<h2>A kapcsolás</h2>
+<div class="sch">
+<svg viewBox="0 0 680 380" role="img" aria-label="DIAC–TRIAC gyújtóáramkör kapcsolási rajza">
+<path class="w" d="M50 70H80M130 70H184M216 70H560V110M560 150V186M560 196V330H50M300 70V190M300 226V330M420 70V100M420 140V160M420 210V275M420 285V330M336 244H355M385 244H420M316 228L336 244"/>
+<circle cx="46" cy="70" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/><circle cx="46" cy="330" r="4" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<text class="sb" x="30" y="75" text-anchor="end">L</text><text class="sb" x="30" y="335" text-anchor="end">N</text>
+<text class="st" x="60" y="200">230 V ~</text><text class="st" x="60" y="216">50 Hz</text>
+<rect x="80" y="62" width="50" height="16" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.6"/><line x1="80" y1="70" x2="130" y2="70" stroke="var(--ink)" stroke-width="1"/>
+<text class="st" x="105" y="50" text-anchor="middle">F1 1 A</text>
+<circle cx="200" cy="70" r="16" fill="none" stroke="#c9850f" stroke-width="1.8"/><path d="M189 59L211 81M211 59L189 81" stroke="#c9850f" stroke-width="1.8"/>
+<text class="st" x="200" y="104" text-anchor="middle">izzó 60–100 W</text>
+<line x1="280" y1="190" x2="320" y2="190" stroke="#d85a30" stroke-width="1.8"/><line x1="280" y1="226" x2="320" y2="226" stroke="#d85a30" stroke-width="1.8"/>
+<polygon points="282,190 298,190 290,226" fill="none" stroke="#d85a30" stroke-width="1.8"/><polygon points="302,226 318,226 310,190" fill="none" stroke="#d85a30" stroke-width="1.8"/>
+<text class="sb" x="272" y="204" text-anchor="end">BT136-600E</text>
+<text class="st" x="292" y="160" text-anchor="end">MT2</text><text class="st" x="292" y="262" text-anchor="end">MT1</text><text class="st" x="330" y="266">G</text>
+<line x1="355" y1="226" x2="355" y2="262" stroke="#6a60d0" stroke-width="1.8"/><line x1="385" y1="226" x2="385" y2="262" stroke="#6a60d0" stroke-width="1.8"/>
+<polygon points="355,229 355,243 385,236" fill="none" stroke="#6a60d0" stroke-width="1.8"/><polygon points="385,245 385,259 355,252" fill="none" stroke="#6a60d0" stroke-width="1.8"/>
+<text class="sb" x="370" y="216" text-anchor="middle">DB3</text>
+<rect x="410" y="100" width="20" height="40" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/>
+<rect x="410" y="160" width="20" height="50" rx="2" fill="none" stroke="#139c8c" stroke-width="1.8"/>
+<path d="M446 204L416 166M416 166l2 8M416 166l7 4" fill="none" stroke="var(--ink)" stroke-width="1.3"/>
+<text class="st" x="440" y="116">R1 4,7 kΩ</text><text class="st" x="440" y="132">0,5 W</text>
+<text class="st" x="452" y="180">P1 470 kΩ</text><text class="st" x="452" y="196">lin., 250 V~</text>
+<circle cx="420" cy="244" r="3" fill="var(--ink)"/>
+<line x1="404" y1="275" x2="436" y2="275" stroke="#378add" stroke-width="2.2"/><line x1="404" y1="285" x2="436" y2="285" stroke="#378add" stroke-width="2.2"/>
+<text class="st" x="444" y="276">C1 100 nF</text><text class="st" x="444" y="292">X2 / 400 V</text>
+<text class="sb" x="428" y="238" style="fill:#c9a800">U_C</text>
+<circle cx="300" cy="70" r="3" fill="var(--ink)"/><circle cx="420" cy="70" r="3" fill="var(--ink)"/><circle cx="300" cy="330" r="3" fill="var(--ink)"/><circle cx="420" cy="330" r="3" fill="var(--ink)"/>
+<rect x="550" y="110" width="20" height="40" rx="2" fill="none" stroke="var(--ink)" stroke-width="1.6"/>
+<line x1="544" y1="186" x2="576" y2="186" stroke="var(--ink)" stroke-width="2"/><line x1="544" y1="196" x2="576" y2="196" stroke="var(--ink)" stroke-width="2"/>
+<text class="st" x="580" y="126">R_S 100 Ω</text><text class="st" x="580" y="186">C_S 100 nF</text><text class="st" x="580" y="202">X2</text>
+<text class="st" x="560" y="250" text-anchor="middle">snubber</text><text class="st" x="560" y="266" text-anchor="middle">(opcionális)</text>
+</svg>
+</div>
+<ul class="parts">
+<li><b>TRIAC:</b> BT136-600E (600 V, 4 A). Izzó 60–100 W-hoz kis hűtőborda ajánlott.</li>
+<li><b>DIAC:</b> DB3, U<sub>BO</sub> = 28 … 32 … 36 V.</li>
+<li><b>Időzítő tag:</b> R1 4,7 kΩ / 0,5 W (minimális ellenállás), P1 470 kΩ lin. hálózati potenciométer, C1 100 nF X2 (vagy 400 V DC).</li>
+<li><b>Snubber</b> (R<sub>S</sub> + C<sub>S</sub>): csak induktív terhelésnél (motor) szükséges, izzónál elhagyható.</li>
+<li><b>Mérés:</b> CH1 = U<sub>C</sub> (C1 az MT1-hez), CH2 = U<sub>triak</sub> (MT2–MT1) vagy U<sub>lámpa</sub> – differenciális szondával.</li>
+</ul>
+</div>
+
+<div id="szkop">
+<h2>Szimulált szkópkép</h2>
+<div class="scope"><div class="fig" id="scr"><svg aria-label="Szimulált oszcilloszkóp képernyő"></svg></div><div class="ro" id="ro"></div></div>
+<div class="ctl">
+<div class="full"><label for="p1">P1 potenciométer: <span class="num" id="vP"></span></label><input id="p1" type="range" min="0" max="470" step="1" value="150"></div>
+<div><span class="lb">CH2 jel</span><div class="seg" id="sCh"><button data-v="t" aria-pressed="true">U triak</button><button data-v="l">U lámpa</button></div></div>
+<div><span class="lb">C1</span><div class="seg" id="sC"><button data-v="47">47 nF</button><button data-v="100" aria-pressed="true">100 nF</button><button data-v="220">220 nF</button></div></div>
+<div><span class="lb">Izzó</span><div class="seg" id="sP"><button data-v="60">60 W</button><button data-v="100" aria-pressed="true">100 W</button></div></div>
+<div><label for="vbo">DIAC U<sub>BO</sub>: <span class="num" id="vV"></span></label><input id="vbo" type="range" min="28" max="36" step="0.5" value="32"></div>
+<div class="full"><button class="btn" id="cold">Bekapcsolás (C1 kisütve, hidegindítás)</button></div>
+</div>
+<div class="stat">
+<svg class="bulb" viewBox="0 0 64 64" aria-hidden="true"><circle id="glow" cx="32" cy="26" r="24" fill="#ffcf4a" opacity="0"/><circle cx="32" cy="26" r="16" fill="none" stroke="var(--mut)" stroke-width="2"/><path d="M25 40h14v8H25z" fill="var(--mut)"/><path id="fil" d="M26 28q3-8 6 0t6 0" fill="none" stroke="var(--mut)" stroke-width="2"/></svg>
+<div><div class="kv">
+<div><span>Gyújtásszög α</span><b id="kA"></b></div>
+<div><span>Áramvezetési szög</span><b id="kB"></b></div>
+<div><span>U<sub>lámpa,eff</sub></span><b id="kU"></b></div>
+<div><span>Teljesítmény (P/P<sub>max</sub>)</span><b id="kP"></b></div>
+<div><span>U<sub>C</sub> amplitúdó gyújtás nélkül</span><b id="kAc"></b></div>
+<div><span>Gyújtási határ (R1+P1)</span><b id="kR"></b></div>
+</div><div class="state" id="state"></div></div>
+</div>
+<p class="note">A szimuláció állapotot tart: a csúszkát lassan tekerve a hiszterézis látható (sötétből indulva a lámpa később gyullad be, mint ahol tovább tekerve kialszik). Modell: ideális DIAC (U<sub>BO</sub> elérésekor 5 V visszaesés), a triak vezetés közben ≈ 0 V, kialszik, ha az áram a 15 mA tartóáram alá csökken; az izzó állandó (meleg) ellenállás.</p>
+</div>
+</div></section>
+
+<style>
+.steps{counter-reset:s;display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px;margin-top:8px}
+.step{background:var(--bg);border-radius:12px;padding:16px;border:1.5px solid var(--line)}
+.step h3{margin:0 0 6px;font-size:18px}.step h3::before{counter-increment:s;content:counter(s) ". ";color:var(--amb)}
+.step p{margin:0;font-size:16px}
+</style>
+<section class="band" id="mukodes" style="background:var(--panel)"><div class="wrap">
+<h2>Működés lépésről lépésre</h2>
+<div class="steps">
+<div class="step"><h3>RC fáziskésés</h3><p>A félperiódus elején a triak nem vezet. C1 az R1 + P1 ellenálláson és az izzón keresztül töltődik; feszültsége késik a hálózati feszültséghez képest. Minél nagyobb P1, annál nagyobb a késés és annál kisebb az U<sub>C</sub> amplitúdója.</p></div>
+<div class="step"><h3>DIAC átbillen</h3><p>Amikor |U<sub>C</sub>| eléri a diak letörési feszültségét (DB3: ≈ 32 V), a diak hirtelen vezetővé válik, és feszültsége visszaesik (negatív ellenállású szakasz).</p></div>
+<div class="step"><h3>Gyújtóimpulzus</h3><p>C1 a diakon át rövid, nagy áramú impulzussal kisül a triak gate-jére. A gate-áram polaritása mindig azonos az MT2-ével, így a triak az I. és a III. negyedben gyújt – mindkét félperiódusban ugyanúgy.</p></div>
+<div class="step"><h3>A triak vezet</h3><p>Begyújtás után a triak a gate-tól függetlenül vezet, a feszültsége ≈ 1–1,5 V. A terhelés a félperiódus hátralevő részében teljes hálózati feszültséget kap.</p></div>
+<div class="step"><h3>Kialvás a nullátmenetnél</h3><p>A félperiódus végén az áram a tartóáram alá csökken, a triak kialszik. A negatív félperiódusban ugyanez ismétlődik ellenkező polaritással. A gyújtásszög (α) P1-gyel állítható.</p></div>
+<div class="step"><h3>Hiszterézis</h3><p>Gyújtás után a triak rövidre zárja az RC-tag bemenetét, C1 kisül. Gyújtás nélkül viszont C1 töltése átvándorol a következő félperiódusba. Ezért sötétből indulva kisebb P1-nél gyullad be a lámpa, mint ahol visszatekerve kialszik („snap-on”). Javítható kettős RC-taggal.</p></div>
+</div>
+</div></section>
+
+<style>
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:36px}
+@media(max-width:900px){.two{grid-template-columns:minmax(0,1fr)}}
+.f{font-family:"Barlow Semi Condensed",sans-serif;font-size:17px;background:var(--panel);padding:10px 14px;border-radius:8px;margin:8px 0}
+ol li{margin-bottom:10px}
+</style>
+<section class="band"><div class="wrap two">
+<div id="meretezes">
+<h2>Méretezés</h2>
+<div class="f">X<sub>C</sub> = 1 / (2π · f · C1) &nbsp;&nbsp; 100 nF, 50 Hz → 31,8 kΩ</div>
+<div class="f">Û<sub>C</sub> ≈ 325 V · X<sub>C</sub> / √(R² + X<sub>C</sub>²) &nbsp;&nbsp; (gyújtás nélküli amplitúdó, R = R1 + P1)</div>
+<div class="f">Gyújtási határ: Û<sub>C</sub> = U<sub>BO</sub> → R<sub>határ</sub> = √((325 V · X<sub>C</sub> / U<sub>BO</sub>)² − X<sub>C</sub>²)</div>
+<div class="scroll"><table>
+<thead><tr><th>R1 + P1</th><th class="r">Fáziskésés</th><th class="r">Û<sub>C</sub></th><th>Eredmény (100 nF, U<sub>BO</sub> = 32 V)</th></tr></thead>
+<tbody>
+<tr><td class="num">4,7 kΩ</td><td class="r num">≈ 8°</td><td class="r num">≈ 322 V</td><td>Gyújtás ≈ 14°-nál – közel teljes fény</td></tr>
+<tr><td class="num">100 kΩ</td><td class="r num">≈ 72°</td><td class="r num">≈ 98 V</td><td>Középállás körül</td></tr>
+<tr><td class="num">≈ 320 kΩ</td><td class="r num">≈ 84°</td><td class="r num">≈ 32 V</td><td>Gyújtási határ</td></tr>
+<tr><td class="num">474,7 kΩ</td><td class="r num">≈ 86°</td><td class="r num">≈ 22 V</td><td>Nem gyújt – a lámpa sötét</td></tr>
+</tbody></table></div>
+<p class="note">Az izzó ellenállása (100 W-nál ≈ 530 Ω) a táblázatban elhanyagolva. R1 szerepe: P1 = 0 állásban is korlátozza C1 és a diak áramát. C1-re P1 = 0 állásban közel a teljes 325 V-os csúcsfeszültség jut, ezért X2 vagy legalább 400 V DC kondenzátor kell.</p>
+</div>
+<div id="feladatok">
+<h2>Mérési feladatok</h2>
+<ol>
+<li><b>Alapjelek.</b> CH1 = U<sub>C</sub>, CH2 = U<sub>triak</sub>. Figyelje meg: U<sub>C</sub> minden félperiódusban ±32 V körül hirtelen leesik – ekkor a triak feszültsége ≈ 0-ra vált.</li>
+<li><b>Gyújtásszög mérése.</b> Mérje a nullátmenet és a gyújtás közti időt több P1-állásnál: α = t<sub>gy</sub> / 10 ms · 180°. Hasonlítsa a számított fáziskéséshez.</li>
+<li><b>Lámpafeszültség.</b> CH2 a lámpán: a szinusz „hasított” darabjai. True-RMS multiméterrel mérje U<sub>eff</sub>-et és vesse össze a fényerővel.</li>
+<li><b>Hiszterézis.</b> P1 maximumról lassan lefelé: jegyezze fel a begyulladás állását; majd vissza felfelé: a kialvás állását. A kettő eltér.</li>
+<li><b>C1 hatása.</b> 47 nF és 220 nF kondenzátorral ismételje meg: hogyan változik a szabályozási tartomány?</li>
+</ol>
+</div>
+</div></section>
+
+<section class="band" id="adatlap" style="background:var(--panel)"><div class="wrap two">
+<div>
+<h2>DB3 diak (STMicroelectronics)</h2>
+<div class="scroll"><table>
+<tr><td>Letörési feszültség U<sub>BO</sub></td><td class="r num">28 / 32 / 36 V (min./tip./max.)</td></tr>
+<tr><td>Szimmetria |U<sub>BO1</sub> − U<sub>BO2</sub>|</td><td class="r num">max. 3 V</td></tr>
+<tr><td>Letörési áram I<sub>BO</sub></td><td class="r num">max. 50 µA</td></tr>
+<tr><td>Ismétlődő csúcsáram I<sub>TRM</sub></td><td class="r num">2 A</td></tr>
+<tr><td>Tok</td><td class="r num">DO-35</td></tr>
+</table></div>
+</div>
+<div>
+<h2>BT136-600E triak</h2>
+<div class="scroll"><table>
+<tr><td>Ismétlődő csúcs záró feszültség U<sub>DRM</sub></td><td class="r num">600 V</td></tr>
+<tr><td>Effektív áram I<sub>T(RMS)</sub></td><td class="r num">4 A</td></tr>
+<tr><td>Nem ismétlődő csúcsáram I<sub>TSM</sub></td><td class="r num">25 A</td></tr>
+<tr><td>Gyújtóáram I<sub>GT</sub></td><td class="r num">max. 10 mA</td></tr>
+<tr><td>Tartóáram I<sub>H</sub></td><td class="r num">15 mA</td></tr>
+<tr><td>Kivitel</td><td class="r num">4 negyedes, érzékeny gate („E”), TO-220</td></tr>
+</table></div>
+</div>
+<p class="note full" style="grid-column:1/-1">Források: <a href="https://www.st.com/web/catalog/sense_power/FM144/SC476/PF66611">ST DB3 termékoldal és adatlap</a> · <a href="https://www.ween-semi.com/products/thyristors-triacs/4q-standard-triacs/612">WeEn BT136-600E termékoldal</a> · <a href="https://components101.com/sites/default/files/component_datasheet/BT136-600E%20Datasheet_0.pdf">NXP BT136-600E adatlap</a></p>
+</div></section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const S={R:154700,C:100e-9,P:100,Vbo:32,ch:'t',Uc:0,on:false,t:0};
+const F=50,W=2*Math.PI*F,UP=230*Math.SQRT2,IH=0.015,DV=5,DT=1e-5;
+const fmt=(v,d)=>v.toFixed(d).replace('.',',');
+const fR=r=>r>=1e3?fmt(r/1e3,r<1e4?1:0)+' kΩ':Math.round(r)+' Ω';
+let data=[];
+function run(cycles){const RL=230*230/S.P,N=Math.round(cycles/F/DT),keep=Math.round(2/F/DT);data=[];
+for(let k=0;k<N;k++){S.t+=DT;const u=UP*Math.sin(W*S.t);let uT,ul;
+if(S.on){const i=u/RL;if(Math.abs(i)<IH){S.on=false}}
+if(S.on){uT=0;ul=u;S.Uc+=(0-S.Uc)*(1-Math.exp(-DT/(S.R*S.C)))}
+else{S.Uc+=(u-S.Uc)*(1-Math.exp(-DT/((S.R+RL)*S.C)));uT=u;ul=0;
+if(Math.abs(S.Uc)>=S.Vbo){S.Uc-=Math.sign(S.Uc)*DV;S.on=true;uT=0;ul=u}}
+if(k>=N-keep)data.push([S.t,u,S.Uc,uT,ul])}}
+function stats(){let s2=0,a=null;const T0=Math.ceil(data[0][0]*F*2)/(F*2);
+for(const d of data)s2+=d[4]*d[4];const ue=Math.sqrt(s2/data.length);
+for(let i=1;i<data.length;i++){const d=data[i];if(d[0]<T0)continue;const ph=((d[0]*F*2)%1);if(d[4]!==0&&data[i-1][4]===0){a=ph*180;break}}
+const fired=data.some(d=>d[4]!==0);return{ue,a:fired?a:null,fired}}
+function drawScope(){const s=$('scr').firstElementChild,Wd=s.clientWidth,H=s.clientHeight;if(!Wd||!data.length)return;
+const dx=Wd/10,dy=H/8;let o='';
+for(let i=0;i<=10;i++)o+=`<line x1="${i*dx}" x2="${i*dx}" y1="0" y2="${H}" stroke="#2e4a3b" stroke-width="${i==5?1.2:0.7}"/>`;
+for(let j=0;j<=8;j++)o+=`<line x1="0" x2="${Wd}" y1="${j*dy}" y2="${j*dy}" stroke="#2e4a3b" stroke-width="${j==4?1.2:0.7}"/>`;
+const t0=data[0][0],X=t=>(t-t0)/(2/F)*Wd,vc=20,v2=100,Y=v=>H/2-v/vc*dy,Y2=v=>H/2-v/v2*dy;
+let p1='',p2='',p0='';const stp=Math.max(1,Math.floor(data.length/(Wd*1.5)));
+for(let i=0;i<data.length;i+=stp){const d=data[i],x=X(d[0]).toFixed(1);p0+=(p0?'L':'M')+x+' '+Y2(d[1]).toFixed(1);p1+=(p1?'L':'M')+x+' '+Y(d[2]).toFixed(1);p2+=(p2?'L':'M')+x+' '+Y2(S.ch==='t'?d[3]:d[4]).toFixed(1)}
+o+=`<path d="${p0}" fill="none" stroke="#7d8f86" stroke-width="1" stroke-dasharray="4 4"/><path d="${p2}" fill="none" stroke="#3fd0e6" stroke-width="2"/><path d="${p1}" fill="none" stroke="#f2d43a" stroke-width="2"/>`;
+o+=`<line x1="0" x2="${Wd}" y1="${Y(S.Vbo)}" y2="${Y(S.Vbo)}" stroke="#f2d43a" stroke-width="0.8" stroke-dasharray="2 5"/><line x1="0" x2="${Wd}" y1="${Y(-S.Vbo)}" y2="${Y(-S.Vbo)}" stroke="#f2d43a" stroke-width="0.8" stroke-dasharray="2 5"/>`;
+s.innerHTML=o;
+$('ro').innerHTML=`<span class="y"><b>CH1</b> U<sub>C</sub> ${vc} V/div</span><span class="c"><b>CH2</b> ${S.ch==='t'?'U<sub>triak</sub>':'U<sub>lámpa</sub>'} ${v2} V/div</span><span>4 ms/div</span><span style="color:#9fb3a8">szaggatott: hálózat (100 V/div), ±U<sub>BO</sub></span>`}
+function info(){const st=stats(),Xc=1/(W*S.C),RL=230*230/S.P,Ac=UP*Xc/Math.hypot(S.R+RL,Xc),q=UP*Xc/S.Vbo,Rh=q>Xc?Math.sqrt(q*q-Xc*Xc)-RL:0;
+$('kA').textContent=st.a!==null?fmt(st.a,0)+'°':'–';$('kB').textContent=st.a!==null?fmt(180-st.a,0)+'°':'0°';
+$('kU').textContent=fmt(st.ue,0)+' V';const pr=(st.ue/230)**2;$('kP').textContent=fmt(pr*100,0)+' %';
+$('kAc').textContent=fmt(Ac,1)+' V';$('kR').textContent='≈ '+fR(Rh);
+$('glow').setAttribute('opacity',(pr*0.9).toFixed(2));$('fil').setAttribute('stroke',pr>0.02?'#ff9a1f':'var(--mut)');
+let m;if(!st.fired)m=Ac<S.Vbo?'Nem gyújt: az U<sub>C</sub> amplitúdója ('+fmt(Ac,1)+' V) kisebb a diak letörési feszültségénél.':'Nem gyújt (hiszterézis-tartomány): tekerje lejjebb P1-et a begyulladáshoz.';
+else m=(S.R>Rh?'Gyújt a hiszterézis-tartományban: gyújtás nélküli állapotból itt nem gyulladna be. ':'Gyújt minden félperiódusban. ')+'Gyújtásszög ≈ '+fmt(st.a??0,0)+'°.';
+$('state').innerHTML=m}
+function all(c){run(c);drawScope();info()}
+function setP(){const p=+$('p1').value*1e3;S.R=4700+p;$('vP').textContent=fR(p)+'  (R1+P1 = '+fR(S.R)+')'}
+$('p1').oninput=()=>{setP();all(6)};
+$('vbo').oninput=()=>{S.Vbo=+$('vbo').value;$('vV').textContent=fmt(S.Vbo,1)+' V';all(6)};
+function seg(id,fn){$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;fn(b.dataset.v);for(const x of $(id).children)x.setAttribute('aria-pressed',x===b);all(6)}}
+seg('sCh',v=>S.ch=v);seg('sC',v=>S.C=v*1e-9);seg('sP',v=>S.P=+v);
+$('cold').onclick=()=>{S.Uc=0;S.on=false;S.t=0;all(6)};
+const ro=new ResizeObserver(drawScope);ro.observe($('scr'));
+setP();S.Vbo=32;$('vV').textContent='32,0 V';all(10);
+}
+</script>
+</body>
+</html>

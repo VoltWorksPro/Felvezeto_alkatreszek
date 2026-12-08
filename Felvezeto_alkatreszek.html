@@ -1,0 +1,659 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Félvezető alkatrészek</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: tankönyvi-műszaki, szikár; minden szám adatlapi jelzettel vagy modelljelöléssel
+   IDEA: laborjegyzet + adatlap: minden fejezet egy mérőpad, ahol a görbét te állítod
+   PICTURE: élő karakterisztikák csúszkákkal, a munkapont mozog; a félvezető rács animált
+   COLOUR and TYPE: kő #e7e4df alap, fehér panelek, fekete tinta, tégla #c8371e kiemelés; Schibsted Grotesk
+   LAYOUT: fejezetenként sáv; bal szöveg, jobb mérőpad; 720 px alatt egymás alá */
+:root{color-scheme:light dark;
+--bg:light-dark(#e7e4df,#171513);--panel:light-dark(#ffffff,#211f1c);--ink:light-dark(#111111,#ece8e2);
+--muted:light-dark(#5b5750,#a9a39a);--line:light-dark(#c9c4bc,#3a3732);--grid:light-dark(#ebe8e3,#2b2925);
+--acc:light-dark(#c8371e,#ff6a4d);--acc2:light-dark(#1f5fa8,#6aa8ff);--ok:light-dark(#1d7a46,#4cc483);--warn:light-dark(#a35d00,#ffb547);
+--el:light-dark(#1f5fa8,#6aa8ff);--ho:light-dark(#c8371e,#ff6a4d);--soft:light-dark(#f4f2ee,#2a2824)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Schibsted Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip}
+.wrap{max-width:1240px;margin:0 auto;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+header.top{padding:40px 0 18px}
+h1{font-size:clamp(32px,5vw,50px);line-height:1.05;margin:0 0 10px;text-wrap:balance}
+h2{font-size:clamp(24px,3vw,32px);line-height:1.1;margin:0 0 10px;text-wrap:balance}
+h3{font-size:19px;margin:22px 0 6px}
+p{margin:0 0 10px;max-width:70ch}
+.lead{font-size:17px;color:var(--muted)}
+nav.toc{display:flex;gap:6px;overflow-x:auto;padding:10px 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line);background:var(--bg)}
+nav.toc a{flex:none;color:var(--ink);text-decoration:none;font-size:14px;padding:8px 10px;border-radius:6px}
+nav.toc a:hover,nav.toc a:focus-visible{background:var(--panel)}
+@media(min-width:900px){nav.toc{position:sticky;top:0;z-index:5}}
+section.band{padding:clamp(28px,4vw,56px) 0;border-bottom:1px solid var(--line)}
+.grid2{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.25fr);gap:28px;align-items:start}
+@media(max-width:820px){.grid2{grid-template-columns:minmax(0,1fr)}}
+.pad{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px}
+.fig{position:relative;height:330px}
+.fig.s{height:250px}.fig.t{height:380px}
+.fig>svg,.fig>canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.ctrl{display:grid;grid-template-columns:minmax(0,1fr);gap:8px;margin-top:10px}
+.row{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+label.sl{display:grid;grid-template-columns:minmax(0,8.5em) minmax(0,1fr) minmax(0,6.5em);gap:8px;align-items:center;font-size:15px}
+label.sl output{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+input[type=range]{width:100%;height:44px;accent-color:var(--acc)}
+button.b{font:inherit;font-size:15px;min-height:44px;padding:0 14px;border:1px solid var(--line);border-radius:8px;background:var(--soft);color:var(--ink);cursor:pointer}
+button.b[aria-pressed=true]{background:var(--ink);color:var(--panel);border-color:var(--ink)}
+button.b:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--acc2);outline-offset:2px}
+.read{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:8px;margin-top:10px}
+.read div{background:var(--soft);border-radius:8px;padding:8px 10px}
+.read b{display:block;font-size:20px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.read span{font-size:13px;color:var(--muted)}
+.cap{font-size:13px;color:var(--muted);margin-top:8px}
+.tag{display:inline-block;font-size:13px;padding:1px 7px;border-radius:10px;border:1px solid var(--line);color:var(--muted);white-space:nowrap}
+.tag.ds{border-color:var(--acc2);color:var(--acc2)}.tag.mod{border-color:var(--warn);color:var(--warn)}.tag.sem{border-color:var(--muted)}
+.st{font-size:14px;margin-top:8px;padding:8px 10px;border-radius:8px;background:var(--soft)}
+.st.bad{color:var(--acc);font-weight:500}.st.good{color:var(--ok)}
+table{border-collapse:collapse;width:100%;font-size:14px;background:var(--panel)}
+th,td{border-bottom:1px solid var(--line);padding:7px 8px;text-align:left;vertical-align:top}
+th{font-weight:700;background:var(--soft)}
+td.n{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+.scroll{overflow-x:auto}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:10px}
+ul{margin:0 0 10px;padding-left:20px;max-width:70ch}li{margin-bottom:4px}
+.note{border-left:3px solid var(--acc);padding:6px 12px;background:var(--panel);margin:12px 0;font-size:15px;max-width:70ch}
+figure.sym{margin:0;display:inline-flex;flex-direction:column;align-items:center;color:var(--ink)}
+figure.sym svg{width:150px;height:94px;background:var(--panel);border:1px solid var(--line);border-radius:8px}
+figure.sym.sm svg{width:96px;height:60px}
+figure.sym figcaption{font-size:13px;color:var(--muted);margin-top:4px}
+.symrow{display:flex;flex-wrap:wrap;gap:12px;margin:4px 0 12px}
+footer{padding:30px 0 60px;font-size:14px;color:var(--muted)}
+a{color:var(--acc2)}
+svg text{font-family:"Schibsted Grotesk",system-ui,sans-serif}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}
+label.sl{grid-template-columns:minmax(0,1fr) minmax(0,6em)}label.sl input{grid-column:1/-1;grid-row:2}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<div class="wrap">
+<header class="top">
+<h1>Félvezető alkatrészek</h1>
+<p class="lead">A 3.4.2.6.1 témakör interaktív anyaga: félvezető anyagok, érzékelők, diódák, bipoláris tranzisztor és erősáramú eszközök. A karakterisztikákat csúszkákkal lehet hangolni; minden adatlapi érték mellett ott a forrása.</p>
+<p class="cap">Jelölések: <span class="tag ds">adatlap</span> gyártói adatlap táblázati értéke · <span class="tag mod">modell</span> fizikai képletből, adatlapi pontra illesztve – nem az adatlap ábrája · <span class="tag sem">sematikus</span> csak alakhű, skálaérték nélkül.</p>
+</header>
+</div>
+<nav class="toc" aria-label="Fejezetek"><div class="wrap" style="display:flex;gap:6px;overflow-x:auto">
+<a href="#anyag">1. Félvezető anyagok</a><a href="#erzekelo">2. Érzékelők</a><a href="#dioda">3. Dióda</a><a href="#spec">4. Zener, LED, fotodióda</a><a href="#katalog">5. Katalógusadatok</a><a href="#alk">6. Alkalmazások</a><a href="#bjt">7. Bipoláris tranzisztor</a><a href="#eros">8. Erősáramú eszközök</a><a href="#forras">Források</a>
+</div></nav>
+<main class="wrap">
+
+<!-- 1 -->
+<section class="band" id="anyag">
+<div class="grid2">
+<div>
+<h2>1. A félvezető anyag: kevés, de szabályozható töltéshordozó</h2>
+<p>Félvezető az az anyag, amelynek vezetőképessége a vezetők és a szigetelők közé esik, és erősen függ a hőmérséklettől, a megvilágítástól és a szennyezéstől. A sávmodellben a vegyértéksávot és a vezetési sávot egy <b>tiltott sáv</b> választja el: szilíciumnál <i>W<sub>g</sub></i> ≈ 1,12 eV, germániumnál ≈ 0,66 eV (300 K).</p>
+<p><b>Tiszta (intrinsic) félvezető:</b> hő hatására kovalens kötések szakadnak fel, ilyenkor egyszerre keletkezik egy szabad elektron és egy lyuk (párkeltés); a kettő újra egyesülhet (rekombináció). A szabad hordozók száma a hőmérséklettel exponenciálisan nő:</p>
+<p style="font-size:15px"><i>n</i><sub>i</sub> ∝ <i>T</i><sup>3/2</sup> · exp(−<i>W</i><sub>g</sub> / 2<i>kT</i>)</p>
+<p><b>Szennyezett (extrinsic) félvezető:</b> 5 vegyértékű adalék (P, As, Sb – donor) többlet elektront ad → <b>n-típus</b>, többségi hordozó az elektron. 3 vegyértékű adalék (B, Al, Ga, In – akceptor) lyukat hoz létre → <b>p-típus</b>, többségi hordozó a lyuk.</p>
+<p>A félvezető ellenállása ezért tiszta anyagnál negatív hőfoktényezős; erre épül az NTC termisztor, a fényre keletkező párokra a fotodióda és a fotoellenállás.</p>
+</div>
+<div class="pad">
+<div class="tabs" role="group" aria-label="Anyagtípus">
+<button class="b" data-dop="i" aria-pressed="true">Tiszta Si</button><button class="b" data-dop="n" aria-pressed="false">n-típus (P)</button><button class="b" data-dop="p" aria-pressed="false">p-típus (B)</button><button class="b" id="latPlay" aria-pressed="false">Mozgás</button>
+</div>
+<div class="fig"><canvas id="lat" aria-label="Szilíciumrács animáció"></canvas></div>
+<div class="ctrl"><label class="sl"><span>Hőmérséklet</span> <input type="range" id="latT" min="250" max="450" step="5" value="300"><output id="latTo"></output></label></div>
+<div class="read"><div><b id="latNi"></b><span>n<sub>i</sub>(T) / n<sub>i</sub>(300 K) <span class="tag mod">modell</span></span></div><div><b id="latMaj"></b><span>többségi hordozó</span></div></div>
+<p class="cap">Síkbeli, sematikus rácsábra (a valós gyémántrács 3D-s). A szabad elektron kék pont, a lyuk piros karika. A párkeltés gyakorisága n<sub>i</sub>(T)-vel nő, tömörített, szemléltető skálán; a kijelzett arány a képletből W<sub>g</sub> = 1,12 eV-tal számolt.</p>
+</div>
+</div>
+</section>
+
+<!-- 2 -->
+<section class="band" id="erzekelo">
+<h2>2. Hőfokfüggő, fényfüggő és feszültségfüggő elemek</h2>
+<p>Ugyanaz a fizika, más felhasználás: a hőmérséklet, a fény vagy a feszültség a szabad töltéshordozók számát vagy a szemcsehatárok potenciálgátját, így az ellenállást változtatja.</p>
+<div class="tabs" role="group" aria-label="Érzékelő">
+<button class="b" data-sen="ntc" aria-pressed="true">NTC termisztor</button><button class="b" data-sen="ptc" aria-pressed="false">PTC termisztor</button><button class="b" data-sen="ldr" aria-pressed="false">Fotoellenállás (LDR)</button><button class="b" data-sen="var" aria-pressed="false">Varisztor (VDR)</button>
+</div>
+<div class="grid2">
+<div id="senTxt"></div>
+<div class="pad">
+<div class="fig"><svg id="senFig" role="img" aria-label="Érzékelő karakterisztika"></svg></div>
+<div class="ctrl" id="senCtl"></div>
+<div class="read" id="senRead"></div>
+<p class="cap" id="senCap"></p>
+</div>
+</div>
+</section>
+
+<!-- 3 -->
+<section class="band" id="dioda">
+<div class="grid2">
+<div>
+<h2>3. A dióda: nyitó és záró irány</h2>
+<p>A PN-átmenetnél a határon kiürített réteg (tértöltési réteg) és diffúziós feszültség alakul ki. <b>Nyitóirányban</b> (anód +) a külső feszültség csökkenti a gátat; a küszöbfeszültség (Si-nál kb. 0,6–0,7 V) fölött az áram meredeken nő. <b>Záróirányban</b> (katód +) a kiürített réteg kiszélesedik, csak a kisebbségi hordozók kis záróárama folyik – amíg a feszültség el nem éri a letörési értéket.</p>
+<p>A PN-átmenet egyenlete (Shockley, <i>n</i> ideálisági tényezővel):</p>
+<p style="font-size:15px"><i>I</i> = <i>I</i><sub>S</sub> · [exp(<i>U</i> / <i>n U</i><sub>T</sub>) − 1], &nbsp; <i>U</i><sub>T</sub> = <i>kT/q</i> ≈ 25,7 mV (25 °C)</p>
+<p>A mérőpadon egy <b>1N4007</b> (Vishay) szerepel, egy <i>U</i><sub>0</sub> tápból és <i>R</i> soros ellenállásból álló körben. A munkapont a karakterisztika és a munkaegyenes metszéspontja: <i>U</i><sub>0</sub> = <i>U</i><sub>D</sub> + <i>I</i>·<i>R</i>.</p>
+<div class="note">A modellgörbe az adatlap egyetlen nyitóirányú pontjára illeszkedik (<i>U</i><sub>F</sub> ≤ 1,1 V @ 1,0 A, max.), <i>n</i> = 2 választott modellparaméterrel. Ez tehát a <b>legrosszabb esetre</b> (max. nyitófeszültség) vonatkozó becslés, nem az adatlap tipikus görbéje.</div>
+<p>Záróirányban az adatlap a megengedett legnagyobb áramot adja meg: <i>I</i><sub>R</sub> ≤ 5,0 µA (25 °C) és ≤ 50 µA (125 °C) a névleges 1000 V-os egyenfeszültségen. A Shockley-modell ennél nagyságrendekkel kisebb záróáramot adna – a valós záróáramot felületi szivárgás is növeli, ezért itt az adatlapi korlátot mutatjuk.</p>
+</div>
+<div class="pad">
+<div class="tabs" role="group" aria-label="Irány"><button class="b" data-dir="f" aria-pressed="true">Nyitóirány</button><button class="b" data-dir="r" aria-pressed="false">Záróirány</button></div>
+<div class="fig s"><svg id="dCirc" role="img" aria-label="Kapcsolási rajz"></svg></div>
+<div class="fig"><svg id="dFig" role="img" aria-label="Dióda karakterisztika"></svg></div>
+<div class="ctrl">
+<label class="sl"><span>Táp U<sub>0</sub></span> <input type="range" id="dU" min="0.5" max="24" step="0.1" value="5"><output id="dUo"></output></label>
+<label class="sl"><span>Ellenállás R</span> <input type="range" id="dR" min="1" max="100" step="1" value="40"><output id="dRo"></output></label>
+</div>
+<div class="read" id="dRead"></div>
+</div>
+</div>
+</section>
+
+<!-- 4 -->
+<section class="band" id="spec">
+<h2>4. Speciális diódák: Zener, LED, fotodióda</h2>
+<div class="tabs" role="group" aria-label="Dióda típus"><button class="b" data-sp="z" aria-pressed="true">Zener-dióda</button><button class="b" data-sp="led" aria-pressed="false">LED</button><button class="b" data-sp="pd" aria-pressed="false">Fotodióda</button></div>
+<div class="grid2">
+<div id="spTxt"></div>
+<div class="pad">
+<div class="fig"><svg id="spFig" role="img" aria-label="Karakterisztika"></svg></div>
+<div class="ctrl" id="spCtl"></div>
+<div class="read" id="spRead"></div>
+<div class="st" id="spSt"></div>
+<p class="cap" id="spCap"></p>
+</div>
+</div>
+</section>
+
+<!-- 5 -->
+<section class="band" id="katalog">
+<h2>5. Katalógusadatok olvasása</h2>
+<p>Az adatlap két fő táblázata mást jelent. A <b>határértékek</b> (Absolute Maximum Ratings) olyan értékek, amelyeket semmilyen üzemállapotban nem szabad túllépni. A <b>jellemzők</b> (Characteristics) meghatározott mérési feltételek mellett érvényesek – a feltétel (áram, feszültség, hőmérséklet) az érték része. A „max.” érték garancia, a „typ.” csak tájékoztató.</p>
+<div class="tabs" role="group" aria-label="Típus" id="katTabs"></div>
+<div class="scroll"><table class="stack" id="katTab"><thead><tr><th>Jelölés</th><th>Jelentés</th><th>Érték</th><th>Feltétel</th></tr></thead><tbody></tbody></table></div>
+<p class="cap" id="katSrc"></p>
+</section>
+
+<!-- 6 -->
+<section class="band" id="alk">
+<div class="grid2">
+<div>
+<h2>6. Diódák alkalmazásai</h2>
+<ul>
+<li><b>Egyenirányítás</b> (1N4007-családdal): egyutas, kétutas (Graetz-híd), pufferkondenzátorral – a mérőpadon szimulálva.</li>
+<li><b>Szabadonfutó dióda</b> induktív terhelés (relé, mágnesszelep) mellett: kikapcsoláskor átveszi a tekercs áramát, megvédi a kapcsoló tranzisztort.</li>
+<li><b>Polaritásvédelem</b>: soros dióda fordított tápcsatlakoztatás ellen.</li>
+<li><b>Feszültségstabilizálás és határolás</b> Zener-diódával (4. fejezet).</li>
+<li><b>Jelzés, világítás</b> LED-del; <b>fényérzékelés</b> fotodiódával, optocsatolóban LED + fotodetektor.</li>
+<li><b>Túlfeszültség-védelem</b> varisztorral (2. fejezet) vagy Zener/TVS-diódával.</li>
+</ul>
+<p>Kondenzátoros egyenirányítónál a dióda záróirányú csúcsfeszültsége egyutas kapcsolásban ≈ 2·<i>U</i><sub>m</sub>, Graetz-hídban diódánként ≈ <i>U</i><sub>m</sub> – ezt kell összevetni a <i>U</i><sub>RRM</sub> határértékkel (1N4007: 1000 V).</p>
+</div>
+<div class="pad">
+<div class="tabs" role="group" aria-label="Kapcsolás"><button class="b" data-rk="h" aria-pressed="false">Egyutas</button><button class="b" data-rk="b" aria-pressed="true">Graetz-híd</button></div>
+<div class="fig"><svg id="rFig" role="img" aria-label="Egyenirányító hullámformák"></svg></div>
+<div class="ctrl">
+<label class="sl"><span>Szekunder U<sub>eff</sub></span> <input type="range" id="rU" min="6" max="48" step="1" value="12"><output id="rUo"></output></label>
+<label class="sl"><span>Puffer C</span> <input type="range" id="rC" min="0" max="10" step="1" value="5"><output id="rCo"></output></label>
+<label class="sl"><span>Terhelés R<sub>t</sub></span> <input type="range" id="rR" min="10" max="1000" step="10" value="100"><output id="rRo"></output></label>
+</div>
+<div class="read" id="rRead"></div>
+<p class="cap">50 Hz, ideális transzformátor. Diódánként állandó nyitófeszültség, az 1N4007-modellből a terhelőáram középértékénél számolva <span class="tag mod">modell</span>; a kondenzátor töltőáram-csúcsait és a trafó belső ellenállását a szimuláció elhanyagolja.</p>
+</div>
+</div>
+</section>
+
+<!-- 7 -->
+<section class="band" id="bjt">
+<div class="grid2">
+<div>
+<h2>7. Bipoláris tranzisztor</h2>
+<div class="symrow" data-symrow="npn:NPN tranzisztor rajzjele|pnp:PNP tranzisztor rajzjele"></div>
+<p><b>Felépítés:</b> két PN-átmenet egy kristályban, NPN vagy PNP rétegsorrenddel. Kivezetések: emitter (E, erősen szennyezett), bázis (B, nagyon vékony, gyengén szennyezett), kollektor (C). A jelképben a nyíl az emitteren a technikai áramirányt mutatja: NPN-nél kifelé, PNP-nél befelé.</p>
+<p><b>Működés (aktív tartomány):</b> a bázis–emitter átmenet nyitóirányú, a bázis–kollektor átmenet záróirányú. NPN-nél az emitter elektronokat injektál a bázisba; mivel a bázis vékony, ezek nagy része nem rekombinálódik, hanem átjut a kollektorba. Kis bázisáram vezérel nagy kollektoráramot: <i>I</i><sub>C</sub> = <i>B</i>·<i>I</i><sub>B</sub> (egyenáramú áramerősítés, adatlapon <i>h</i><sub>FE</sub>), <i>I</i><sub>E</sub> = <i>I</i><sub>B</sub> + <i>I</i><sub>C</sub>.</p>
+<p><b>Üzemtartományok:</b> zárás (<i>I</i><sub>B</sub> ≈ 0, kapcsoló nyitva), aktív (erősítő), telítés (mindkét átmenet nyitva, <i>U</i><sub>CE(sat)</sub> kicsi, kapcsoló zárva).</p>
+<p><b>Alkalmazás:</b> kisjelű erősítő (közös emitteres alapkapcsolás), kapcsolóüzem (relé, LED, kisebb terhelés vezérlése – relénél szabadonfutó diódával), áramgenerátor, oszcillátor.</p>
+<p>A mérőpadon <b>BC547B</b> (onsemi): <i>U</i><sub>CEO</sub> = 45 V, <i>I</i><sub>C</sub> ≤ 100 mA, <i>P</i><sub>D</sub> ≤ 625 mW (<i>T</i><sub>A</sub> = 25 °C), <i>h</i><sub>FE</sub> = 200…450, typ. 290 (<i>I</i><sub>C</sub> = 2 mA, <i>U</i><sub>CE</sub> = 5 V).</p>
+</div>
+<div class="pad">
+<div class="tabs" role="group" aria-label="Típus"><button class="b" data-bt="npn" aria-pressed="true">NPN</button><button class="b" data-bt="pnp" aria-pressed="false">PNP</button><button class="b" id="bPlay" aria-pressed="false">Mozgás</button></div>
+<div class="fig s"><canvas id="bAnim" aria-label="Tranzisztor töltéshordozó-mozgás"></canvas></div>
+<p class="cap">Sematikus rétegrajz, nem méretarányos. Pontok: elektronok (kék), karikák: lyukak (piros). A bázisban elveszett elektronok aránya szemléltető, nem a <i>h</i><sub>FE</sub> értéke.</p>
+<div class="fig t"><svg id="bFig" role="img" aria-label="Kimeneti karakterisztika és munkaegyenes"></svg></div>
+<div class="ctrl">
+<label class="sl"><span>Bázisáram I<sub>B</sub></span> <input type="range" id="bIB" min="0" max="300" step="5" value="100"><output id="bIBo"></output></label>
+<label class="sl"><span>Táp U<sub>CC</sub></span> <input type="range" id="bU" min="5" max="40" step="1" value="12"><output id="bUo"></output></label>
+<label class="sl"><span>Kollektor R<sub>C</sub></span> <input type="range" id="bR" min="47" max="2200" step="1" value="220"><output id="bRo"></output></label>
+</div>
+<div class="read" id="bRead"></div>
+<div class="st" id="bSt"></div>
+<p class="cap">Kimeneti görbesereg: <i>I</i><sub>C</sub> = <i>h</i><sub>FE</sub>·<i>I</i><sub>B</sub>·[1 − exp(−<i>U</i><sub>CE</sub>/0,1 V)] <span class="tag mod">modell</span>, <i>h</i><sub>FE</sub> = 290 állandó (a valóságban áram- és hőmérsékletfüggő), Early-hatás nélkül; a telítési könyök alakja sematikus. Szaggatott görbe: <i>P</i><sub>D</sub> = 625 mW hiperbola.</p>
+</div>
+</div>
+</section>
+
+<!-- 8 -->
+<section class="band" id="eros">
+<h2>8. Erősáramú félvezető eszközök</h2>
+<p>Teljesítményelektronikai kapcsolók. Kétféle csoport: a <b>tirisztorcsalád</b> (tirisztor, triak, diak, GTO) gyújtással bekapcsol és – a GTO kivételével – csak az áram megszűnésekor kapcsol ki; a <b>tranzisztoros kapcsolók</b> (MOSFET, IGBT) vezérlőfeszültséggel be- és kikapcsolhatók.</p>
+<div class="tabs" role="group" aria-label="Eszköz"><button class="b" data-pw="scr" aria-pressed="true">Tirisztor</button><button class="b" data-pw="tri" aria-pressed="false">Triak + diak</button><button class="b" data-pw="fet" aria-pressed="false">MOSFET és IGBT</button></div>
+<div class="grid2">
+<div id="pwTxt"></div>
+<div class="pad">
+<div class="fig"><svg id="pwFig" role="img" aria-label="Karakterisztika"></svg></div>
+<div class="fig" id="pwFig2w"><svg id="pwFig2" role="img" aria-label="Hullámforma"></svg></div>
+<div class="ctrl" id="pwCtl"></div>
+<div class="read" id="pwRead"></div>
+<p class="cap" id="pwCap"></p>
+</div>
+</div>
+<h3>Összehasonlítás</h3>
+<div class="scroll"><table class="stack"><thead><tr><th>Eszköz</th><th>Rajzjel</th><th>Vezérlés</th><th>Kikapcsolás</th><th>Áramirány</th><th>Jellemző alkalmazás</th></tr></thead><tbody>
+<tr><td>Tirisztor (SCR)</td><td><span data-sym="scr"></span></td><td>gyújtóáram-impulzus a G–K körbe</td><td>az anódáram a tartóáram alá csökken (váltakozó áramnál a nullátmenetnél)</td><td>egy irány</td><td>vezérelt egyenirányító, lágyindító, védelmi „crowbar”</td></tr>
+<tr><td>Triak</td><td><span data-sym="tri"></span></td><td>gyújtóáram, négy negyedben</td><td>áram megszűnésekor</td><td>két irány</td><td>fényerő-, fűtés- és motorfordulatszám-szabályozás váltakozó áramon</td></tr>
+<tr><td>Diak</td><td><span data-sym="diac"></span></td><td>nincs vezérlőelektróda; billenőfeszültségnél gyújt</td><td>áram megszűnésekor</td><td>két irány</td><td>triak gyújtása RC-körből</td></tr>
+<tr><td>GTO-tirisztor</td><td><span data-sym="gto"></span></td><td>pozitív gyújtóáram</td><td>nagy negatív kapuárammal kikapcsolható</td><td>egy irány</td><td>nagyteljesítményű hajtások (mára jórészt IGBT/IGCT váltotta)</td></tr>
+<tr><td>MOSFET</td><td><span data-sym="mos"></span></td><td>kapu–source feszültség (szigetelt kapu)</td><td>kapufeszültség elvételével, gyorsan</td><td>egy irányban zár; bekapcsolva a csatorna mindkét irányban vezet (+ beépített testdióda)</td><td>kisfeszültségű, nagyfrekvenciás kapcsolóüzemű tápok, motorvezérlés</td></tr>
+<tr><td>IGBT</td><td><span data-sym="igbt"></span></td><td>kapu–emitter feszültség (szigetelt kapu)</td><td>kapufeszültség elvételével</td><td>egy irány (sokszor antiparalel diódával tokozva)</td><td>frekvenciaváltók, inverterek, hegesztőgépek, nagyfeszültség (600–1700 V)</td></tr>
+</tbody></table></div>
+<p class="cap">A GTO-hoz nem választottunk katalógustípust; sora általános szakmai leírás, adatlapi érték nélkül.</p>
+</section>
+
+<section class="band" id="forras">
+<h2>Források és jelölések</h2>
+<div class="scroll"><table class="stack"><thead><tr><th>Típus</th><th>Gyártó, dokumentum</th><th>Kiadás</th><th>Elérés</th></tr></thead><tbody id="srcTab"></tbody></table></div>
+<h3>Nyitott tételek</h3>
+<ul id="openList"></ul>
+</section>
+</main>
+<footer class="wrap">Oktatási segédanyag. A modellgörbék szemléltetésre készültek; tervezéshez mindig az aktuális gyártói adatlap a mérvadó.</footer>
+
+<script>
+{
+const $=s=>document.querySelector(s), $$=s=>[...document.querySelectorAll(s)];
+const probe=document.createElement('i');probe.style.display='none';document.body.appendChild(probe);
+const css=n=>{probe.style.color='var('+n+')';return getComputedStyle(probe).color};
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const VT=0.025693, N=2;
+const P={dIs:5.0475e-10, ledIs:2.4976e-19, pdIs:5.70e-11, varA:21.5757};
+const nf=(x,d=2)=>{if(!isFinite(x))return '–';return x.toFixed(d).replace('.',',').replace('-','−')};
+function si(v,u,d=3){if(!isFinite(v))return '–';const a=Math.abs(v);const pr=[[1e9,'G'],[1e6,'M'],[1e3,'k'],[1,''],[1e-3,'m'],[1e-6,'µ'],[1e-9,'n'],[1e-12,'p']];
+ if(a===0)return '0 '+u;for(const [m,s] of pr){if(a>=m*0.9995){let n=v/m;let dd=Math.max(0,d-1-Math.floor(Math.log10(Math.abs(n)+1e-12)));return nf(n,Math.min(dd,3))+' '+s+u}}return nf(v/1e-12,1)+' p'+u}
+function setPressed(group,btn){$$(group).forEach(b=>b.setAttribute('aria-pressed',b===btn?'true':'false'))}
+const draws=[];function onTheme(){draws.forEach(f=>f())}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',onTheme);
+new MutationObserver(onTheme).observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+
+/* ---- rajzjelek (MSZ EN 60617 / IEC 60617 szokásos alak) ---- */
+const AH=(x1,y1,x2,y2,L=10,W=4.5)=>{const a=Math.atan2(y2-y1,x2-x1),c=Math.cos(a),s=Math.sin(a);const bx=x2-L*c,by=y2-L*s;return `<path d="M${x2},${y2} L${(bx-W*s).toFixed(1)},${(by+W*c).toFixed(1)} L${(bx+W*s).toFixed(1)},${(by-W*c).toFixed(1)} Z" fill="currentColor" stroke="none"/>`};
+const LN=(...p)=>`<path d="M${p.join(' L')}" fill="none"/>`;
+const TT=(x,y,t,a='middle')=>`<text x="${x}" y="${y}" font-size="13" text-anchor="${a}" fill="currentColor" stroke="none">${t}</text>`;
+const DIO=()=>LN('8,50','60,50')+`<path d="M60,32 L60,68 L92,50 Z" fill="currentColor"/>`+LN('92,50','152,50')+TT(16,40,'A')+TT(144,40,'K');
+const RES=()=>LN('8,50','50,50')+`<rect x="50" y="40" width="60" height="20" fill="none"/>`+LN('110,50','152,50');
+const SYMS={
+ ntc:()=>RES()+LN('38,76','48,76','118,26')+TT(122,86,'−ϑ'),
+ ptc:()=>RES()+LN('38,76','48,76','118,26')+TT(122,86,'+ϑ'),
+ var:()=>RES()+LN('38,76','48,76','118,26')+TT(122,86,'U'),
+ ldr:()=>RES()+LN('44,6','64,30')+AH(44,6,66,32)+LN('60,6','80,30')+AH(60,6,82,32),
+ z:()=>DIO()+LN('92,32','92,68','84,68'),
+ led:()=>DIO()+LN('92,50','92,32')+LN('92,68','92,50')+LN('80,30','98,10')+AH(80,30,100,8)+LN('94,34','112,14')+AH(94,34,114,12),
+ pd:()=>DIO()+LN('92,32','92,68')+LN('104,8','86,28')+AH(104,8,84,30)+LN('120,12','102,32')+AH(120,12,100,34),
+ scr:()=>DIO()+LN('92,32','92,68')+LN('92,62','112,84')+TT(124,92,'G')+TT(16,40,'A'),
+ tri:()=>LN('8,50','60,50')+LN('60,30','60,70')+LN('96,30','96,70')+`<path d="M60,30 L60,50 L96,40 Z M96,50 L96,70 L60,60 Z" fill="currentColor"/>`+LN('96,50','152,50')+LN('96,66','114,86')+TT(124,94,'G')+TT(20,40,'A2')+TT(140,40,'A1'),
+ diac:()=>LN('8,50','60,50')+LN('60,30','60,70')+LN('96,30','96,70')+`<path d="M60,30 L60,50 L96,40 Z M96,50 L96,70 L60,60 Z" fill="currentColor"/>`+LN('96,50','152,50')+TT(20,40,'A1')+TT(140,40,'A2'),
+ gto:()=>DIO()+LN('92,32','92,68')+LN('92,62','112,84')+LN('96.3,74.2','103.7,67.4')+LN('102.3,80.8','109.7,74.0')+TT(124,92,'G')+TT(16,40,'A'),
+ npn:()=>LN('20,50','62,50')+LN('62,30','62,70')+LN('62,40','98,18','98,4')+LN('62,60','98,82','98,96')+AH(62,60,92,78)+TT(20,42,'B')+TT(112,12,'C')+TT(112,94,'E'),
+ pnp:()=>LN('20,50','62,50')+LN('62,30','62,70')+LN('62,40','98,18','98,4')+LN('62,60','98,82','98,96')+AH(98,82,67,63)+TT(20,42,'B')+TT(112,12,'C')+TT(112,94,'E'),
+ mos:()=>LN('16,68','52,68')+LN('52,32','52,68')+LN('62,26','62,38')+LN('62,44','62,56')+LN('62,62','62,74')+LN('62,32','98,32','98,4')+LN('62,68','98,68','98,96')+LN('62,50','98,50','98,68')+AH(98,50,63,50)+TT(16,60,'G')+TT(112,12,'D')+TT(112,94,'S'),
+ igbt:()=>LN('16,68','50,68')+LN('50,32','50,68')+LN('60,28','60,72')+LN('60,40','98,18','98,4')+LN('60,60','98,82','98,96')+AH(60,60,92,78)+TT(16,60,'G')+TT(112,12,'C')+TT(112,94,'E')};
+const SYM=(k,cap,sm)=>`<figure class="sym${sm?' sm':''}"><svg viewBox="0 0 160 100" role="img" aria-label="${cap||k} rajzjele" stroke="currentColor" stroke-width="2.4" stroke-linejoin="round">${SYMS[k]()}</svg>${cap?`<figcaption>${cap}</figcaption>`:''}</figure>`;
+const SYMROW=(...a)=>`<div class="symrow">${a.map(x=>SYM(x[0],x[1])).join('')}</div>`;
+/* ---- plot helper ---- */
+const sv=t=>String(t).replace(/_([A-Za-z0-9(),]+)/g,'<tspan baseline-shift="sub" font-size="9">$1</tspan>');
+function plot(svg,o){
+ const W=svg.clientWidth||600,H=svg.clientHeight||330,sm=W<520;
+ const m={l:sm?46:58,r:12,t:14,b:40};
+ const pw=W-m.l-m.r,ph=H-m.t-m.b;
+ const lx=o.x.log,ly=o.y.log;
+ const tx=v=>lx?Math.log10(v):v, ty=v=>ly?Math.log10(v):v;
+ const x0=tx(o.x.min),x1=tx(o.x.max),y0=ty(o.y.min),y1=ty(o.y.max);
+ const X=v=>m.l+(tx(v)-x0)/(x1-x0)*pw, Y=v=>m.t+ph-(ty(v)-y0)/(y1-y0)*ph;
+ const C={ink:css('--ink'),mu:css('--muted'),gr:css('--grid'),ln:css('--line'),a:css('--acc'),b:css('--acc2'),ok:css('--ok'),w:css('--warn')};
+ let g='';
+ const ticks=(ax,lg)=>{const r=[];if(lg){for(let e=Math.ceil(Math.log10(ax.min));e<=Math.floor(Math.log10(ax.max));e++)r.push(10**e)}else{const st=ax.step;for(let v=Math.ceil(ax.min/st-1e-9)*st;v<=ax.max+1e-9;v+=st)r.push(+v.toFixed(10))}return r};
+ for(const v of ticks(o.x,lx)){const x=X(v);g+=`<line x1="${x}" y1="${m.t}" x2="${x}" y2="${m.t+ph}" stroke="${C.gr}"/>`;if(!sm||o.x.few!==false)g+=`<text x="${x}" y="${m.t+ph+15}" font-size="12" fill="${C.mu}" text-anchor="middle">${o.x.fmt?o.x.fmt(v):nf(v,o.x.d??0)}</text>`}
+ for(const v of ticks(o.y,ly)){const y=Y(v);g+=`<line x1="${m.l}" y1="${y}" x2="${m.l+pw}" y2="${y}" stroke="${C.gr}"/><text x="${m.l-5}" y="${y+4}" font-size="12" fill="${C.mu}" text-anchor="end">${o.y.fmt?o.y.fmt(v):nf(v,o.y.d??0)}</text>`}
+ if(!lx&&o.x.min<0&&o.x.max>0)g+=`<line x1="${X(0)}" y1="${m.t}" x2="${X(0)}" y2="${m.t+ph}" stroke="${C.mu}"/>`;
+ if(!ly&&o.y.min<0&&o.y.max>0)g+=`<line x1="${m.l}" y1="${Y(0)}" x2="${m.l+pw}" y2="${Y(0)}" stroke="${C.mu}"/>`;
+ g+=`<rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}" fill="none" stroke="${C.ln}"/>`;
+ g+=`<text x="${m.l+pw}" y="${H-4}" font-size="13" fill="${C.ink}" text-anchor="end">${sv(o.x.label)}</text>`;
+ g+=`<text x="${m.l+4}" y="${m.t+14}" font-size="13" fill="${C.ink}">${sv(o.y.label)}</text>`;
+  const clipId='c'+Math.random().toString(36).slice(2,8);
+ const P2={W,H,m,pw,ph,X,Y,C,sm,
+  line(pts,col,w=2.2,dash=''){const d=pts.filter(p=>isFinite(p[0])&&isFinite(p[1])&&(!ly||p[1]>0)&&(!lx||p[0]>0)).map((p,i)=>(i?'L':'M')+X(p[0]).toFixed(1)+','+Y(p[1]).toFixed(1)).join('');return `<path d="${d}" fill="none" stroke="${col}" stroke-width="${w}" ${dash?`stroke-dasharray="${dash}"`:''} clip-path="url(#${clipId})"/>`},
+  dot(x,y,col,r=5,fill=true){return `<circle cx="${X(x)}" cy="${Y(y)}" r="${r}" fill="${fill?col:'none'}" stroke="${col}" stroke-width="2" clip-path="url(#${clipId})"/>`},
+  txt(x,y,s,col,anc='start',dy=0){return `<text x="${X(x)}" y="${Y(y)+dy}" font-size="12" fill="${col||C.ink}" text-anchor="${anc}">${sv(s)}</text>`},
+  rect(xa,xb,ya,yb,col,op=.12){const a=X(xa),b=X(xb),c=Y(yb),d=Y(ya);return `<rect x="${Math.min(a,b)}" y="${Math.min(c,d)}" width="${Math.abs(b-a)}" height="${Math.abs(d-c)}" fill="${col}" opacity="${op}" clip-path="url(#${clipId})"/>`}};
+ P2.open=`<defs><clipPath id="${clipId}"><rect x="${m.l}" y="${m.t}" width="${pw}" height="${ph}"/></clipPath></defs>`+g;
+ return P2;
+}
+const fsub=t=>String(t).replace(/([A-Za-z])_([A-Za-z0-9()]+)/g,'$1<sub>$2</sub>');
+const range=(a,b,n)=>Array.from({length:n+1},(_,i)=>a+(b-a)*i/n);
+function slider(id,fmt,cb){const el=$('#'+id),o=$('#'+id+'o');const f=()=>{o.textContent=fmt(+el.value);cb&&cb()};el.addEventListener('input',f);return {el,f,get v(){return +el.value}}}
+
+$$('[data-sym]').forEach(e=>e.innerHTML=SYM(e.dataset.sym,'',true));
+$$('[data-symrow]').forEach(e=>e.innerHTML=SYMROW(...e.dataset.symrow.split('|').map(x=>x.split(':'))));
+/* ---- 1 lattice ---- */
+{
+ const cv=$('#lat');let dop='i',run=!RM,parts=[],last=0;
+ const btn=$('#latPlay');btn.setAttribute('aria-pressed',run?'true':'false');btn.textContent=run?'Szünet':'Mozgás';
+ const T=slider('latT',v=>v+' K ('+nf(v-273.15,0)+' °C)',()=>{upd();if(!run)draw()});
+ const ni=t=>(t/300)**1.5*Math.exp(-1.12/(2*8.617e-5)*(1/t-1/300));
+ function upd(){const r=ni(T.v);$('#latNi').textContent=r>=100?nf(r,0)+'×':nf(r,r<1?3:1).replace(/,?0+$/,'')+'×';$('#latMaj').textContent=dop==='i'?'nincs (n = p)':dop==='n'?'elektron':'lyuk'}
+ function geom(){const W=cv.clientWidth,H=cv.clientHeight;const cols=W<450?6:8,rows=5;const dx=W/(cols+0.5),dy=H/(rows+0.5);return {W,H,cols,rows,dx,dy}}
+ function draw(){const g=geom(),dpr=devicePixelRatio||1;cv.width=g.W*dpr;cv.height=g.H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const ink=css('--ink'),mu=css('--muted'),el=css('--el'),ho=css('--ho');c.clearRect(0,0,g.W,g.H);
+  const at=(i,j)=>[g.dx*(i+0.75),g.dy*(j+0.75)];
+  c.strokeStyle=mu;c.lineWidth=1.5;
+  for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){const [x,y]=at(i,j);
+   if(i<g.cols-1){const [x2]=at(i+1,j);c.beginPath();c.moveTo(x+12,y-3);c.lineTo(x2-12,y-3);c.moveTo(x+12,y+3);c.lineTo(x2-12,y+3);c.stroke()}
+   if(j<g.rows-1){const [,y2]=at(i,j+1);c.beginPath();c.moveTo(x-3,y+12);c.lineTo(x-3,y2-12);c.moveTo(x+3,y+12);c.lineTo(x+3,y2-12);c.stroke()}}
+  for(let j=0;j<g.rows;j++)for(let i=0;i<g.cols;i++){const [x,y]=at(i,j);let lab='Si',col=ink;
+   const dopSite=(i===2&&j===1)||(i===g.cols-3&&j===3);if(dopSite&&dop!=='i'){lab=dop==='n'?'P':'B';col=dop==='n'?el:ho}
+   c.beginPath();c.arc(x,y,12,0,7);c.fillStyle=css('--panel');c.fill();c.strokeStyle=col;c.lineWidth=2;c.stroke();
+   c.fillStyle=col;c.font='600 12px system-ui';c.textAlign='center';c.textBaseline='middle';c.fillText(lab,x,y)}
+  for(const p of parts){c.beginPath();if(p.t==='e'){c.fillStyle=el;c.arc(p.x,p.y,4.5,0,7);c.fill()}else{c.strokeStyle=ho;c.lineWidth=2;c.arc(p.x,p.y,5,0,7);c.stroke()}}
+ }
+ function seed(){const g=geom();parts=[];const add=(t,fixed)=>parts.push({t,x:Math.random()*g.W,y:Math.random()*g.H,vx:(Math.random()-.5)*40,vy:(Math.random()-.5)*40,life:fixed?1e9:2+Math.random()*3});
+  if(dop==='n'){for(let k=0;k<6;k++)add('e',true)}if(dop==='p'){for(let k=0;k<6;k++)add('h',true)}
+  const pairs=Math.min(12,Math.round(2*ni(T.v)**0.35));for(let k=0;k<pairs;k++){add('e');add('h')}}
+ function step(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;const g=geom();
+  for(const p of parts){p.x+=p.vx*dt*(p.t==='h'?0.5:1);p.y+=p.vy*dt*(p.t==='h'?0.5:1);if(p.x<0||p.x>g.W)p.vx*=-1;if(p.y<0||p.y>g.H)p.vy*=-1;p.life-=dt}
+  parts=parts.filter(p=>p.life>0);const want=Math.min(12,Math.round(2*ni(T.v)**0.35));const nPair=parts.filter(p=>p.life<1e8&&p.t==='e').length;
+  if(nPair<want&&Math.random()<0.15){const x=Math.random()*g.W,y=Math.random()*g.H;for(const t of ['e','h'])parts.push({t,x,y,vx:(Math.random()-.5)*50,vy:(Math.random()-.5)*50,life:2+Math.random()*3})}
+  draw();if(run)requestAnimationFrame(step)}
+ $$('[data-dop]').forEach(b=>b.addEventListener('click',()=>{dop=b.dataset.dop;setPressed('[data-dop]',b);seed();upd();draw()}));
+ btn.addEventListener('click',()=>{run=!run;btn.setAttribute('aria-pressed',run?'true':'false');btn.textContent=run?'Szünet':'Mozgás';if(run){last=performance.now();requestAnimationFrame(step)}});
+ T.f();seed();upd();new ResizeObserver(draw).observe(cv);draws.push(draw);if(run)requestAnimationFrame(step);
+}
+
+/* ---- 2 sensors ---- */
+{
+ const NTC=[[-55,121.46],[-40,41.938],[-20,11.466],[0,3.5563],[25,1],[50,0.33363],[75,0.12755],[100,0.054941],[125,0.026006]];
+ const ALPHA=[[-55,7.4],[-40,6.9],[-20,6.2],[0,5.5],[25,4.7],[50,4.1],[75,3.6],[100,3.2],[125,2.8]];
+ const interp=(tab,t,log)=>{for(let i=0;i<tab.length-1;i++){const [a,ya]=tab[i],[b,yb]=tab[i+1];if(t>=a&&t<=b){const f=(t-a)/(b-a);return log?Math.exp(Math.log(ya)+f*(Math.log(yb)-Math.log(ya))):ya+f*(yb-ya)}}return NaN};
+ const R25=10e3,B=4300;
+ let mode='ntc';const svg=$('#senFig');let ctl={};
+ const TX={
+ ntc:SYMROW(['ntc','NTC termisztor rajzjele'])+`<h3 style="margin-top:0">NTC termisztor – negatív hőfoktényező</h3><p>Fémoxid-kerámia félvezető; melegedéskor több szabad hordozó keletkezik, az ellenállás csökken. Hőmérséklet mérésére, kompenzálására és bekapcsolási áramlökés korlátozására használják.</p><p>Gyakorlati közelítés a B-állandóval:</p><p style="font-size:15px"><i>R</i>(<i>T</i>) = <i>R</i><sub>25</sub> · exp[<i>B</i>·(1/<i>T</i> − 1/<i>T</i><sub>25</sub>)], &nbsp; <i>T</i> kelvinben</p><p>Mérőpad: <b>TDK (EPCOS) B57164K0103</b>, <i>R</i><sub>25</sub> = 10 kΩ, <i>B</i><sub>25/100</sub> = 4300 K (R/T-jelleggörbe sz. 2904). A folytonos görbe az adatlap R/T-táblázata (pontok között logaritmikus interpoláció), a szaggatott a B-képlet. A kettő 25 és 100 °C között szinte egybeesik, alacsony hőmérsékleten viszont a B-képlet jelentősen eltér – ezért mérésnél a táblázat a pontos.</p><p>Önmelegedés: hőleadási tényező δ<sub>th</sub> ≈ 7,5 mW/K – 1 mW mérőteljesítmény kb. 0,13 K hibát okoz.</p>`,
+ ptc:SYMROW(['ptc','PTC termisztor rajzjele'])+`<h3 style="margin-top:0">PTC termisztor – pozitív hőfoktényező</h3><p>Szennyezett bárium-titanát kerámia. A referencia- (Curie-) hőmérséklet alatt kis és közel állandó az ellenállása, fölötte néhány tíz kelvinen belül nagyságrendekkel megnő.</p><p>Alkalmazás: önvisszaálló túláramvédelem (biztosítékként), motor-tekercsvédelem (beépített PTC-érzékelő + kioldórelé), önszabályozó fűtőelem, motorindító.</p><p>Ehhez a fejezethez nem választottunk katalógustípust, ezért a görbe <b>sematikus</b>: tengelyértékek nélkül, csak az alakot mutatja.</p>`,
+ ldr:SYMROW(['ldr','fotoellenállás rajzjele'])+`<h3 style="margin-top:0">Fotoellenállás (LDR) – fényfüggő ellenállás</h3><p>Kadmium-szulfid (CdS) vagy -szelenid réteg; a beeső fény párokat kelt, az ellenállás a megvilágítás növelésével csökken. Log–log ábrázolásban közel egyenes: <i>R</i> ∝ <i>E</i><sup>−γ</sup>.</p><p>Lassú (tized másodperces nagyságrendű válasz), ezért alkonykapcsolókban, fénymérőkben használják; gyors jelekre a fotodióda való (4. fejezet). A CdS-tartalom miatt az EU RoHS-irányelv korlátozza.</p><p>Ehhez sem választottunk katalógustípust: a görbe <b>sematikus</b>.</p>`,
+ var:SYMROW(['var','varisztor rajzjele'])+`<h3 style="margin-top:0">Varisztor (VDR) – feszültségfüggő ellenállás</h3><p>Cink-oxid szemcsékből sajtolt kerámia; a szemcsehatárok kettős diódaként működnek. Kis feszültségen csak szivárgóáram folyik, a varisztorfeszültség fölött az áram meredeken nő. Hálózati túlfeszültség-védelemre a védett körrel párhuzamosan kötik.</p><p>Közelítő jelleggörbe: <i>I</i> = <i>k</i>·<i>U</i><sup>α</sup>.</p><p>Mérőpad: <b>TDK SIOV S14K275</b>: <i>U</i><sub>RMS</sub> = 275 V, <i>U</i><sub>DC</sub> = 350 V, <i>U</i><sub>V</sub> = 430 V ±10 % @ 1 mA, <i>u</i><sub>c,max</sub> = 710 V @ 50 A (8/20 µs), <i>i</i><sub>max</sub> = 4500 A, <i>W</i><sub>max</sub> = 71 J (2 ms). Az α kitevőt a két adatlapi pontból számoltuk: α = ln(50 A / 1 mA) / ln(710 V / 430 V) ≈ 21,6.</p><p>A két pont eltérő mérési feltételhez tartozik (1 mA egyenáram, illetve 8/20 µs impulzus), és a felső pont a toleranciasáv szélét jelöli – a modell ezért csak a nemlinearitás nagyságrendjét szemlélteti.</p>`};
+ function ctlBuild(){const c=$('#senCtl');
+  if(mode==='ntc'){c.innerHTML=`<label class="sl"><span>Hőmérséklet</span> <input type="range" id="sT" min="-55" max="125" step="1" value="25"><output id="sTo"></output></label>`;ctl=slider('sT',v=>v+' °C',draw)}
+  else if(mode==='var'){c.innerHTML=`<label class="sl"><span>Feszültség</span> <input type="range" id="sV" min="200" max="760" step="1" value="325"><output id="sVo"></output></label>`;ctl=slider('sV',v=>v+' V',draw)}
+  else if(mode==='ptc'){c.innerHTML=`<label class="sl"><span>Hőmérséklet (rel.)</span> <input type="range" id="sP" min="0" max="100" step="1" value="30"><output id="sPo"></output></label>`;ctl=slider('sP',v=>v+' %',draw)}
+  else {c.innerHTML=`<label class="sl"><span>Megvilágítás (rel.)</span> <input type="range" id="sL" min="0" max="100" step="1" value="40"><output id="sLo"></output></label>`;ctl=slider('sL',v=>v+' %',draw)}
+  ctl.f&&ctl.f()}
+ function draw(){if(!ctl.el)return;let s='',rd='',cap='';
+  if(mode==='ntc'){const p=plot(svg,{x:{min:-55,max:125,step:25,label:'T [°C]'},y:{min:100,max:2e6,log:true,label:'R [Ω]',fmt:v=>si(v,'Ω',1).replace(' Ω','')}});
+   const tab=range(-55,125,180).map(t=>[t,R25*interp(NTC,t,true)]);const bm=range(-55,125,180).map(t=>[t,R25*Math.exp(B*(1/(t+273.15)-1/298.15))]);
+   s=p.open+p.line(bm,p.C.w,2,'6 4')+p.line(tab,p.C.b,2.6);for(const [t,r] of NTC)s+=p.dot(t,R25*r,p.C.b,3.5);
+   const t=ctl.v,R=R25*interp(NTC,t,true),Rb=R25*Math.exp(B*(1/(t+273.15)-1/298.15));s+=p.dot(t,R,p.C.a,6);
+   s+=p.txt(-15,R25*50,'adatlap R/T',p.C.b)+p.txt(30,R25*20,'B-képlet',p.C.w);svg.innerHTML=s;
+   rd=`<div><b>${si(R,'Ω')}</b><span>R(T) táblázatból <span class="tag ds">adatlap</span></span></div><div><b>${si(Rb,'Ω')}</b><span>B-képletből <span class="tag mod">modell</span></span></div><div><b>${nf(interp(ALPHA,t,false),1)} %/K</b><span>|α| hőfoktényező (interp.)</span></div>`;
+   cap='Az α hőfoktényező az NTC-nél negatív; a táblázat abszolút értéket közöl. Pontok: az adatlap R<sub>T</sub>/R<sub>25</sub> táblázatának értékei.'}
+  else if(mode==='var'){const p=plot(svg,{x:{min:200,max:760,step:100,label:'U [V]'},y:{min:1e-7,max:100,log:true,label:'I [A]',fmt:v=>si(v,'A',1).replace(' A','')}});
+   const I=u=>1e-3*(u/430)**P.varA;const pts=range(200,760,200).map(u=>[u,I(u)]);
+   s=p.open+p.rect(387,473,1e-7,100,p.C.mu,.10)+p.line(pts,p.C.b,2.6)+p.dot(430,1e-3,p.C.b,4)+p.dot(710,50,p.C.b,4)+p.txt(436,1.6e-3,'430 V @ 1 mA',p.C.b)+p.txt(700,18,'710 V @ 50 A',p.C.b,'end');
+   s+=`<line x1="${p.X(325)}" y1="${p.m.t}" x2="${p.X(325)}" y2="${p.m.t+p.ph}" stroke="${p.C.ok}" stroke-dasharray="4 3"/>`+p.txt(328,3e-7,'230 V csúcs: 325 V',p.C.ok);
+   const u=ctl.v;s+=p.dot(u,I(u),p.C.a,6);svg.innerHTML=s;
+   rd=`<div><b>${si(I(u),'A')}</b><span>áram <span class="tag mod">modell</span></span></div><div><b>${si(u*I(u),'W')}</b><span>pillanatnyi teljesítmény</span></div><div><b>${u<=350?'üzemi':'u > 350 V'}</b><span>${u<=350?'tartós DC határon belül':'csak rövid impulzus!'}</span></div>`;
+   cap='Szürke sáv: U<sub>V</sub> 430 V ±10 % tűrése (387…473 V). A modellgörbe az 1 mA-es névleges és az 50 A-es védelmi szint pontjára illeszkedik. AC-n a tartós határ 275 V<sub>eff</sub> (≈ 389 V csúcs), DC-n 350 V.'}
+  else if(mode==='ptc'){const p=plot(svg,{x:{min:0,max:100,step:25,label:'T (relatív)',fmt:()=>''},y:{min:1,max:1e5,log:true,label:'R (relatív)',fmt:()=>''}});
+   const f=x=>x<55?1.5-0.006*x:1.17*Math.exp(Math.min(11,(x-55)*0.35));const pts=range(0,100,200).map(x=>[x,Math.min(f(x),6e4)]);
+   s=p.open+p.line(pts,p.C.b,2.6)+`<line x1="${p.X(55)}" y1="${p.m.t}" x2="${p.X(55)}" y2="${p.m.t+p.ph}" stroke="${p.C.mu}" stroke-dasharray="4 3"/>`+p.txt(56,3,'T_ref',p.C.mu);
+   const x=ctl.v;s+=p.dot(x,Math.min(f(x),6e4),p.C.a,6);svg.innerHTML=s;
+   rd=`<div><b>${x<55?'kis R':'meredek R-növekedés'}</b><span>állapot <span class="tag sem">sematikus</span></span></div>`;cap='Sematikus görbe, skálaérték nélkül. T_ref: referencia- (Curie-) hőmérséklet.'}
+  else {const p=plot(svg,{x:{min:1,max:1e4,log:true,label:'E (relatív)',fmt:()=>''},y:{min:10,max:1e7,log:true,label:'R (relatív)',fmt:()=>''}});
+   const f=e=>1e6*e**-0.75;const pts=range(0,4,100).map(k=>[10**k,f(10**k)]);s=p.open+p.line(pts,p.C.b,2.6);
+   const e=10**(ctl.v/25);s+=p.dot(e,f(e),p.C.a,6);svg.innerHTML=s;
+   rd=`<div><b>${ctl.v<30?'sötét: nagy R':ctl.v<70?'közepes':'világos: kis R'}</b><span>állapot <span class="tag sem">sematikus</span></span></div>`;cap='Sematikus görbe, skálaérték nélkül, log–log ábrázolás.'}
+  $('#senRead').innerHTML=rd;$('#senCap').innerHTML=cap}
+ function setMode(m){mode=m;$('#senTxt').innerHTML=TX[m];ctlBuild();draw()}
+ $$('[data-sen]').forEach(b=>b.addEventListener('click',()=>{setPressed('[data-sen]',b);setMode(b.dataset.sen)}));
+ setMode('ntc');new ResizeObserver(draw).observe(svg);draws.push(draw);
+}
+
+/* ---- 3 diode ---- */
+const dI=(u,Is=P.dIs,n=N)=>Is*(Math.exp(Math.min(u/(n*VT),80))-1);
+const dV=(i,Is=P.dIs,n=N)=>n*VT*Math.log(i/Is+1);
+{
+ let dir='f';const svg=$('#dFig'),cs=$('#dCirc');
+ const U=slider('dU',v=>nf(v,1)+' V',draw),R=slider('dR',v=>v+' Ω',draw);
+ function op(u0,r){if(r===0)return [u0,dI(u0)];let lo=0,hi=Math.min(u0,1.6);for(let k=0;k<80;k++){const m=(lo+hi)/2;if(m+dI(m)*r>u0)hi=m;else lo=m}return [lo,dI(lo)]}
+ function circ(){const W=cs.clientWidth||500,H=cs.clientHeight||250,ink=css('--ink'),a=css('--acc'),b=css('--acc2'),mu=css('--muted');
+  const L=W*0.12,Rr=W*0.88,T=H*0.28,Bm=H*0.78,mx=W/2;const f=dir==='f';
+  let s=`<g stroke="${ink}" stroke-width="2" fill="none"><path d="M${L},${Bm} L${L},${T} L${mx-70},${T}"/><path d="M${mx-30},${T} L${mx+20},${T}"/><path d="M${mx+50},${T} L${Rr},${T} L${Rr},${Bm} L${L},${Bm}"/></g>`;
+  s+=`<rect x="${mx-70}" y="${T-9}" width="40" height="18" fill="none" stroke="${ink}" stroke-width="2"/><text x="${mx-50}" y="${T-16}" font-size="13" text-anchor="middle" fill="${ink}">R</text>`;
+  const dx=mx+20;s+=`<path d="M${dx},${T-12} L${dx},${T+12} L${dx+30},${T} Z" fill="${ink}"/><line x1="${dx+30}" y1="${T-12}" x2="${dx+30}" y2="${T+12}" stroke="${ink}" stroke-width="3"/><text x="${dx+15}" y="${T-18}" font-size="13" text-anchor="middle" fill="${ink}">1N4007</text><text x="${dx}" y="${T+28}" font-size="12" fill="${mu}" text-anchor="middle">A</text><text x="${dx+30}" y="${T+28}" font-size="12" fill="${mu}" text-anchor="middle">K</text>`;
+  const by=(T+Bm)/2;s+=`<line x1="${L-14}" y1="${by-6}" x2="${L+14}" y2="${by-6}" stroke="${ink}" stroke-width="3"/><line x1="${L-8}" y1="${by+6}" x2="${L+8}" y2="${by+6}" stroke="${ink}" stroke-width="3"/><rect x="${L-16}" y="${by-4}" width="32" height="8" fill="${css('--panel')}"/>`;
+  s+=`<line x1="${L-14}" y1="${f?by-6:by+6}" x2="${L+14}" y2="${f?by-6:by+6}" stroke="${ink}" stroke-width="3"/><line x1="${L-8}" y1="${f?by+6:by-6}" x2="${L+8}" y2="${f?by+6:by-6}" stroke="${ink}" stroke-width="3"/>`;
+  s+=`<text x="${L+20}" y="${by-8}" font-size="13" fill="${ink}">${f?'+':'−'}</text><text x="${L+20}" y="${by+18}" font-size="13" fill="${ink}">${f?'−':'+'}</text><text x="${L-22}" y="${by+4}" font-size="13" fill="${ink}" text-anchor="end">U₀</text>`;
+  s+=`<text x="${mx}" y="${Bm+22}" font-size="13" fill="${f?b:a}" text-anchor="middle">${f?'nyitóirány: áram folyik (technikai irány: A → K)':'záróirány: csak záróáram'}</text>`;
+  if(f){s+=`<path d="M${Rr-30},${T+18} l14,0 m-5,-5 l5,5 l-5,5" stroke="${b}" stroke-width="2" fill="none"/>`}
+  cs.innerHTML=s}
+ function draw(){circ();const u0=U.v,r=R.v;let s='',rd='';
+  if(dir==='f'){const p=plot(svg,{x:{min:0,max:1.4,step:0.2,d:1,label:'U_F [V]'},y:{min:0,max:1.2,step:0.2,d:1,label:'I_F [A]'}});
+   const pts=range(0,1.4,280).map(u=>[u,dI(u)]);s=p.open+p.line(pts,p.C.b,2.6)+p.dot(1.1,1.0,p.C.b,4)+p.txt(1.08,1.0,'1,1 V @ 1 A (max)',p.C.b,'end',-8);
+   const [ud,id]=op(u0,r);if(r>0){s+=p.line([[0,u0/r],[1.4,(u0-1.4)/r]],p.C.a,1.6,'6 4')}
+   s+=p.dot(ud,id,p.C.a,6);svg.innerHTML=s;
+   rd=`<div><b>${si(ud,'V')}</b><span>U<sub>D</sub> munkapont <span class="tag mod">modell</span></span></div><div><b>${si(id,'A')}</b><span>I<sub>D</sub></span></div><div><b>${si(ud*id,'W')}</b><span>P<sub>D</sub> = U<sub>D</sub>·I<sub>D</sub></span></div><div><b>${id>1?'túl nagy':'rendben'}</b><span>I<sub>F(AV)</sub> ≤ 1,0 A (T<sub>A</sub> = 75 °C)</span></div>`}
+  else {const p=plot(svg,{x:{min:-1200,max:0,step:200,label:'U_R [V]'},y:{min:-60,max:5,step:10,label:'I_R [µA]'}});
+   s=p.open+p.rect(-1000,0,-5,0,p.C.b,.18)+p.rect(-1000,0,-50,0,p.C.w,.08)+p.rect(-1200,-1000,-60,5,p.C.a,.10);
+   s+=p.line([[-1000,-5],[0,-5]],p.C.b,2,'5 3')+p.line([[-1000,-50],[0,-50]],p.C.w,2,'5 3');
+   s+=p.txt(-990,-8,'I_R ≤ 5 µA (25 °C)',p.C.b,'start',4)+p.txt(-990,-46,'I_R ≤ 50 µA (125 °C)',p.C.w,'start',-6)+p.txt(-1190,-30,'U > U_RRM:',p.C.a)+p.txt(-1190,-36,'nem megengedett',p.C.a);
+   const u=-Math.min(u0*50,1200);s+=p.dot(u,-Math.abs(P.dIs*1e6),p.C.a,6);svg.innerHTML=s;
+   rd=`<div><b>${nf(-u,0)} V</b><span>zárófeszültség (U<sub>0</sub> × 50 a csúszkán)</span></div><div><b>≤ 5 µA</b><span>I<sub>R</sub> max. 25 °C-on <span class="tag ds">adatlap</span></span></div><div><b>${-u>1000?'TÚLLÉPVE':'rendben'}</b><span>U<sub>RRM</sub> = 1000 V</span></div>`}
+  $('#dRead').innerHTML=rd}
+ $$('[data-dir]').forEach(b=>b.addEventListener('click',()=>{dir=b.dataset.dir;setPressed('[data-dir]',b);draw()}));
+ U.f();R.f();new ResizeObserver(draw).observe(svg);new ResizeObserver(circ).observe(cs);draws.push(draw);
+}
+
+/* ---- 4 special diodes ---- */
+{
+ let sp='z';const svg=$('#spFig');let C={};
+ const VZ=5.1,IZT=0.049,RZ=7,V0=VZ-IZT*RZ,IZM=0.178,PTOT=1.3,IZK=0.001;
+ const zIsF=0.2/Math.exp(1.2/(N*VT));
+ const zRev=u=>{const x=(-u-V0)/0.04;const sp=x>30?x:Math.log1p(Math.exp(x));return -sp*0.04/RZ};
+ const zI=u=>u>=0?dI(u,zIsF):zRev(u);
+ const TX={z:SYMROW(['z','Zener-dióda rajzjele'])+`<h3 style="margin-top:0">Zener-dióda</h3><p>Záróirányú üzemre tervezett dióda: a letörési (Zener-) feszültségnél az áram széles tartományban változhat, miközben a feszültség alig. Kb. 5 V alatt a Zener-hatás (alagúthatás), fölötte a lavinahatás dominál; a hőfoktényező kb. 5–6 V körül vált előjelet.</p><p><b>1N4733A</b> (Vishay): <i>U</i><sub>Z</sub> = 5,1 V ±5 % @ <i>I</i><sub>ZT</sub> = 49 mA; <i>r</i><sub>Z</sub> = <i>Z</i><sub>ZT</sub> ≤ 7 Ω; <i>Z</i><sub>ZK</sub> ≤ 550 Ω @ <i>I</i><sub>ZK</sub> = 1 mA; <i>I</i><sub>ZM</sub> = 178 mA; <i>P</i><sub>tot</sub> = 1,3 W; <i>U</i><sub>F</sub> ≤ 1,2 V @ 200 mA.</p><p><b>Párhuzamos stabilizátor:</b> előtét-ellenállás <i>R</i><sub>s</sub> és a terheléssel párhuzamos Zener. <i>I</i><sub>s</sub> = (<i>U</i><sub>be</sub> − <i>U</i><sub>Z</sub>)/<i>R</i><sub>s</sub> = <i>I</i><sub>Z</sub> + <i>I</i><sub>t</sub>. Feltétel: <i>I</i><sub>ZK</sub> &lt; <i>I</i><sub>Z</sub> &lt; <i>I</i><sub>ZM</sub> és <i>U</i><sub>Z</sub>·<i>I</i><sub>Z</sub> &lt; <i>P</i><sub>tot</sub>.</p>`,
+ led:SYMROW(['led','LED rajzjele'])+`<h3 style="margin-top:0">LED – fénykibocsátó dióda</h3><p>Nyitóirányban a PN-átmenetben rekombinálódó elektron–lyuk párok energiája fotonként távozik. A hullámhosszt (színt) a félvezető tiltott sávja határozza meg: λ ≈ 1240 / <i>W</i><sub>g</sub>[eV] nm. Ezért a nyitófeszültség színfüggő (vörös ≈ 2 V, kék/fehér ≈ 3 V). Áramvezérelt elem: mindig áramkorlát (előtét-ellenállás vagy áramgenerátor) kell. Záróirányban kis feszültséget bír.</p><p><b>TLHR5400</b> (Vishay, vörös, GaAsP/GaP): <i>U</i><sub>F</sub> = 2 V typ. / 3 V max. @ 20 mA; <i>I</i><sub>F</sub> ≤ 30 mA (<i>T</i><sub>amb</sub> ≤ 65 °C); <i>U</i><sub>R</sub> ≤ 6 V; λ<sub>p</sub> = 635 nm; λ<sub>d</sub> = 612…625 nm; <i>I</i><sub>V</sub> = 10 mcd typ. @ 10 mA; φ = ±30°.</p><p>Előtét-ellenállás: <i>R</i> = (<i>U</i><sub>t</sub> − <i>U</i><sub>F</sub>) / <i>I</i><sub>F</sub>.</p>`,
+ pd:SYMROW(['pd','fotodióda rajzjele'])+`<h3 style="margin-top:0">Fotodióda</h3><p>A kiürített rétegbe jutó fotonok párokat keltenek, a tér szétválasztja őket: fényárammal eltolt dióda-karakterisztika, <i>I</i> = <i>I</i><sub>S</sub>[exp(<i>U</i>/<i>U</i><sub>T</sub>) − 1] − <i>I</i><sub>f</sub>, ahol <i>I</i><sub>f</sub> arányos a besugárzással.</p><ul><li><b>Fotodióda-üzem</b> (III. negyed): záróirányú előfeszítés, az áram a fénnyel arányos, gyors (kis kapacitás).</li><li><b>Fotoelem-üzem</b> (IV. negyed): előfeszítés nélkül maga termel teljesítményt – ez a napelem elve.</li></ul><p><b>BPW34</b> (Vishay, Si PIN): <i>U</i><sub>R</sub> ≤ 60 V; <i>I</i><sub>ro</sub> sötétáram 2 nA typ. / 30 nA max. @ 10 V; <i>U</i><sub>o</sub> = 350 mV és <i>I</i><sub>k</sub> = 47 µA @ <i>E</i><sub>e</sub> = 1 mW/cm², λ = 950 nm; <i>I</i><sub>ra</sub> = 50 µA typ. (40 min.) @ 5 V; λ<sub>p</sub> = 900 nm; érzékenységi tartomány 430…1100 nm; <i>t</i><sub>r</sub> = <i>t</i><sub>f</sub> = 100 ns.</p>`};
+ function ctlBuild(){const c=$('#spCtl');
+  if(sp==='z'){c.innerHTML=`<label class="sl"><span>U<sub>be</sub></span> <input type="range" id="zU" min="4" max="20" step="0.1" value="12"><output id="zUo"></output></label><label class="sl"><span>Előtét R<sub>s</sub></span> <input type="range" id="zR" min="22" max="470" step="1" value="100"><output id="zRo"></output></label><label class="sl"><span>Terhelés R<sub>t</sub></span> <input type="range" id="zL" min="20" max="2000" step="10" value="220"><output id="zLo"></output></label>`;
+   C={u:slider('zU',v=>nf(v,1)+' V',draw),r:slider('zR',v=>v+' Ω',draw),l:slider('zL',v=>v>=2000?'üresjárás':v+' Ω',draw)};C.u.f();C.r.f();C.l.f()}
+  else if(sp==='led'){c.innerHTML=`<label class="sl"><span>Táp U<sub>t</sub></span> <input type="range" id="lU" min="3" max="24" step="0.5" value="12"><output id="lUo"></output></label><label class="sl"><span>Cél I<sub>F</sub></span> <input type="range" id="lI" min="2" max="30" step="1" value="10"><output id="lIo"></output></label>`;
+   C={u:slider('lU',v=>nf(v,1)+' V',draw),i:slider('lI',v=>v+' mA',draw)};C.u.f();C.i.f()}
+  else {c.innerHTML=`<label class="sl"><span>Besugárzás E<sub>e</sub></span> <input type="range" id="pE" min="0" max="2" step="0.05" value="1"><output id="pEo"></output></label><label class="sl"><span>Munkapont U</span> <input type="range" id="pV" min="-3" max="0.45" step="0.01" value="-2"><output id="pVo"></output></label>`;
+   C={e:slider('pE',v=>nf(v,2)+' mW/cm²',draw),v:slider('pV',v=>nf(v,2)+' V',draw)};C.e.f();C.v.f()}}
+ const E12=[1,1.2,1.5,1.8,2.2,2.7,3.3,3.9,4.7,5.6,6.8,8.2];
+ const e12up=r=>{const d=10**Math.floor(Math.log10(r));for(const e of E12.concat([10]))if(e*d>=r*0.999)return e*d};
+ function draw(){if(!C)return;let s='',rd='',st='',stc='',cap='';
+  if(sp==='z'&&C.u){const p=plot(svg,{x:{min:-7,max:1.5,step:1,label:'U [V]'},y:{min:-0.2,max:0.2,step:0.05,label:'I [mA]',fmt:v=>nf(v*1000,0)}});
+   const pts=range(-7,1.5,600).map(u=>[u,zI(u)]);s=p.open+p.rect(-7,1.5,-IZM,-IZK,p.C.ok,.07)+p.line(pts,p.C.b,2.6)+p.dot(-VZ,-IZT,p.C.b,4)+p.txt(-VZ+0.35,-IZT,'5,1 V @ 49 mA',p.C.b,'start',-8)+p.dot(1.2,0.2,p.C.b,4);
+   s+=p.line([[-7,-IZM],[1.5,-IZM]],p.C.a,1.4,'5 3')+p.txt(1.4,-IZM,'I_ZM = 178 mA',p.C.a,'end',-5);
+   const Ub=C.u.v,Rs=C.r.v,RL=C.l.v>=2000?Infinity:C.l.v;
+   let Uz=(Ub/Rs+V0/RZ)/(1/Rs+1/RZ+(isFinite(RL)?1/RL:0)),Iz=(Uz-V0)/RZ;if(Iz<0){Uz=isFinite(RL)?Ub*RL/(Rs+RL):Ub;Iz=0;if(Uz>V0){Uz=V0;}}
+   const It=isFinite(RL)?Uz/RL:0,Is=(Ub-Uz)/Rs,Pz=Uz*Iz;s+=p.dot(-Uz,-Iz,p.C.a,6);svg.innerHTML=s;
+   rd=`<div><b>${nf(Uz,2)} V</b><span>U<sub>ki</sub> = U<sub>Z</sub> <span class="tag mod">modell</span></span></div><div><b>${si(Iz,'A')}</b><span>I<sub>Z</sub></span></div><div><b>${si(It,'A')}</b><span>I<sub>t</sub> terhelőáram</span></div><div><b>${si(Pz,'W')}</b><span>P<sub>Z</sub> Zener-disszipáció</span></div><div><b>${si(Is*Is*Rs,'W')}</b><span>P<sub>Rs</sub></span></div>`;
+   if(Iz<IZK){st='Nem stabilizál: I_Z &lt; I_ZK (1 mA) – növeld U_be-t vagy csökkentsd R_s-t.';stc='bad'}else if(Iz>IZM||Pz>PTOT){st='Túlterhelés: '+(Iz>IZM?'I_Z &gt; I_ZM (178 mA). ':'')+(Pz>PTOT?'P_Z &gt; P_tot (1,3 W).':'');st=st;stc='bad'}else{st='Stabilizál: I_ZK &lt; I_Z &lt; I_ZM, P_Z &lt; P_tot.';stc='good'}
+   cap='Záróirányú modell: U = 4,757 V + 7 Ω·I_Z (az adatlapi pontból és Z_ZT-ből), sematikus térddel. A valós térd lágyabb (Z_ZK ≤ 550 Ω @ 1 mA). Zöld sáv: használható tartomány I_ZK…I_ZM. Az I_ZM-hez tartozó T_amb = 50 °C feltétel a régebbi adatlapkiadás fejlécéből való.'}
+  else if(sp==='led'&&C.u){const p=plot(svg,{x:{min:0,max:3.2,step:0.5,d:1,label:'U_F [V]'},y:{min:0,max:0.035,step:0.005,label:'I_F [mA]',fmt:v=>nf(v*1000,0)}});
+   const pts=range(0,3.2,320).map(u=>[u,dI(u,P.ledIs)]);s=p.open+p.rect(0,3.2,0.030,0.035,p.C.a,.10)+p.line(pts,p.C.a,2.6)+p.dot(2,0.02,p.C.b,4)+p.txt(1.95,0.02,'2 V @ 20 mA (typ.)',p.C.b,'end',4)+p.dot(3,0.02,p.C.w,4,false)+p.txt(3,0.022,'3 V max.',p.C.w,'end',-6);
+   const Ut=C.u.v,If=C.i.v/1000;let st0='';if(Ut<=2.2){svg.innerHTML=s;$('#spRead').innerHTML='';$('#spSt').className='st bad';$('#spSt').textContent='A táp túl kicsi a 2 V-os nyitófeszültséghez.';$('#spCap').innerHTML='';return}
+   const R=(Ut-2)/If,Rn=e12up(R),Ityp=(Ut-dV(1,P.ledIs)*0+0)/1;let lo=0,hi=Ut;for(let k=0;k<80;k++){const m=(lo+hi)/2;if(m+dI(m,P.ledIs)*Rn>Ut)hi=m;else lo=m}const Ia=dI(lo,P.ledIs),Iw=(Ut-3)/Rn;
+   s+=p.line([[0,Ut/Rn],[3.2,(Ut-3.2)/Rn]],p.C.b,1.4,'6 4')+p.dot(lo,Ia,p.C.ok,6);svg.innerHTML=s;
+   rd=`<div><b>${si(R,'Ω')}</b><span>számított R (U<sub>F</sub> = 2 V)</span></div><div><b>${si(Rn,'Ω')}</b><span>E12 szerint felfelé</span></div><div><b>${si(Ia,'A')}</b><span>áram a modellen <span class="tag mod">modell</span></span></div><div><b>${si(Math.max(Iw,0),'A')}</b><span>ha U<sub>F</sub> = 3 V (max.)</span></div><div><b>${si(Ia*Ia*Rn,'W')}</b><span>P<sub>R</sub> ellenállás</span></div>`;
+   st=Ia>0.030?'I_F &gt; 30 mA – túllépi a határértéket.':'I_F a 30 mA-es határértéken belül.';stc=Ia>0.030?'bad':'good';
+   cap='Modellgörbe: Shockley-egyenlet n = 2 választott paraméterrel, a 2 V @ 20 mA tipikus pontra illesztve. Piros sáv: I_F &gt; 30 mA, nem megengedett.'}
+  else if(sp==='pd'&&C.e){const p=plot(svg,{x:{min:-3,max:0.5,step:0.5,d:1,label:'U [V]'},y:{min:-110e-6,max:20e-6,step:20e-6,label:'I [µA]',fmt:v=>nf(v*1e6,0)}});
+   const Ee=C.e.v;const pc=e=>range(-3,0.5,300).map(u=>[u,P.pdIs*(Math.exp(Math.min(u/VT,60))-1)-47e-6*e]);let s2=p.open;for(const e of [0,0.5,1,1.5,2])s2+=p.line(pc(e),p.C.ln,1.2);s2+=p.line(pc(Ee),p.C.b,2.6);
+   const If=47e-6*Ee,u=C.v.v,i=P.pdIs*(Math.exp(Math.min(u/VT,60))-1)-If;
+   s2+=p.dot(0,-47e-6,p.C.b,4)+p.dot(0.35,0,p.C.b,4)+p.txt(-1.5,8e-6,'III. negyed: fotodióda',p.C.mu,'middle')+p.txt(0.45,8e-6,'IV.',p.C.mu,'end')+p.dot(u,i,p.C.a,6);
+   const Voc=VT*Math.log(If/P.pdIs+1);svg.innerHTML=s2;s='';
+   rd=`<div><b>${si(-i,'A')}</b><span>fényáram a munkapontban <span class="tag mod">modell</span></span></div><div><b>${Ee>0?si(Voc,'V'):'0 V'}</b><span>üresjárási U<sub>o</sub></span></div><div><b>${si(If,'A')}</b><span>rövidzárási I<sub>k</sub></span></div><div><b>${si(Math.abs(u*i),'W')}</b><span>P = U·I (${u*i<0?'termel':'fogyaszt'})</span></div>`;
+   st=u<0?'Fotodióda-üzem: záróirányú előfeszítés, I ≈ −I_f.':u===0?'Rövidzár: I = −I_k, P = 0.':u*i<0?'Fotoelem-üzem: a dióda teljesítményt ad le.':'Nyitóirány, U > U_o: a dióda fogyaszt.';stc='';
+   cap='Modell: I_f = 47 µA · E_e/(1 mW/cm²) lineáris; I_S az U_o = 350 mV és I_k = 47 µA adatlapi pontpárból, n = 1. A modell sötétárama (≈ 57 pA) kisebb az adatlapinál (2 nA typ. @ 10 V). Az I_ra = 50 µA (5 V) más mérési feltételhez tartozik, mint az I_k.'}
+  if(s)svg.innerHTML=s;$('#spRead').innerHTML=rd;const e=$('#spSt');e.className='st '+stc;e.innerHTML=fsub(st);$('#spCap').innerHTML=fsub(cap)}
+ function setSp(m){sp=m;C={};$('#spTxt').innerHTML=TX[m];ctlBuild();draw()}
+ $$('[data-sp]').forEach(b=>b.addEventListener('click',()=>{setPressed('[data-sp]',b);setSp(b.dataset.sp)}));
+ setSp('z');new ResizeObserver(draw).observe(svg);draws.push(draw);
+}
+
+/* ---- 5 catalog ---- */
+const SRC=[
+ {k:'1N4007',m:'Vishay General Semiconductor, 1N4001–1N4007, Doc. 88503',r:'Rev. 29-Apr-2020',u:'https://alessandra-flammini.unibs.it/EG_FED/EG_AA2324/FE/Laboratorio/Datasheet%20componenti/diodo%201n4007.pdf'},
+ {k:'1N4733A',m:'Vishay Semiconductors, 1N4728A–1N4764A, Doc. 85816',r:'Rev. 2.0, 08-Nov-10',u:'https://static.chipdip.ru/lib/778/DOC036778200.pdf'},
+ {k:'TLHR5400',m:'Vishay Semiconductors, TLHR/TLHY/TLHG540., Doc. 83012',r:'Rev. 2.0, 16-Mar-15',u:'https://www.farnell.com/datasheets/2049542.pdf'},
+ {k:'BPW34',m:'Vishay Semiconductors, BPW34, BPW34S, Doc. 81521',r:'Rev. 2.1, 23-Aug-11',u:'https://osiris.df.unipi.it/~fuso/dida/bpw34.pdf'},
+ {k:'B57164K0103',m:'EPCOS (TDK), NTC B57164K, K164',r:'March 2013',u:'https://hades.mech.northwestern.edu/images/2/27/B57164K.pdf'},
+ {k:'S14K275',m:'EPCOS (TDK), SIOV leaded varistors, StandarD series B722*',r:'June 2017',u:'https://www.farnell.com/datasheets/2647495.pdf'},
+ {k:'BC547B',m:'onsemi, BC546B/BC547A,B,C/BC548B,C, BC546/D',r:'Rev. 8, Aug. 2021 (h<sub>FE</sub>: Rev. 6, 2007)',u:'https://www.onsemi.com/pdf/datasheet/bc546-d.pdf'},
+ {k:'BT151-500R',m:'Philips Semiconductors (ma WeEn), BT151 series',r:'Rev 1.200, Sept. 1997',u:'https://www.uv.es/~maicasj/lcsp/ds/bt151.pdf'},
+ {k:'BTA16-600B',m:'STMicroelectronics, BTA16, BTB16, T16 series',r:'Rev. 7, Feb. 2006',u:'https://static.rapidonline.com/pdf/47-3256.pdf'},
+ {k:'DB3',m:'STMicroelectronics, DB3, DB4, SMDB3, DS2125',r:'Rev 3, Dec. 2018',u:'https://store.comet.bg/download-file.php?id=25193'},
+ {k:'AUIRFZ44N',m:'Infineon, AUIRFZ44N HEXFET (az IRFZ44N autóipari változata)',r:'2017-09-25',u:'https://www.mouser.com/datasheet/2/196/Infineon_AUIRFZ44N_DS_v01_02_EN-3160058.pdf'},
+ {k:'IGW40N120H3',m:'Infineon, IGW40N120H3, TRENCHSTOP H3',r:'Rev. 1.10, 2025-06-12',u:'https://www.infineon.com/assets/row/public/documents/60/49/infineon-igw40n120h3-datasheet-en.pdf'}];
+{
+ const D={
+ '1N4007':[['U_RRM','ismétlődő záróirányú csúcsfeszültség','1000 V',''],['U_RMS','legnagyobb effektív feszültség','700 V',''],['U_DC','legnagyobb egyenáramú záróirányú feszültség','1000 V',''],['I_F(AV)','egyenirányított középáram','1,0 A','9,5 mm vezetékhossz, T_A = 75 °C'],['I_FSM','nem ismétlődő csúcsáram','30 A','8,3 ms szinusz félhullám'],['I²t','olvadóbiztosító-méretezési érték','3,7 A²s','t < 8,3 ms'],['U_F','pillanatnyi nyitófeszültség, max.','1,1 V','I_F = 1,0 A'],['I_R','záróáram, max.','5,0 µA / 50 µA','U_DC névleges; 25 °C / 125 °C'],['C_J','átmeneti kapacitás, typ.','15 pF','4,0 V, 1 MHz'],['R_θJA','hőellenállás, réteg–környezet, typ.','50 °C/W','9,5 mm vezeték, NYÁK'],['T_J','üzemi réteghőmérséklet','−50…+150 °C','']],
+ '1N4733A':[['U_Z','Zener-feszültség (névleges, ±5 %)','5,1 V','I_ZT = 49 mA'],['Z_ZT','dinamikus impedancia, max.','7 Ω','I_ZT'],['Z_ZK','impedancia a térdnél, max.','550 Ω','I_ZK = 1 mA'],['I_R','záróáram, max.','10 µA','U_R = 1 V'],['I_ZM','legnagyobb Zener-áram','178 mA','T_amb = 50 °C (régebbi kiadás fejléce)'],['P_tot','disszipáció','1,3 W','a kivezetések a toktól 4 mm-re környezeti hőmérsékleten'],['U_F','nyitófeszültség, max.','1,2 V','I_F = 200 mA'],['R_thJA','hőellenállás','110 K/W','mint P_tot'],['T_j','réteghőmérséklet, max.','175 °C','']],
+ 'TLHR5400':[['U_R','záróirányú feszültség, max.','6 V',''],['I_F','nyitóirányú egyenáram, max.','30 mA','T_amb ≤ 65 °C'],['I_FSM','csúcsáram','1 A','t_p ≤ 10 µs'],['P_V','disszipáció','100 mW','T_amb ≤ 65 °C'],['T_j','réteghőmérséklet, max.','100 °C',''],['U_F','nyitófeszültség typ./max.','2 V / 3 V','I_F = 20 mA'],['I_V','fényerősség min./typ.','1,6 / 10 mcd','I_F = 10 mA'],['λ_d','domináns hullámhossz','612…625 nm','I_F = 10 mA'],['λ_p','csúcshullámhossz','635 nm','I_F = 10 mA'],['φ','félértékszög','±30°',''],['R_thJA','hőellenállás','350 K/W','']],
+ 'BPW34':[['U_R','záróirányú feszültség, max.','60 V',''],['P_V','disszipáció','215 mW','T_amb ≤ 25 °C'],['I_ro','sötétáram typ./max.','2 / 30 nA','U_R = 10 V, E = 0'],['C_D','kapacitás (oszlophely bizonytalan)','25 / 40 pF','U_R = 3 V, 1 MHz'],['U_o','üresjárási feszültség, typ.','350 mV','E_e = 1 mW/cm², λ = 950 nm'],['I_k','rövidzárási áram, typ.','47 µA','E_e = 1 mW/cm², λ = 950 nm'],['I_ra','záróirányú fényáram min./typ.','40 / 50 µA','E_e = 1 mW/cm², U_R = 5 V'],['λ_p','legnagyobb érzékenység','900 nm',''],['λ<sub>0,1</sub>','érzékenységi tartomány','430…1100 nm',''],['t_r, t_f','fel-/lefutási idő, typ.','100 ns','U_R = 10 V, R_L = 1 kΩ']],
+ 'B57164K0103':[['R_25','névleges ellenállás','10 kΩ ±5 % (J)','25 °C'],['B<sub>25/100</sub>','B-állandó','4300 K ±3 %','25 és 100 °C-on mérve'],['P_25','legnagyobb teljesítmény','450 mW','25 °C'],['δ_th','hőleadási tényező','≈ 7,5 mW/K','levegőben'],['τ_c','hűlési időállandó','≈ 20 s','levegőben'],['C_th','hőkapacitás','≈ 150 mJ/K',''],['','klímakategória','55/125/21','IEC 60068-1']],
+ 'S14K275':[['U_RMS','legnagyobb tartós váltakozó fesz.','275 V','T_A = 105 °C-ig'],['U_DC','legnagyobb tartós egyenfesz.','350 V',''],['i_max','legnagyobb impulzusáram','4500 A','8/20 µs'],['W_max','legnagyobb energia','71 J','2 ms'],['P_max','átlagos teljesítmény','0,60 W',''],['U_V','varisztorfeszültség','430 V ±10 %','1 mA'],['u<sub>c,max</sub>','védelmi szint','710 V','i_c = 50 A, 8/20 µs'],['C_typ','kapacitás','440 pF','1 kHz'],['','válaszidő','< 25 ns','']],
+ 'BC547B':[['U_CEO','kollektor–emitter feszültség','45 V',''],['U_CBO','kollektor–bázis feszültség','50 V',''],['U_EBO','emitter–bázis feszültség','6,0 V',''],['I_C','kollektoráram','100 mA','folyamatos'],['P_D','disszipáció','625 mW','T_A = 25 °C, 5,0 mW/°C csökkentés'],['R_θJA','hőellenállás','200 °C/W',''],['h_FE','egyenáramú áramerősítés min./typ./max.','200 / 290 / 450','I_C = 2 mA, U_CE = 5 V'],['U_CE(sat)','telítési feszültség typ./max.','0,09 / 0,25 V','I_C = 10 mA, I_B = 0,5 mA'],['U_BE(on)','bázis–emitter feszültség','0,55…0,7 V','I_C = 2 mA, U_CE = 5 V'],['f_T','tranzitfrekvencia min./typ.','150 / 300 MHz','I_C = 10 mA, U_CE = 5 V']],
+ 'BT151-500R':[['U_DRM, U_RRM','ismétlődő csúcs blokkoló/záró fesz.','500 V',''],['I_T(AV)','középáram','7,5 A','félszinusz, T_mb ≤ 109 °C'],['I_T(RMS)','effektív áram','12 A',''],['I_TSM','lökőáram','100 A','t = 10 ms'],['I²t','olvadóbiztosító-méretezési érték','50 A²s','t = 10 ms'],['dI_T/dt','áramnövekedési sebesség','50 A/µs',''],['I_GT','gyújtóáram typ./max.','2 / 15 mA','U_D = 12 V'],['U_GT','gyújtófeszültség typ./max.','0,6 / 1,5 V','U_D = 12 V'],['I_L','reteszelési áram typ./max.','10 / 40 mA',''],['I_H','tartóáram typ./max.','7 / 20 mA',''],['U_T','nyitott állapotú fesz. typ./max.','1,4 / 1,75 V','I_T = 23 A'],['dU_D/dt','kritikus fesz.-meredekség, min.','50 V/µs','T_j = 125 °C, kapu nyitva'],['t_q','szabaddá válási idő, typ.','70 µs','T_j = 125 °C'],['T_j','réteghőmérséklet, max.','125 °C','']],
+ 'BTA16-600B':[['I_T(RMS)','effektív áram','16 A','teljes szinusz'],['U_DRM/U_RRM','ismétlődő csúcsfeszültség','600 V',''],['I_TSM','lökőáram','160 A / 168 A','50 Hz / 60 Hz'],['I²t','olvadóbiztosító-méretezési érték','144 A²s','t_p = 10 ms'],['I_GT','gyújtóáram, max.','50 mA (I–II–III), 100 mA (IV)','negyedenként'],['U_GT','gyújtófeszültség, max.','1,3 V',''],['I_H','tartóáram, max.','50 mA',''],['I_L','reteszelési áram, max.','60 mA (I, III, IV), 120 mA (II)',''],['dU/dt','kritikus feszültségmeredekség, min.','400 V/µs','T_j = 125 °C'],['(dU/dt)<sub>c</sub>','kommutációs feszültségmeredekség, min.','10 V/µs','T_j = 125 °C'],['U_TM','nyitott állapotú fesz., max.','1,55 V','I_TM = 22,5 A'],['U_iso','szigetelési feszültség','2500 V_RMS','szigetelt tok']],
+ 'DB3':[['U_BO','billenőfeszültség min./typ./max.','28 / 32 / 36 V','C = 10 nF párhuzamosan'],['|U_BO1 − U_BO2|','szimmetria, max.','3 V',''],['ΔU','dinamikus billenőfeszültség, min.','5 V','U_BO és U_F @ 10 mA'],['U_O','kimeneti feszültség, min.','5 V','tesztkör, R = 20 Ω'],['I_BO','billenőáram, max.','50 µA',''],['t_r','felfutási idő, max.','2 µs',''],['I_R','szivárgóáram, max.','10 µA','U_R = 0,5·U_BO max'],['I_P','csúcsáram, min.','0,30 A','tesztkör']],
+ 'AUIRFZ44N':[['U_(BR)DSS','drain–source letörési fesz., min.','55 V','U_GS = 0, I_D = 250 µA'],['R_DS(on)','bekapcsolt ellenállás, max.','17,5 mΩ','U_GS = 10 V, I_D = 25 A'],['U_GS(th)','küszöbfeszültség','2,0…4,0 V','U_DS = U_GS, 250 µA'],['I_D','drain-áram','49 A / 35 A','T_C = 25 / 100 °C'],['I_DM','impulzusáram','160 A',''],['P_D','disszipáció','94 W','T_C = 25 °C'],['U_GS','kapufeszültség, max.','±20 V',''],['Q_g','teljes kaputöltés, max.','63 nC','I_D = 25 A, U_DS = 44 V'],['t_r / t_f','fel-/lefutási idő, typ.','60 / 45 ns','U_DD = 28 V, I_D = 25 A'],['R_θJC','hőellenállás','1,5 °C/W','max.'],['T_J','réteghőmérséklet, max.','175 °C','']],
+ 'IGW40N120H3':[['U_CE','kollektor–emitter feszültség','1200 V',''],['I_C','kollektoráram','80 A / 40 A','T_C = 25 / 100 °C'],['I_Cpuls','impulzusáram','160 A',''],['U_GE','kapufeszültség','±20 V (±30 V tranziens)',''],['t_SC','rövidzártűrési idő','10 µs','U_CC ≤ 600 V, U_GE = 15 V, 175 °C'],['U_CE(sat)','telítési feszültség typ./max.','2,05 / 2,4 V','I_C = 40 A, U_GE = 15 V, 25 °C'],['U_GE(th)','küszöbfeszültség min./typ./max.','5 / 5,8 / 6,5 V','I_C = 1,5 mA'],['Q_G','kaputöltés','185 nC','U_CC = 960 V, I_C = 40 A'],['E_on / E_off','kapcsolási energia, typ.','1,93 / 1,23 mJ','600 V, 40 A, R_G = 12 Ω, 25 °C'],['T_vj','réteghőmérséklet','−40…+175 °C','']]};
+ const fmtS=s=>s.replace(/([A-Za-zθλδτφΔ²]+)_([A-Za-z0-9θ(),./ ]+?)(?=$|[\s,/;=<>≤|])/g,'$1<sub>$2</sub>');
+ const TYP={'1N4007':'egyenirányító dióda','1N4733A':'Zener-dióda','TLHR5400':'LED','BPW34':'PIN-fotodióda','B57164K0103':'NTC termisztor','S14K275':'varisztor (fémoxid)','BC547B':'NPN bipoláris tranzisztor','BT151-500R':'tirisztor','BTA16-600B':'triak','DB3':'diak','AUIRFZ44N':'N-csatornás MOSFET','IGW40N120H3':'IGBT'};
+ const tabs=$('#katTabs');tabs.innerHTML=Object.keys(D).map((k,i)=>`<button class="b" data-kt="${k}" aria-pressed="${i?'false':'true'}">${k} – ${TYP[k]}</button>`).join('');
+ function show(k){$('#katTab tbody').innerHTML=D[k].map(r=>`<tr><td>${fmtS(r[0])}</td><td>${r[1]}</td><td class="n">${fmtS(r[2])}</td><td>${fmtS(r[3])}</td></tr>`).join('');const s=SRC.find(x=>x.k===k);$('#katSrc').innerHTML=`<b>${k} – ${TYP[k]}</b>. Forrás: ${s.m}, ${s.r}. <a href="${s.u}">adatlap</a>`}
+ $$('[data-kt]').forEach(b=>b.addEventListener('click',()=>{setPressed('[data-kt]',b);show(b.dataset.kt)}));show('1N4007');
+ $('#srcTab').innerHTML=SRC.map(s=>`<tr><td>${s.k}</td><td>${s.m}</td><td>${s.r}</td><td><a href="${s.u}">PDF</a></td></tr>`).join('');
+ const OPEN=['BC547 h<sub>FE</sub>: a 2 mA-es sor (200/290/450) az onsemi Rev. 6 (2007) adatlapból származik, amelynek kinyert szövegtördelése bizonytalan volt; a 10 µA-es és 100 mA-es sorokat ezért nem közöljük.','IRFZ44N helyett az Infineon AUIRFZ44N (autóipari változat) adatlapját használtuk, mert ez volt elérhető; a két dokumentumot nem vetettük össze; eltérés lehetséges.','BT151: a Philips 1997-es adatlapja (a típus ma WeEn gyártmány); a WeEn 2018-as adatlap értékei nem voltak elérhetők összevetésre.','BTA16-600B: ST 2006-os (Rev. 7) kiadás; az újabb (DS2114 Rev 11, 2018) kiadás értékeit nem vetettük össze.','PTC termisztor és fotoellenállás: katalógustípus nélkül, sematikus görbével.','GTO-tirisztor: katalógusadat nélkül, csak általános leírás.','BPW34 C<sub>D</sub>: a 25/40 pF értékek oszlophelye (typ./max.) a kinyert szövegben bizonytalan.','1N4733A I<sub>ZM</sub>: a T<sub>amb</sub> = 50 °C feltétel a régebbi kiadás táblázatfejlécéből származik; a hivatkozott Rev. 2.0-ban nem ellenőriztük.','A rajzjelek az MSZ EN 60617 (IEC 60617) szerinti szokásos alakban készültek; az eredeti szabványlapokkal nem vetettük össze. A GTO rajzjelének ábrázolása a szakirodalomban eltérhet.','A sávszerkezeti értékek (W<sub>g</sub> Si 1,12 eV, Ge 0,66 eV) általános tankönyvi alapértékek, nem adatlapi adatok.'];
+ $('#openList').innerHTML=OPEN.map(x=>`<li>${x}</li>`).join('');
+}
+
+/* ---- 6 rectifier ---- */
+{
+ let mode='b';const svg=$('#rFig');const CV=[0,47,100,220,470,1000,2200,4700,10000,22000,47000];
+ const U=slider('rU',v=>v+' V',draw),Cc=slider('rC',v=>CV[v]?CV[v]+' µF':'nincs',draw),R=slider('rR',v=>v+' Ω',draw);
+ function draw(){const Um=U.v*Math.SQRT2,C=CV[Cc.v]*1e-6,RL=R.v,nd=mode==='b'?2:1,f=50,Tp=1/f;
+  let Ud=0.7;for(let k=0;k<4;k++){const Iav=Math.max(1e-4,(Um-nd*Ud)/RL*(C?1:(nd===2?0.64:0.32)));Ud=dV(Iav)}
+  const n=4000,dt=5*Tp/n;let vC=0,res=[];for(let i=0;i<=n;i++){const t=i*dt,vs=Um*Math.sin(2*Math.PI*f*t);const vr=mode==='b'?Math.abs(vs)-2*Ud:vs-Ud;let vo;
+   if(C===0){vo=Math.max(vr,0)}else{if(vr>vC)vC=vr;else vC-=vC/(RL*C)*dt;vo=vC}if(t>=3*Tp)res.push([(t-3*Tp)*1000,vs,vo])}
+  const p=plot(svg,{x:{min:0,max:40,step:10,label:'t [ms]'},y:{min:-Math.ceil(Um/5)*5-5,max:Math.ceil(Um/5)*5+5,step:Um>40?20:10,label:'u [V]'}});
+  let s=p.open+p.line(res.map(r=>[r[0],r[1]]),p.C.mu,1.4,'5 3')+p.line(res.map(r=>[r[0],r[2]]),p.C.a,2.6);
+  s+=p.txt(1,Um,'u₂ szekunder',p.C.mu,'start',-6);svg.innerHTML=s;
+  const vo=res.map(r=>r[2]),avg=vo.reduce((a,b)=>a+b,0)/vo.length,pp=Math.max(...vo)-Math.min(...vo),piv=mode==='b'?Um:(C?2*Um:Um);
+  $('#rRead').innerHTML=`<div><b>${nf(avg,2)} V</b><span>U<sub>ki</sub> középérték</span></div><div><b>${nf(pp,2)} V</b><span>hullámosság (csúcstól csúcsig)</span></div><div><b>${si(avg/RL,'A')}</b><span>terhelőáram</span></div><div><b>${nf(Ud,2)} V</b><span>U<sub>F</sub> diódánként <span class="tag mod">modell</span></span></div><div><b>${nf(piv,0)} V</b><span>dióda záró csúcsfesz. (U<sub>RRM</sub> = 1000 V)</span></div>`}
+ $$('[data-rk]').forEach(b=>b.addEventListener('click',()=>{mode=b.dataset.rk;setPressed('[data-rk]',b);draw()}));
+ U.f();Cc.f();R.f();new ResizeObserver(draw).observe(svg);draws.push(draw);
+}
+
+/* ---- 7 BJT ---- */
+{
+ let bt='npn',run=!RM,last=0,parts=[];const cv=$('#bAnim'),svg=$('#bFig'),btn=$('#bPlay');
+ btn.setAttribute('aria-pressed',run?'true':'false');btn.textContent=run?'Szünet':'Mozgás';
+ const HFE=290,UK=0.1,PD=0.625,ICM=0.1;
+ const IB=slider('bIB',v=>v+' µA',draw),U=slider('bU',v=>v+' V',draw),R=slider('bR',v=>v+' Ω',draw);
+ const ic=(ib,u)=>HFE*ib*(1-Math.exp(-u/UK));
+ function draw(){const ib=IB.v*1e-6,ucc=U.v,rc=R.v;
+  const p=plot(svg,{x:{min:0,max:40,step:5,label:'U_CE [V]'},y:{min:0,max:0.11,step:0.02,label:'I_C [mA]',fmt:v=>nf(v*1000,0)}});
+  let s=p.open+p.rect(0,40,ICM,0.11,p.C.a,.10);
+  for(let k=50;k<=300;k+=50){const pts=range(0,40,200).map(u=>[u,ic(k*1e-6,u)]);s+=p.line(pts,p.C.ln,1.3);const y=ic(k*1e-6,40);if(y<0.105)s+=p.txt(39.5,y,k+' µA',p.C.mu,'end',-4)}
+  s+=p.line(range(0,40,200).map(u=>[u,ic(ib,u)]),p.C.b,2.6);
+  s+=p.line(range(5.7,40,200).map(u=>[u,PD/u]),p.C.w,1.8,'6 4');
+  s+=p.line([[0,ucc/rc],[ucc,0]],p.C.a,1.8,'6 4');
+  let lo=0,hi=ucc;for(let k=0;k<80;k++){const m=(lo+hi)/2;if(m+ic(ib,m)*rc>ucc)hi=m;else lo=m}const uce=lo,icv=ic(ib,uce);
+  s+=p.dot(uce,icv,p.C.a,6);svg.innerHTML=s;
+  const pd=uce*icv;let reg=ib===0?'zárás':uce<0.3?'telítés':'aktív';
+  $('#bRead').innerHTML=`<div><b>${nf(uce,2)} V</b><span>U<sub>CE</sub> munkapont</span></div><div><b>${si(icv,'A')}</b><span>I<sub>C</sub> <span class="tag mod">modell</span></span></div><div><b>${si(icv+ib,'A')}</b><span>I<sub>E</sub> = I<sub>B</sub> + I<sub>C</sub></span></div><div><b>${si(pd,'W')}</b><span>P = U<sub>CE</sub>·I<sub>C</sub></span></div><div><b>${reg}</b><span>üzemtartomány</span></div>`;
+  const bad=[];if(icv>ICM)bad.push('IC > 100 mA');if(pd>PD)bad.push('P > 625 mW');
+  const e=$('#bSt');e.className='st '+(bad.length?'bad':'good');e.textContent=bad.length?'Határérték túllépve: '+bad.join(', ')+'.':reg==='telítés'?'Telítés: kapcsolóként bekapcsolva; IC-t RC korlátozza, nem a bázisáram.':reg==='zárás'?'Zárás: kapcsolóként kikapcsolva.':'Aktív tartomány: IC ≈ hFE·IB, erősítőüzem.'}
+ function geom(){const W=cv.clientWidth,H=cv.clientHeight;return {W,H,x1:W*0.08,x2:W*0.42,x3:W*0.52,x4:W*0.92,y1:H*0.22,y2:H*0.72}}
+ function anim(){const g=geom(),dpr=devicePixelRatio||1;cv.width=g.W*dpr;cv.height=g.H*dpr;const c=cv.getContext('2d');c.setTransform(dpr,0,0,dpr,0,0);
+  const ink=css('--ink'),mu=css('--muted'),el=css('--el'),ho=css('--ho'),pn=css('--soft');c.clearRect(0,0,g.W,g.H);
+  const npn=bt==='npn';const lay=[[g.x1,g.x2,npn?'n⁺':'p⁺','Emitter (E)'],[g.x2,g.x3,npn?'p':'n','Bázis (B)'],[g.x3,g.x4,npn?'n':'p','Kollektor (C)']];
+  lay.forEach(([a,b,t,n],i)=>{c.fillStyle=pn;c.fillRect(a,g.y1,b-a,g.y2-g.y1);c.strokeStyle=mu;c.lineWidth=1.5;c.strokeRect(a,g.y1,b-a,g.y2-g.y1);
+   c.fillStyle=(t[0]==='n')?el:ho;c.font='600 14px system-ui';c.textAlign='center';c.fillText(t,(a+b)/2,(g.y1+g.y2)/2+5);c.fillStyle=ink;c.font='12px system-ui';c.fillText(n,(a+b)/2,i===1?g.y2+16:g.y1-8)});
+  c.fillStyle=mu;c.font='12px system-ui';c.textAlign='left';c.fillText(npn?'B–E nyitó, B–C záró':'E–B nyitó, C–B záró',g.x1,g.H-6);
+  for(const p of parts){c.beginPath();if(p.t==='e'){c.fillStyle=el;c.arc(p.x,p.y,4,0,7);c.fill()}else{c.strokeStyle=ho;c.lineWidth=2;c.arc(p.x,p.y,4.5,0,7);c.stroke()}}}
+ function step(ts){const dt=Math.min(.05,(ts-last)/1000||0);last=ts;const g=geom();
+  if(Math.random()<0.35)parts.push({t:bt==='npn'?'e':'h',x:g.x1+5,y:g.y1+8+Math.random()*(g.y2-g.y1-16),v:60+Math.random()*40,dead:Math.random()<0.07});
+  if(Math.random()<0.03)parts.push({t:bt==='npn'?'h':'e',x:g.x2+(g.x3-g.x2)/2,y:g.y1+8+Math.random()*(g.y2-g.y1-16),v:-40,dead:false});
+  for(const p of parts){p.x+=p.v*dt;if(p.dead&&p.x>(g.x2+g.x3)/2){p.y+=40*dt;p.v=0}}
+  parts=parts.filter(p=>p.x<g.x4-4&&p.x>g.x1&&p.y<g.y2+20);anim();if(run)requestAnimationFrame(step)}
+ $$('[data-bt]').forEach(b=>b.addEventListener('click',()=>{bt=b.dataset.bt;setPressed('[data-bt]',b);parts=[];anim()}));
+ btn.addEventListener('click',()=>{run=!run;btn.setAttribute('aria-pressed',run?'true':'false');btn.textContent=run?'Szünet':'Mozgás';if(run){last=performance.now();requestAnimationFrame(step)}});
+ IB.f();U.f();R.f();new ResizeObserver(draw).observe(svg);new ResizeObserver(anim).observe(cv);draws.push(draw,anim);if(run)requestAnimationFrame(step);
+}
+
+/* ---- 8 power ---- */
+{
+ let pw='scr';const s1=$('#pwFig'),s2=$('#pwFig2');let C={};
+ const TX={
+ scr:SYMROW(['scr','tirisztor rajzjele'])+`<h3 style="margin-top:0">Tirisztor (SCR)</h3><p><b>Felépítés:</b> négyrétegű PNPN szerkezet, három átmenettel; kivezetések: anód (A), katód (K), gyújtóelektróda (G). <b>Kéttranzisztoros modell:</b> egy PNP és egy NPN tranzisztor, amelyek egymás bázisáramát adják – ha a két tranzisztor áramerősítési tényezőinek összege (α<sub>1</sub> + α<sub>2</sub>) eléri az 1-et, a szerkezet önfenntartóan bekapcsol (reteszel).</p><p><b>Karakterisztika:</b> záróirányban dióda-szerű zárás; nyitóirányban <b>blokkolás</b> a billenőfeszültségig, amelyet a gyújtóáram csökkent. Gyújtás után a feszültség kb. 1–2 V-ra esik. Bekapcsolva marad a gyújtóáram megszűnése után is, ha az anódáram elérte a reteszelési áramot (<i>I</i><sub>L</sub>); kikapcsol, ha a tartóáram (<i>I</i><sub>H</sub>) alá csökken.</p><p><b>BT151-500R</b>: <i>U</i><sub>DRM</sub> = <i>U</i><sub>RRM</sub> = 500 V; <i>I</i><sub>T(RMS)</sub> = 12 A; <i>I</i><sub>GT</sub> ≤ 15 mA; <i>I</i><sub>L</sub> ≤ 40 mA; <i>I</i><sub>H</sub> ≤ 20 mA; <i>U</i><sub>T</sub> ≤ 1,75 V @ 23 A.</p><p><b>Fázishasításos vezérlés:</b> a gyújtást α szöggel késleltetve a terhelés középfeszültsége szabályozható. Egyutas, ohmos terhelésnél: <i>U</i><sub>av</sub> = (<i>U</i><sub>m</sub>/2π)·(1 + cos α).</p>`,
+ tri:SYMROW(['tri','triak rajzjele'],['diac','diak rajzjele'])+`<h3 style="margin-top:0">Triak és diak</h3><p><b>Triak:</b> két ellenpárhuzamos tirisztornak megfelelő, közös gyújtóelektródás eszköz (kivezetések: A1/MT1, A2/MT2, G). Mindkét irányban vezérelhető, négy gyújtási negyedben (A2 és G polaritása szerint); a IV. negyed a legérzéketlenebb.</p><p><b>BTA16-600B</b>: <i>U</i><sub>DRM</sub> = 600 V; <i>I</i><sub>T(RMS)</sub> = 16 A; <i>I</i><sub>GT</sub> ≤ 50 mA (I–II–III), ≤ 100 mA (IV); <i>I</i><sub>H</sub> ≤ 50 mA; <i>U</i><sub>TM</sub> ≤ 1,55 V @ 22,5 A; szigetelt tok, 2500 V<sub>RMS</sub>.</p><p><b>Diak:</b> kétirányú billenődióda vezérlőelektróda nélkül. Az <i>U</i><sub>BO</sub> billenőfeszültség elérésekor letör és visszaesik (negatív ellenállású szakasz), így egy RC-kör kondenzátorát impulzusszerűen kisütve gyújtja a triakot. <b>DB3</b>: <i>U</i><sub>BO</sub> = 28…36 V (typ. 32 V), szimmetria ≤ 3 V, Δ<i>U</i> ≥ 5 V, <i>I</i><sub>BO</sub> ≤ 50 µA.</p><p><b>Kétutas fázishasítás</b>, ohmos terhelés: <i>U</i><sub>ki,eff</sub> = <i>U</i><sub>eff</sub>·√(1 − α/π + sin 2α / 2π).</p>`,
+ fet:SYMROW(['mos','N-csatornás növekményes MOSFET'],['igbt','IGBT (N-csatornás)'])+`<h3 style="margin-top:0">MOSFET és IGBT</h3><p><b>Teljesítmény-MOSFET</b> (N-csatornás, növekményes): a kapu szigetelt, egyenáramon gyakorlatilag nem vesz fel áramot; <i>U</i><sub>GS</sub> > <i>U</i><sub>GS(th)</sub> esetén csatorna alakul ki. Bekapcsolva ellenállásként viselkedik: <i>P</i><sub>vez</sub> = <i>I</i><sub>D</sub>²·<i>R</i><sub>DS(on)</sub>. Gyors, kisfeszültségen kis veszteségű; a szerkezetből adódó testdióda antiparalel. <b>AUIRFZ44N</b>: 55 V, <i>R</i><sub>DS(on)</sub> ≤ 17,5 mΩ (10 V, 25 A), <i>U</i><sub>GS(th)</sub> = 2…4 V, <i>I</i><sub>D</sub> = 49 A (25 °C).</p><p><b>IGBT:</b> MOSFET-vezérlés + bipoláris kimenet (a kollektor oldali p-réteg vezetőképesség-modulációt okoz). Nagy feszültségen is kis telítési feszültség, de lassabb kikapcsolás („farokáram”). Bekapcsolva közel állandó feszültségesés: <i>P</i><sub>vez</sub> ≈ <i>U</i><sub>CE(sat)</sub>·<i>I</i><sub>C</sub>. <b>IGW40N120H3</b>: 1200 V, 40 A (100 °C), <i>U</i><sub>CE(sat)</sub> = 2,05 V typ. (40 A, 15 V, 25 °C), <i>U</i><sub>GE(th)</sub> = 5…6,5 V, rövidzártűrés 10 µs.</p><p>A két típus nem csereszabatos (55 V, ill. 1200 V osztály): az összevetés a veszteség <b>jellegét</b> mutatja. Kapcsolási veszteség: <i>P</i><sub>kapcs</sub> = (<i>E</i><sub>on</sub> + <i>E</i><sub>off</sub>)·<i>f</i><sub>s</sub>.</p>`};
+ function ctlBuild(){const c=$('#pwCtl');$('#pwFig2w').style.display=pw==='fet'?'none':'';
+  if(pw==='scr'){c.innerHTML=`<label class="sl"><span>Gyújtóáram I<sub>G</sub></span> <input type="range" id="gI" min="0" max="15" step="1" value="0"><output id="gIo"></output></label><label class="sl"><span>Gyújtásszög α</span> <input type="range" id="gA" min="0" max="180" step="1" value="60"><output id="gAo"></output></label>`;C={ig:slider('gI',v=>v+' mA',draw),a:slider('gA',v=>v+'°',draw)};C.ig.f();C.a.f()}
+  else if(pw==='tri'){c.innerHTML=`<label class="sl"><span>Gyújtásszög α</span> <input type="range" id="gA" min="0" max="180" step="1" value="90"><output id="gAo"></output></label>`;C={a:slider('gA',v=>v+'°',draw)};C.a.f()}
+  else {c.innerHTML=`<label class="sl"><span>Áram I</span> <input type="range" id="fI" min="1" max="40" step="1" value="20"><output id="fIo"></output></label><label class="sl"><span>Kitöltés D</span> <input type="range" id="fD" min="0" max="100" step="5" value="50"><output id="fDo"></output></label><label class="sl"><span>Kapcsolási frekv.</span> <input type="range" id="fF" min="0" max="50" step="1" value="10"><output id="fFo"></output></label>`;C={i:slider('fI',v=>v+' A',draw),d:slider('fD',v=>v+' %',draw),f:slider('fF',v=>v+' kHz',draw)};C.i.f();C.d.f();C.f.f()}}
+ function wave(a,full){const p=plot(s2,{x:{min:0,max:40,step:10,label:'t [ms]'},y:{min:-340,max:340,step:100,label:'u [V]'}});const Um=230*Math.SQRT2;
+  const src=range(0,40,800).map(t=>[t,Um*Math.sin(2*Math.PI*t/20)]);const ld=src.map(([t,u])=>{const ph=((t%10)/10)*180,pos=(t%20)<10;return [t,(ph>=a&&(pos||full))?u:0]});
+  let s=p.open+p.line(src,p.C.mu,1.3,'5 3')+p.line(ld,p.C.a,2.4);
+  for(let k=0;k<4;k++){const t=k*10+a/18;if(full||k%2===0)s+=`<line x1="${p.X(t)}" y1="${p.Y(-340)}" x2="${p.X(t)}" y2="${p.Y(-300)}" stroke="${p.C.b}" stroke-width="3"/>`}
+  s+=p.txt(39.5,318,'kék jel: gyújtóimpulzus',p.C.b,'end');s2.innerHTML=s}
+ function draw(){let rd='',cap='';
+  if(pw==='scr'&&C.ig){const p=plot(s1,{x:{min:-10,max:10,step:2,label:'U_AK (sematikus)',fmt:()=>''},y:{min:-3,max:10,step:1,label:'I_A (sematikus)',fmt:()=>''}});
+   const ig=C.ig.v,ubo=8*(1-ig/15)+1.3;
+   let s=p.open+p.line([[-8.6,-3],[-8,-0.3],[0,0]],p.C.b,2.4)+p.line([[0,0],[ubo,0.3]],p.C.b,2.4)+p.line([[ubo,0.3],[1.2,1.3]],p.C.b,1.6,'4 3')+p.line([[0.9,1],[1.1,2],[1.3,5],[1.5,10]],p.C.b,2.6);
+   s+=p.line([[-10,1],[10,1]],p.C.ok,1.2,'5 3')+p.txt(9.8,1,'I_H tartóáram',p.C.ok,'end',-9)+p.dot(ubo,0.3,p.C.a,6)+p.txt(Math.min(ubo,8.6),0.3,'U_BO',p.C.a,'middle',18);
+   s+=p.txt(-9.8,2,'záróirány',p.C.mu)+p.txt(3,2,'blokkolás',p.C.mu)+p.txt(1.8,8,'vezetés (U_T ≈ 1–2 V)',p.C.mu)+p.txt(-9.8,-2.3,'letörés',p.C.mu);s1.innerHTML=s;
+   wave(C.a.v,false);const a=C.a.v*Math.PI/180,Um=230*Math.SQRT2,uav=Um/(2*Math.PI)*(1+Math.cos(a));
+   rd=`<div><b>${nf(uav,1)} V</b><span>U<sub>av</sub> terhelésen (egyutas)</span></div><div><b>${nf((1+Math.cos(a))/2*100,0)} %</b><span>az α = 0°-os értékhez képest</span></div><div><b>${ig?'csökken':'max.'}</b><span>billenőfesz. I<sub>G</sub> = ${ig} mA-nél</span></div>`;
+   cap='Felső ábra: sematikus tirisztor-karakterisztika, a gyújtóáram hatása a billenőfeszültségre minőségi. Alsó: 230 V / 50 Hz, ohmos terhelés, U_T elhanyagolva.'}
+  else if(pw==='tri'&&C.a){const p=plot(s1,{x:{min:-50,max:50,step:10,label:'U [V]'},y:{min:-12,max:12,step:4,label:'I [mA] (sematikus)',fmt:()=>''}});
+   const br=[[0,0],[28,0.4],[32,0.6],[27,3],[26,6],[25.5,12]];const pts=[...br.map(([u,i])=>[-u,-i]).reverse(),...br];
+   let s=p.open+p.rect(28,36,-12,12,p.C.b,.12)+p.rect(-36,-28,-12,12,p.C.b,.12)+p.line(pts,p.C.b,2.6)+p.dot(32,0.6,p.C.a,5)+p.dot(-32,-0.6,p.C.a,5)+p.txt(33,1.6,'U_BO typ. 32 V',p.C.a)+p.txt(-49,9,'DB3 diak',p.C.ink)+p.txt(49,-10,'sáv: 28…36 V',p.C.b,'end');s1.innerHTML=s;
+   wave(C.a.v,true);const a=C.a.v*Math.PI/180,r=Math.sqrt(Math.max(0,1-a/Math.PI+Math.sin(2*a)/(2*Math.PI)));
+   rd=`<div><b>${nf(230*r,1)} V</b><span>U<sub>ki,eff</sub></span></div><div><b>${nf(r*r*100,0)} %</b><span>teljesítmény ohmos terhelésen</span></div>`;
+   cap='Felső ábra: diak-karakterisztika – a billenőfeszültség sávja adatlapi, a negatív ellenállású szakasz alakja sematikus (ΔU ≥ 5 V min.). Alsó: kétutas fázishasítás, 230 V / 50 Hz, ohmos terhelés.'}
+  else if(pw==='fet'&&C.i){const I=C.i.v,D=C.d.v/100,f=C.f.v*1e3;const pm=I*I*0.0175*D,pi=2.05*I*D,psw=(1.93e-3+1.23e-3)*(I/40)*f;
+   const W=s1.clientWidth||600,H=s1.clientHeight||330,ink=css('--ink'),mu=css('--muted'),b=css('--acc2'),a=css('--acc'),w=css('--warn');const mx=Math.max(pm,pi+psw,1);
+   const bar=(y,l,v1,v2,lab)=>{const L=W<520?92:130,ww=W-L-20;let s=`<text x="${L-8}" y="${y+18}" font-size="13" fill="${ink}" text-anchor="end">${l}</text><rect x="${L}" y="${y}" width="${ww*v1/mx}" height="28" fill="${b}"/>`;if(v2)s+=`<rect x="${L+ww*v1/mx}" y="${y}" width="${ww*v2/mx}" height="28" fill="${w}"/>`;s+=`<text x="${L}" y="${y+48}" font-size="13" fill="${ink}">${lab}</text>`;return s};
+   s1.innerHTML=`<text x="12" y="22" font-size="13" fill="${mu}">Becsült veszteség, 25 °C-os adatlapi értékekkel</text>`+bar(50,'MOSFET',pm,0,si(pm,'W')+' vezetési')+bar(150,'IGBT',pi,psw,si(pi,'W')+' vez. + '+si(psw,'W')+' kapcs.')+`<rect x="12" y="${H-34}" width="14" height="14" fill="${b}"/><text x="32" y="${H-22}" font-size="12" fill="${mu}">vezetési</text><rect x="110" y="${H-34}" width="14" height="14" fill="${w}"/><text x="130" y="${H-22}" font-size="12" fill="${mu}">kapcsolási (IGBT)</text>`;
+   rd=`<div><b>${si(pm,'W')}</b><span>MOSFET: I²·R<sub>DS(on)</sub>·D</span></div><div><b>${si(pi,'W')}</b><span>IGBT: U<sub>CE(sat)</sub>·I·D</span></div><div><b>${si(psw,'W')}</b><span>IGBT: (E<sub>on</sub>+E<sub>off</sub>)·f<sub>s</sub></span></div>`;
+   cap='Egyszerűsítések: R_DS(on) = 17,5 mΩ (max., 25 °C) és U_CE(sat) = 2,05 V (typ., 40 A, 25 °C) állandó; a valóságban mindkettő nő a hőmérséklettel, U_CE(sat) az árammal is változik. Az IGBT kapcsolási energiája a 40 A-es adatlapi értékből az árammal arányosan skálázva (600 V, R_G = 12 Ω). A MOSFET kapcsolási vesztesége nincs megadva energiában, ezért nem szerepel.'}
+  $('#pwRead').innerHTML=rd;$('#pwCap').innerHTML=fsub(cap)}
+ function setPw(m){pw=m;C={};$('#pwTxt').innerHTML=TX[m];ctlBuild();draw()}
+ $$('[data-pw]').forEach(b=>b.addEventListener('click',()=>{setPressed('[data-pw]',b);setPw(b.dataset.pw)}));
+ setPw('scr');new ResizeObserver(draw).observe(s1);new ResizeObserver(draw).observe(s2);draws.push(draw);
+}
+}
+</script>
+</body>
+</html>
