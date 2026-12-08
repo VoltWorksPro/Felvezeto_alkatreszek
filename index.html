@@ -1,0 +1,62 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Félvezető alkatrészek – interaktív tananyagok</title>
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#f4f5f7,#0f141a);--card:light-dark(#ffffff,#171e26);--ink:light-dark(#141a22,#e6ebf0);--mut:light-dark(#545e6a,#9aa7b4);--line:light-dark(#d6dbe1,#2a3542);--acc:light-dark(#b5501f,#f0985f);--deep:#18263a}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+header{background:var(--deep);color:#eef3f7;padding:clamp(28px,5vw,56px) max(5vw,16px)}
+header h1{margin:0;font-size:clamp(28px,4.5vw,44px);line-height:1.1;text-wrap:balance}
+header p{margin:10px 0 0;color:#c3d0db;max-width:70ch}
+main{max-width:1100px;margin:0 auto;padding:28px max(4vw,16px) 56px}
+h2{font-size:15px;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:30px 0 12px;font-weight:600}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,320px),1fr));gap:14px}
+a.card{display:block;background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;text-decoration:none;color:inherit;transition:border-color .15s,transform .15s}
+a.card:hover{border-color:var(--acc);transform:translateY(-1px)}
+a.card:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+a.card b{display:block;font-size:18px;line-height:1.25;margin-bottom:6px}
+a.card span{display:block;font-size:15px;color:var(--mut)}
+a.card i{display:inline-block;margin-top:10px;font-style:normal;font-size:14px;font-weight:600;color:var(--acc)}
+footer{max-width:1100px;margin:0 auto;padding:0 max(4vw,16px) 40px;font-size:14px;color:var(--mut)}
+@media (prefers-reduced-motion:reduce){a.card{transition:none}}
+</style>
+</head>
+<body>
+<header>
+<h1>Félvezető alkatrészek – interaktív tananyagok</h1>
+<p>Élő kapcsolási rajzok, csúszkákkal állítható jelleggörbék és szimulált szkópképek. Az anyagok böngészőben futnak, telepítés nélkül, számítógépen és telefonon is.</p>
+</header>
+<main>
+
+<h2>Alapok</h2>
+<div class="grid">
+<a class="card" href="Felvezetok_es_egyeniranyitas.html"><b>Félvezetők és egyenirányítás</b><span>Sávszerkezet, kristályrács, sajátvezetés és szennyezés, PN-átmenet, egyutas, középkivezetéses és Graetz-egyenirányító, Zener-dióda, LED.</span><i>Megnyitás →</i></a>
+<a class="card" href="Felvezeto_alkatreszek.html"><b>Félvezető alkatrészek</b><span>Félvezető anyagok, NTC/PTC, LDR, varisztor, dióda, Zener, LED, fotodióda, katalógusadatok, bipoláris tranzisztor, tirisztor, triak, MOSFET, IGBT.</span><i>Megnyitás →</i></a>
+</div>
+
+<h2>Diódák</h2>
+<div class="grid">
+<a class="card" href="Zener_diodas_stabilizator.html"><b>Zener-diódás feszültségstabilizátor</b><span>A legegyszerűbb Zener-kapcsolás: előtét-ellenállás, terhelés, Zener-áram és stabilizálási tartomány.</span><i>Megnyitás →</i></a>
+<a class="card" href="Fotodioda_oszcilloszkop.html"><b>Fotodióda vizsgálata oszcilloszkóppal</b><span>BPW34 PIN fotodióda LED-es adóval, szimulált kétcsatornás szkópkép, a záróirányú előfeszítés szerepe, mérési feladatok.</span><i>Megnyitás →</i></a>
+<a class="card" href="Schottky_SF15SC6_PWM_tapok.html"><b>Kettős Schottky-dióda PWM tápokban – SF15SC6</b><span>Forward, ellenütemű/félhidas és flyback átalakító szekunder oldala, jelalakok, igénybevétel, adatlapi értékek.</span><i>Megnyitás →</i></a>
+</div>
+
+<h2>Érzékelők és kapcsolások</h2>
+<div class="grid">
+<a class="card" href="KTY81_210_szemlelteto.html"><b>KTY81-210 szilícium PTC hőérzékelő</b><span>Feszültségosztós mérőkapcsolás LM393 komparátorral, R(T) jelleggörbe, időállandó, hiszterézis, mérési feladatok.</span><i>Megnyitás →</i></a>
+<a class="card" href="Alkonykapcsolo.html"><b>Alkonykapcsoló fotoellenállással</b><span>GL5528 LDR és LM393 komparátor, utcai jelenet, hiszterézis és késleltetés, R(E) és U(E) görbék, idődiagram.</span><i>Megnyitás →</i></a>
+</div>
+
+<h2>Tranzisztorok és teljesítményelektronika</h2>
+<div class="grid">
+<a class="card" href="Tranzisztor_MOSFET.html"><b>Bipoláris tranzisztor és MOSFET</b><span>Működés, relés kapcsoló, közös emitteres erősítő, MOSFET alacsony oldali kapcsoló, méretezési példák, ellenőrző kérdések.</span><i>Megnyitás →</i></a>
+<a class="card" href="Diak_triak_gyujtoaramkor.html"><b>DIAC–TRIAC gyújtóáramkör</b><span>Fázishasításos fényerő-szabályzás DB3 diakkal és BT136-600E triakkal, szimulált szkópkép, gyújtásszög, hiszterézis.</span><i>Megnyitás →</i></a>
+</div>
+
+</main>
+<footer>Oktatási segédanyag. A modellgörbék szemléltetésre készültek; tervezéshez mindig az aktuális gyártói adatlap a mérvadó.</footer>
+</body>
+</html>
